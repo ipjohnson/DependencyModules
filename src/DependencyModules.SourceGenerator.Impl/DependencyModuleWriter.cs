@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text;
 using System.Text.RegularExpressions;
 using CSharpAuthor;
 using DependencyModules.SourceGenerator.Impl.Models;
@@ -275,6 +276,8 @@ public class DependencyModuleWriter
 
         SetupStaticConstructor(classDefinition);
 
+        ImportedMembers(classDefinition, model);
+
         PopulateServiceCollectionMethod(classDefinition, model);
 
         InternalApplyServicesMethod(classDefinition, model);
@@ -293,6 +296,47 @@ public class DependencyModuleWriter
             {
                 HashMethod(classDefinition, model);
             }
+        }
+    }
+
+    /// <summary>
+    /// The properties that carry the parameters of imported methods, and the constructor that sets
+    /// the required ones.
+    /// </summary>
+    private static void ImportedMembers(
+        ClassDefinition classDefinition,
+        ModuleEntryPointModel model
+    )
+    {
+        foreach (var member in model.ImportedMembers)
+        {
+            var property = classDefinition.AddProperty(member.PropertyType, member.PropertyName);
+
+            if (member.DefaultValue != null)
+            {
+                property.DefaultValue = new CodeOutputComponent(member.DefaultValue)
+                {
+                    Indented = false,
+                };
+            }
+        }
+
+        var constructorMembers = model
+            .ImportedMembers.Where(m => m.IsConstructorParameter)
+            .ToList();
+
+        if (constructorMembers.Count == 0)
+        {
+            return;
+        }
+
+        var constructor = classDefinition.AddConstructor();
+
+        foreach (var member in constructorMembers)
+        {
+            var parameter = constructor.AddParameter(member.PropertyType, member.ParameterName);
+
+            constructor.Assign(parameter).To(member.PropertyName);
         }
     }
 
@@ -354,7 +398,31 @@ public class DependencyModuleWriter
             : $"{model.EntryPointType.Namespace}.{model.EntryPointType.Name}";
         var stableHash = GetStableHashCode(fullTypeName);
 
-        hashMethod.Return(stableHash.ToString());
+        if (
+            model.ImportedMembers.Count == 0
+            || model.ModuleFeatures.HasFlag(ModuleEntryPointFeatures.DeclaresTypedEquals)
+        )
+        {
+            hashMethod.Return(stableHash.ToString());
+            return;
+        }
+
+        var hash = stableHash.ToString();
+
+        foreach (var member in model.ImportedMembers)
+        {
+            var memberHash = member switch
+            {
+                { IsDelegate: true } =>
+                    $"global::System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode({member.PropertyName})",
+                { IsValueType: true } => $"{member.PropertyName}.GetHashCode()",
+                _ => $"({member.PropertyName}?.GetHashCode() ?? 0)",
+            };
+
+            hash = $"({hash}) * 31 + {memberHash}";
+        }
+
+        hashMethod.Return($"unchecked({hash})");
     }
 
     private static int GetStableHashCode(string str)
@@ -388,11 +456,26 @@ public class DependencyModuleWriter
 
         equalMethod.AddParameter(TypeDefinition.Get(typeof(object)).MakeNullable(), "obj");
 
-        equalMethod.Return(
-            model.ModuleFeatures.HasFlag(ModuleEntryPointFeatures.DeclaresTypedEquals)
-                ? $"obj is {model.EntryPointType.Name} other && Equals(other)"
-                : $"obj is {model.EntryPointType.Name}"
-        );
+        if (model.ModuleFeatures.HasFlag(ModuleEntryPointFeatures.DeclaresTypedEquals))
+        {
+            equalMethod.Return($"obj is {model.EntryPointType.Name} other && Equals(other)");
+        }
+        else if (model.ImportedMembers.Count > 0)
+        {
+            var comparisons = model.ImportedMembers.Select(m =>
+                m.IsDelegate
+                    ? $"ReferenceEquals({m.PropertyName}, other.{m.PropertyName})"
+                    : $"Equals({m.PropertyName}, other.{m.PropertyName})"
+            );
+
+            equalMethod.Return(
+                $"obj is {model.EntryPointType.Name} other && " + string.Join(" && ", comparisons)
+            );
+        }
+        else
+        {
+            equalMethod.Return($"obj is {model.EntryPointType.Name}");
+        }
     }
 
     /// <summary>
@@ -476,6 +559,11 @@ public class DependencyModuleWriter
             parametersList.Add(newStatement);
         }
 
+        foreach (var import in model.ImportedServices)
+        {
+            parametersList.Add(ImportedServicesStatement(import));
+        }
+
         var closedType = new GenericTypeDefinition(
             TypeDefinitionEnum.ClassDefinition,
             KnownTypes.DependencyModules.Helpers.Namespace,
@@ -491,6 +579,34 @@ public class DependencyModuleWriter
         );
     }
 
+    /// <summary>
+    /// One <c>ImportedServicesModule</c>. The load operation dedupes it by declaring type and
+    /// method name, so the method runs one time however many modules import it.
+    /// </summary>
+    private static IOutputComponent ImportedServicesStatement(ImportedServicesModel import)
+    {
+        var declaringType = new StringBuilder();
+        import.DeclaringType.WriteTypeName(declaringType, TypeOutputMode.Global);
+
+        var arguments = new[] { "services" }.Concat(import.Arguments);
+
+        var call =
+            $"services => {declaringType}.{import.MethodName}({string.Join(", ", arguments)})";
+
+        return New(
+            TypeDefinition.Get(
+                KnownTypes.DependencyModules.Helpers.Namespace,
+                "ImportedServicesModule"
+            ),
+            TypeOf(import.DeclaringType),
+            CodeOutputComponent.Get(QuoteString(import.MethodName)),
+            CodeOutputComponent.Get(
+                import.Environment == null ? "null" : QuoteString(import.Environment)
+            ),
+            CodeOutputComponent.Get(call)
+        );
+    }
+
     private List<AttributeModel> FilterAttributes(
         IReadOnlyList<AttributeModel> modelAttributeModels
     )
@@ -499,7 +615,12 @@ public class DependencyModuleWriter
 
         foreach (var modelAttributeModel in modelAttributeModels)
         {
-            if (modelAttributeModel.TypeDefinition.Name == "DependencyModuleAttribute")
+            // ImportServicesAttribute is read by the generator and is not a module.
+            if (
+                modelAttributeModel.TypeDefinition.Name
+                is "DependencyModuleAttribute"
+                    or "ImportServicesAttribute"
+            )
             {
                 continue;
             }

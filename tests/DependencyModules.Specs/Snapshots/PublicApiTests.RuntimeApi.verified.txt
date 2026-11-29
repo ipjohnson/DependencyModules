@@ -93,6 +93,15 @@ namespace DependencyModules.Runtime.Attributes
         public string? Value { get; }
     }
     [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=true, Inherited=false)]
+    public class ImportServicesAttribute : System.Attribute
+    {
+        public ImportServicesAttribute(System.Type type) { }
+        public ImportServicesAttribute(System.Type type, string method) { }
+        public string? Environment { get; set; }
+        public string? Method { get; }
+        public System.Type Type { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=true, Inherited=false)]
     public class InterceptAttribute : System.Attribute
     {
         public InterceptAttribute(params System.Type[] interceptors) { }
@@ -292,6 +301,16 @@ namespace DependencyModules.Runtime.Helpers
         public void AddMapItem<TKey, TValue>(TKey key, System.Type implementationType, System.Func<System.IServiceProvider, TValue> factory)
             where TKey :  notnull { }
         public void AddSetItem<T>(System.Type implementationType, System.Func<System.IServiceProvider, T> factory) { }
+    }
+    public sealed class ImportedServicesModule : DependencyModules.Runtime.Interfaces.IDependencyModule
+    {
+        public ImportedServicesModule(System.Type declaringType, string methodName, string? environment, System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection> apply) { }
+        public System.Type DeclaringType { get; }
+        public string? Environment { get; }
+        public string MethodName { get; }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public void PopulateServiceCollection(Microsoft.Extensions.DependencyInjection.IServiceCollection serviceCollection) { }
     }
     public delegate void RegistryFunc(Microsoft.Extensions.DependencyInjection.IServiceCollection serviceCollection);
 }

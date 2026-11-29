@@ -35,6 +35,11 @@ The generator gives these diagnostics when you compile. Their category is `Depen
 | [DM0029](#dm0029) | Error | List items use more than one order scheme |
 | [DM0030](#dm0030) | Warning | Func parameter gets no registration |
 | [DM0031](#dm0031) | Warning | [FromConstructor] parameter cannot be built |
+| [DM0032](#dm0032) | Error | [ImportServices] cannot select a method |
+| [DM0033](#dm0033) | Error | [ImportServices] names a method that cannot be imported |
+| [DM0034](#dm0034) | Error | An imported method takes ServiceCollection |
+| [DM0035](#dm0035) | Error | A required parameter of an imported method cannot be supplied |
+| [DM0036](#dm0036) | Error | An imported parameter conflicts with another member |
 
 The table shows the title of each diagnostic. The compiler shows a message with more information, for example the names of the types.
 
@@ -334,3 +339,39 @@ A constructor parameter has `[FromConstructor]`, but the generated code cannot b
 - A constructor parameter of the class has a value type or the `string` type.
 
 To correct the problem, remove the attribute, or correct the cause that the message gives.
+
+## DM0032
+
+A module has `[ImportServices(typeof(T))]` with no method name, and `T` has no candidate whose name is `Add` followed by an uppercase letter, or more than one. A candidate is a `public static` method whose first parameter is `IServiceCollection`. The message lists the candidates of `T`.
+
+To correct the problem, name the method in the attribute, for example `[ImportServices(typeof(T), "ConfigureMermaid")]`.
+
+## DM0033
+
+A module has `[ImportServices(typeof(T), "Name")]`, and `T` has no candidate with that name. The message gives the cause and lists the candidates:
+
+- `T` has no method with that name.
+- The method is not `public static`.
+- The first parameter of the method is not `IServiceCollection`.
+- The method is generic, or has a `ref` or `out` parameter.
+- More than one overload with that name is a candidate.
+
+To correct the problem, name a method from the list of candidates.
+
+## DM0034
+
+The imported method takes the concrete `ServiceCollection`. The module passes the `IServiceCollection` that it is loaded into, and that value is not always a `ServiceCollection`.
+
+To correct the problem, change the first parameter of the method to `IServiceCollection`.
+
+## DM0035
+
+A required parameter of an imported method has no module member to come from. The module declares a constructor, so the generator cannot add a constructor parameter.
+
+To correct the problem, add a settable property with the name and the type of the parameter to the module. You can also store a constructor parameter with that name in a field or a property.
+
+## DM0036
+
+A parameter of an imported method has the name of a parameter of another imported method, or of a member of the module, and the types are different. The message names the other member.
+
+To correct the problem, give the members the same type, or call one of the methods in `IServiceCollectionConfiguration.ConfigureServices`.

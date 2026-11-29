@@ -1348,6 +1348,11 @@ namespace DependencyModules.SourceGenerator.Impl
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor FactoryMethodCannotBeCalled;
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor FuncCannotBeBuilt;
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor GeneratorFailure;
+        public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor ImportMethodNotFound;
+        public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor ImportMethodNotSelected;
+        public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor ImportMethodTakesServiceCollection;
+        public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor ImportParameterConflict;
+        public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor ImportParameterNotSupplied;
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor InterceptionAppliedByNoModule;
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor InterceptorCannotServeMembers;
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor MixedListOrder;
@@ -1361,6 +1366,7 @@ namespace DependencyModules.SourceGenerator.Impl
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor RegisteredConditionally;
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor ServiceCannotBeConstructed;
         public static readonly Microsoft.CodeAnalysis.DiagnosticDescriptor ServiceTypeNotNamed;
+        public static Microsoft.CodeAnalysis.DiagnosticDescriptor For(DependencyModules.SourceGenerator.Impl.Models.ImportServicesProblem problem) { }
         public static Microsoft.CodeAnalysis.Diagnostic GeneratorFailureFrom(System.Exception exception) { }
     }
     public class DependencyModuleWriter
@@ -1497,6 +1503,7 @@ namespace DependencyModules.SourceGenerator.Impl
     public class ModuleAttributeWriter : DependencyModules.SourceGenerator.Impl.Utilities.BaseAttributeWriter<DependencyModules.SourceGenerator.Impl.Models.ModuleEntryPointModel>
     {
         public ModuleAttributeWriter() { }
+        protected override void CreateProperties(CSharpAuthor.IConstructContainer container, CSharpAuthor.ClassDefinition attributeClass, DependencyModules.SourceGenerator.Impl.Models.ModuleEntryPointModel model) { }
         protected override void CustomImplementation(CSharpAuthor.IConstructContainer container, CSharpAuthor.ClassDefinition attributeClass, DependencyModules.SourceGenerator.Impl.Models.ModuleEntryPointModel model) { }
     }
     public static class ModuleEntryPointDiagnostics
@@ -1712,6 +1719,45 @@ namespace DependencyModules.SourceGenerator.Impl.Models
         System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ParameterInfoModel> Parameters { get; }
         System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.PropertyInfoModel> PropertyInfoModels { get; }
     }
+    public class ImportServicesDiagnosticModel : System.IEquatable<DependencyModules.SourceGenerator.Impl.Models.ImportServicesDiagnosticModel>
+    {
+        public ImportServicesDiagnosticModel(DependencyModules.SourceGenerator.Impl.Models.ImportServicesProblem Problem, DependencyModules.SourceGenerator.Impl.Models.LocationModel Location, System.Collections.Generic.IReadOnlyList<string> Arguments) { }
+        public System.Collections.Generic.IReadOnlyList<string> Arguments { get; init; }
+        public DependencyModules.SourceGenerator.Impl.Models.LocationModel Location { get; init; }
+        public DependencyModules.SourceGenerator.Impl.Models.ImportServicesProblem Problem { get; init; }
+        public virtual bool Equals(DependencyModules.SourceGenerator.Impl.Models.ImportServicesDiagnosticModel? other) { }
+        public override int GetHashCode() { }
+    }
+    public enum ImportServicesProblem
+    {
+        NoSingleAddMethod = 0,
+        MethodNotFound = 1,
+        ConcreteServiceCollection = 2,
+        RequiredParameterNotSupplied = 3,
+        ParameterTypeConflict = 4,
+    }
+    public class ImportedMemberModel : System.IEquatable<DependencyModules.SourceGenerator.Impl.Models.ImportedMemberModel>
+    {
+        public ImportedMemberModel(string PropertyName, string ParameterName, CSharpAuthor.ITypeDefinition PropertyType, string? DefaultValue, bool IsConstructorParameter, bool IsAttributeLegal, bool IsValueType, bool IsDelegate) { }
+        public string? DefaultValue { get; init; }
+        public bool IsAttributeLegal { get; init; }
+        public bool IsConstructorParameter { get; init; }
+        public bool IsDelegate { get; init; }
+        public bool IsValueType { get; init; }
+        public string ParameterName { get; init; }
+        public string PropertyName { get; init; }
+        public CSharpAuthor.ITypeDefinition PropertyType { get; init; }
+    }
+    public class ImportedServicesModel : System.IEquatable<DependencyModules.SourceGenerator.Impl.Models.ImportedServicesModel>
+    {
+        public ImportedServicesModel(CSharpAuthor.ITypeDefinition DeclaringType, string MethodName, string? Environment, System.Collections.Generic.IReadOnlyList<string> Arguments) { }
+        public System.Collections.Generic.IReadOnlyList<string> Arguments { get; init; }
+        public CSharpAuthor.ITypeDefinition DeclaringType { get; init; }
+        public string? Environment { get; init; }
+        public string MethodName { get; init; }
+        public virtual bool Equals(DependencyModules.SourceGenerator.Impl.Models.ImportedServicesModel? other) { }
+        public override int GetHashCode() { }
+    }
     public class InterceptedDeclarationModel : System.IEquatable<DependencyModules.SourceGenerator.Impl.Models.InterceptedDeclarationModel>
     {
         public InterceptedDeclarationModel(DependencyModules.SourceGenerator.Impl.Models.DeclarationKind Kind, string Identifier, CSharpAuthor.ITypeDefinition? Type, System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.InterceptedParameterModel> Indices, int First, int Second) { }
@@ -1862,6 +1908,9 @@ namespace DependencyModules.SourceGenerator.Impl.Models
         public string FileLocation { get; init; }
         public bool? GenerateAttribute { get; init; }
         public bool? GenerateFactories { get; init; }
+        public System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportServicesDiagnosticModel> ImportDiagnostics { get; init; }
+        public System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportedMemberModel> ImportedMembers { get; init; }
+        public System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportedServicesModel> ImportedServices { get; init; }
         public DependencyModules.SourceGenerator.Impl.Models.LocationModel Location { get; init; }
         public DependencyModules.SourceGenerator.Impl.Models.ModuleEntryPointFeatures ModuleFeatures { get; init; }
         public System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ParameterInfoModel> Parameters { get; init; }
@@ -2110,6 +2159,18 @@ namespace DependencyModules.SourceGenerator.Impl.Utilities
     {
         public static string GetFileNameHint(this CSharpAuthor.ITypeDefinition typeDefinition, string rootNamespace, string uniquePart) { }
         public static CSharpAuthor.ITypeDefinition ToUnboundGeneric(this CSharpAuthor.ITypeDefinition type) { }
+    }
+    public static class ImportServicesReader
+    {
+        public static DependencyModules.SourceGenerator.Impl.Utilities.ImportServicesReader.Result Read(Microsoft.CodeAnalysis.INamedTypeSymbol module, System.Threading.CancellationToken cancellationToken) { }
+        public class Result : System.IEquatable<DependencyModules.SourceGenerator.Impl.Utilities.ImportServicesReader.Result>
+        {
+            public static readonly DependencyModules.SourceGenerator.Impl.Utilities.ImportServicesReader.Result Empty;
+            public Result(System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportedServicesModel> Imports, System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportedMemberModel> Members, System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportServicesDiagnosticModel> Diagnostics) { }
+            public System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportServicesDiagnosticModel> Diagnostics { get; init; }
+            public System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportedServicesModel> Imports { get; init; }
+            public System.Collections.Generic.IReadOnlyList<DependencyModules.SourceGenerator.Impl.Models.ImportedMemberModel> Members { get; init; }
+        }
     }
     public static class InterceptedMemberReader
     {

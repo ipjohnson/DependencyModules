@@ -356,6 +356,28 @@ public abstract class BaseSourceGenerator : IIncrementalGenerator
             features |= ModuleEntryPointFeatures.NestedInType;
         }
 
+        var imports = context.SemanticModel.GetDeclaredSymbol(typeDeclarationSyntax, cancellation)
+            is { } moduleSymbol
+            ? ImportServicesReader.Read(moduleSymbol, cancellation)
+            : ImportServicesReader.Result.Empty;
+
+        var parameters = modelInfo.ConstructorInfo.Parameters;
+
+        // The reader adds constructor parameters only to a module that declares no constructor, so
+        // these are the whole constructor.
+        if (imports.Members.Any(m => m.IsConstructorParameter))
+        {
+            parameters = imports
+                .Members.Where(m => m.IsConstructorParameter)
+                .Select(m => new ParameterInfoModel(
+                    m.ParameterName,
+                    m.PropertyType,
+                    null,
+                    Array.Empty<AttributeModel>()
+                ))
+                .ToList();
+        }
+
         return new ModuleEntryPointModel(
             features,
             context.Node.SyntaxTree?.FilePath ?? "",
@@ -366,12 +388,17 @@ public abstract class BaseSourceGenerator : IIncrementalGenerator
             dependencyFlags.RegisterGenerator,
             dependencyFlags.UseMethod,
             dependencyFlags.GenerateFactories,
-            modelInfo.ConstructorInfo.Parameters,
+            parameters,
             modelInfo.Properties,
             (IReadOnlyList<AttributeModel>?)attributes ?? Array.Empty<AttributeModel>(),
             Array.Empty<ITypeDefinition>(),
             featureTypes
-        );
+        )
+        {
+            ImportedServices = imports.Imports,
+            ImportedMembers = imports.Members,
+            ImportDiagnostics = imports.Diagnostics,
+        };
     }
 
     private ModuleEntryPointModel GetCompilationUnitSyntaxEntry(

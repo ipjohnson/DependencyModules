@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis;
 namespace DependencyModules.SourceGenerator.Impl;
 
 /// <summary>
-/// The diagnostics about a module's own declaration — DM0003, DM0017 and DM0018.
+/// The diagnostics about a module's own declaration — DM0003, DM0017, DM0018, and DM0032 to DM0036
+/// for its <c>[ImportServices]</c> attributes.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -115,6 +116,17 @@ public static class ModuleEntryPointDiagnostics
                     DependencyModuleDiagnostics.ModuleWithPropertiesShouldImplementEquals,
                     entryPointModel,
                     lookup
+                );
+            }
+
+            foreach (var importDiagnostic in entryPointModel.ImportDiagnostics)
+            {
+                context.ReportDiagnostic(
+                    Diagnostic.Create(
+                        DependencyModuleDiagnostics.For(importDiagnostic.Problem),
+                        importDiagnostic.Location.ToLocationOrNone(lookup),
+                        importDiagnostic.Arguments.Cast<object>().ToArray()
+                    )
                 );
             }
         }
