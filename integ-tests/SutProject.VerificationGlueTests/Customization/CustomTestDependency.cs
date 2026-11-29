@@ -1,4 +1,4 @@
-namespace SutProject.Tests.Customization;
+namespace SutProject.VerificationGlueTests.Customization;
 
 public interface ICustomTestDependency { }
 

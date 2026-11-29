@@ -29,14 +29,22 @@ The `restore` step needs the `test-tools` feed in `NuGet.config`, which has the 
 | Project | Runner | Target frameworks | What it tests |
 | --- | --- | --- | --- |
 | `tests/DependencyModules.Specs` | VerificationGlue.Tests | `net10.0` | The runtime, the source generator, the code fixes, the public API, and DependencyModules.Testing |
-| `tests/DependencyModules.xUnit.Tests` | xUnit | `net8.0`, `net10.0` | DependencyModules.xUnit, DependencyModules.xUnit4, and DependencyModules.NUnit |
-| `integ-tests/SutProject.Tests` | xUnit | `net8.0`, `net10.0` | The generated code of a real project, through DependencyModules.xUnit |
-| `integ-tests/web/WebApiApp.Tests` | xUnit | `net8.0`, `net10.0` | The generated code of an ASP.NET Core application, through DependencyModules.xUnit |
-| `integ-tests/SutProject.NUnitTests` | NUnit | `net8.0`, `net10.0` | The generated code of a real project, through DependencyModules.NUnit |
+| `integ-tests/SutProject.VerificationGlueTests` | VerificationGlue.Tests | `net10.0` | The generated code of a real project and the attributes of DependencyModules.Testing, through `ModuleTestComposition` |
+| `tests/DependencyModules.xUnit.Tests` | xUnit | `net8.0`, `net10.0` | DependencyModules.xUnit, DependencyModules.xUnit4, and DependencyModules.NUnit, and a mock of DependencyModules.NSubstitute in `ITestContainerSource` |
+| `integ-tests/SutProject.Tests` | xUnit | `net8.0`, `net10.0` | DependencyModules.xUnit and DependencyModules.xUnit4 (data rows, traits, `CurrentTest`, container lifetime, module scopes), and DependencyModules.NSubstitute, DependencyModules.Moq, and DependencyModules.FakeItEasy |
+| `integ-tests/web/WebApiApp.Tests` | xUnit | `net8.0`, `net10.0` | An ASP.NET Core application with assembly-level `[NSubstituteSupport]`, through DependencyModules.xUnit |
+| `integ-tests/SutProject.NUnitTests` | NUnit | `net8.0`, `net10.0` | DependencyModules.NUnit (`[ModuleTestCase]` rows, `[Repeat]` and `[Retry]`, `CurrentTest`, module loading), and DependencyModules.NSubstitute, DependencyModules.Moq, and DependencyModules.FakeItEasy |
 
 Put a new unit test in `tests/DependencyModules.Specs`. Its tests use `[VerifyTest]` and `Verify(...)`. When a check fails, the message shows the expression and the value of each part of it. The project has the test harness in `Infrastructure` and the snapshots in `Snapshots`.
 
-Put a test in `tests/DependencyModules.xUnit.Tests` only when it tests the xUnit or NUnit integration. These tests use `[ModuleTest]` from DependencyModules.xUnit, or they call the `xunit.v3` extensibility types directly. Thus they must run on xUnit, and they run on each `xunit.v3` major. The project also targets `net8.0`, because the integration packages have a `net8.0` build.
+Put a new integration test of a DependencyModules feature in `integ-tests/SutProject.VerificationGlueTests`. Write it as a `[VerifyTest]` test in a `partial` class, give it a container with a module attribute such as `[SutModule]`, and check it with `Verify(...)`. A feature of the runtime, the source generator, or DependencyModules.Testing goes there, also when you can write the test with `[ModuleTest]`.
+
+Put a test in an xUnit or NUnit project only when it tests one of these:
+
+- DependencyModules.xUnit, DependencyModules.xUnit4, or DependencyModules.NUnit, or a feature that only xUnit or NUnit has, such as `[InlineData]` rows, traits, `[Repeat]`, or `[ModuleTestCase]`.
+- DependencyModules.NSubstitute, DependencyModules.Moq, or DependencyModules.FakeItEasy. VerificationGlue gives a `[Mock]` parameter its own mock, so these packages make no mock there.
+
+The tests in `tests/DependencyModules.xUnit.Tests` use `[ModuleTest]` from DependencyModules.xUnit, or they call the `xunit.v3` extensibility types directly. Thus they must run on xUnit, and they run on each `xunit.v3` major. The xUnit and NUnit projects also target `net8.0`, because the integration packages have a `net8.0` build.
 
 To run `tests/DependencyModules.Specs`, use `./scripts/test-verificationglue.sh`. To run one of the other projects with `xunit.v3` version 3, use `dotnet test`:
 
@@ -44,7 +52,7 @@ To run `tests/DependencyModules.Specs`, use `./scripts/test-verificationglue.sh`
 dotnet test tests/DependencyModules.xUnit.Tests --configuration Release
 ```
 
-`./scripts/coverage.sh` runs all five projects. `./scripts/test-xunit.sh 4` runs the xUnit projects and `tests/DependencyModules.Specs` with `xunit.v3` version 4.
+`./scripts/coverage.sh` runs all six projects. `./scripts/test-xunit.sh 4` runs the xUnit projects and the two VerificationGlue.Tests projects with `xunit.v3` version 4.
 
 To run all tests with code coverage, use the coverage script. The script writes the report to `artifacts/coverage`. If you give a percentage, the script fails when the line coverage is less than that value.
 

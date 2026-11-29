@@ -1,9 +1,7 @@
-using DependencyModules.NUnit.Attributes;
 using DependencyModules.Testing.Attributes.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
-using NUnit.Framework;
 
-namespace SutProject.NUnitTests;
+namespace SutProject.VerificationGlueTests.Customization;
 
 /// <summary>
 /// Records which <see cref="IServiceProviderBuilderAttribute"/> actually built the container.
@@ -25,6 +23,8 @@ public class ScopeStampingProviderAttribute(string scope)
     : Attribute,
         IServiceProviderBuilderAttribute
 {
+    public string Scope => scope;
+
     public IServiceProvider BuildServiceProvider(
         ITestMethodContext testMethod,
         IServiceCollection serviceCollection
@@ -38,22 +38,23 @@ public class ScopeStampingProviderAttribute(string scope)
 
 /// <summary>
 /// Only one builder is used, so which one has to be pinned. The narrowest declaration wins, matching
-/// how every other test attribute resolves — a method that asks for a particular container is not
+/// how every other test attribute resolves. A method that asks for a particular container is not
 /// overridden by a broader default.
 /// </summary>
+[SutModule]
 [ScopeStampingProvider("class")]
-public class ServiceProviderBuilderPrecedenceTests
+public partial class ServiceProviderBuilderPrecedenceTests
 {
-    [ModuleTest]
+    [VerifyTest]
     [ScopeStampingProvider("method")]
     public void MethodBeatsClass(IProviderBuiltBy builtBy)
     {
-        Assert.That(builtBy.Scope, Is.EqualTo("method"));
+        Verify(builtBy.Scope == "method");
     }
 
-    [ModuleTest]
+    [VerifyTest]
     public void ClassAppliesWhenTheMethodDeclaresNone(IProviderBuiltBy builtBy)
     {
-        Assert.That(builtBy.Scope, Is.EqualTo("class"));
+        Verify(builtBy.Scope == "class");
     }
 }

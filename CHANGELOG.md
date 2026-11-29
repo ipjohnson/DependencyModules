@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The integration tests of DependencyModules features run on VerificationGlue.Tests in
+  `integ-tests/SutProject.VerificationGlueTests`. The tests that stay on xUnit or NUnit test
+  DependencyModules.xUnit, DependencyModules.xUnit4, DependencyModules.NUnit,
+  DependencyModules.NSubstitute, DependencyModules.Moq, or DependencyModules.FakeItEasy, or a
+  feature that only xUnit or NUnit has. `CONTRIBUTING.md` gives the runner of each test project and
+  says that a new DependencyModules feature test goes in `integ-tests/SutProject.VerificationGlueTests`.
+
 ## [1.9.0] - 2026-11-29
 
 This release adds `[ImportServices]`, which imports the registrations of a static `AddXyz` method

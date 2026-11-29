@@ -1,14 +1,13 @@
 using System.Reflection;
 using DependencyModules.Testing.Impl;
-using Xunit;
 
-namespace DependencyModules.Tests.xUnitTests;
+namespace DependencyModules.Specs.TestingTests;
 
 /// <summary>
 /// AttributeUtility backs the documented "test attributes can be applied at the assembly, class,
 /// and test method level" behaviour, so the lookup order across those levels is the contract.
 /// </summary>
-public class AttributeUtilityTests
+public partial class AttributeUtilityTests
 {
     [AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
     private class MarkerAttribute(string source) : Attribute
@@ -36,68 +35,70 @@ public class AttributeUtilityTests
     private static ParameterInfo Parameter(string methodName) =>
         Method(methodName).GetParameters()[0];
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttribute_FindsAnAttributeOnTheMethod()
     {
         var attribute = Method(nameof(WithClassAttribute.MethodWithItsOwn))
             .GetTestAttribute<MarkerAttribute>();
 
-        Assert.Equal("method", attribute?.Source);
+        Verify(attribute?.Source == "method");
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttribute_FallsBackToTheDeclaringType()
     {
         var attribute = Method(nameof(WithClassAttribute.MethodWithout))
             .GetTestAttribute<MarkerAttribute>();
 
-        Assert.Equal("class", attribute?.Source);
+        Verify(attribute?.Source == "class");
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttribute_ReturnsNullWhenNothingMatches()
     {
-        Assert.Null(
+        Verify(
             Method(nameof(WithClassAttribute.MethodWithout)).GetTestAttribute<UnusedAttribute>()
+                == null
         );
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttribute_OnAParameter_PrefersTheParameterAttribute()
     {
         var attribute = Parameter(nameof(WithClassAttribute.MethodWithParameterAttribute))
             .GetTestAttribute<MarkerAttribute>();
 
-        Assert.Equal("parameter", attribute?.Source);
+        Verify(attribute?.Source == "parameter");
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttribute_OnAnUnannotatedParameter_FallsBackToTheMethod()
     {
         var attribute = Parameter(nameof(WithClassAttribute.MethodWithItsOwn))
             .GetTestAttribute<MarkerAttribute>();
 
-        Assert.Equal("method", attribute?.Source);
+        Verify(attribute?.Source == "method");
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttribute_OnAnUnannotatedParameter_FallsBackToTheDeclaringType()
     {
         var attribute = Parameter(nameof(WithClassAttribute.MethodWithout))
             .GetTestAttribute<MarkerAttribute>();
 
-        Assert.Equal("class", attribute?.Source);
+        Verify(attribute?.Source == "class");
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttribute_OnAParameter_ReturnsNullWhenNothingMatches()
     {
-        Assert.Null(
+        Verify(
             Parameter(nameof(WithClassAttribute.MethodWithout)).GetTestAttribute<UnusedAttribute>()
+                == null
         );
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttributes_AccumulatesTypeThenMethod()
     {
         var sources = Method(nameof(WithClassAttribute.MethodWithItsOwn))
@@ -105,10 +106,10 @@ public class AttributeUtilityTests
             .Select(attribute => attribute.Source)
             .ToArray();
 
-        Assert.Equal(["class", "method"], sources);
+        Verify(sources.SequenceEqual(["class", "method"]));
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttributes_ReturnsJustTheTypeAttributeWhenTheMethodHasNone()
     {
         var sources = Method(nameof(WithClassAttribute.MethodWithout))
@@ -116,18 +117,20 @@ public class AttributeUtilityTests
             .Select(attribute => attribute.Source)
             .ToArray();
 
-        Assert.Equal(["class"], sources);
+        Verify(sources.SequenceEqual(["class"]));
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttributes_ReturnsEmptyWhenNothingMatches()
     {
-        Assert.Empty(
-            Method(nameof(WithClassAttribute.MethodWithout)).GetTestAttributes<UnusedAttribute>()
+        Verify(
+            !Method(nameof(WithClassAttribute.MethodWithout))
+                .GetTestAttributes<UnusedAttribute>()
+                .Any()
         );
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttributes_OnAParameter_AccumulatesTypeMethodThenParameter()
     {
         var sources = Parameter(nameof(WithClassAttribute.MethodWithParameterAttribute))
@@ -135,14 +138,16 @@ public class AttributeUtilityTests
             .Select(attribute => attribute.Source)
             .ToArray();
 
-        Assert.Equal(["class", "parameter"], sources);
+        Verify(sources.SequenceEqual(["class", "parameter"]));
     }
 
-    [Fact]
+    [VerifyTest]
     public void GetTestAttributes_OnAParameter_ReturnsEmptyWhenNothingMatches()
     {
-        Assert.Empty(
-            Parameter(nameof(WithClassAttribute.MethodWithout)).GetTestAttributes<UnusedAttribute>()
+        Verify(
+            !Parameter(nameof(WithClassAttribute.MethodWithout))
+                .GetTestAttributes<UnusedAttribute>()
+                .Any()
         );
     }
 }

@@ -1,7 +1,7 @@
 using DependencyModules.Testing.Attributes.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace SutProject.Tests.Customization;
+namespace SutProject.VerificationGlueTests.Customization;
 
 public class CustomServiceProviderAttribute : Attribute, IServiceProviderBuilderAttribute
 {

@@ -38,3 +38,11 @@ public class MoqTests
         Assert.That(singletonService, Is.TypeOf<ExportedSingletonService>());
     }
 }
+
+/// <summary>
+/// Stands in for the real singleton, so a test can tell which of two registrations survived.
+/// </summary>
+public class ExportedSingletonService : ISingletonService
+{
+    public string GetName() => nameof(ExportedSingletonService);
+}
