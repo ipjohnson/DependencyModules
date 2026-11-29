@@ -1,6 +1,6 @@
-using SutProject.Tests.ConventionTests;
+using SutProject.VerificationGlueTests.ConventionTests;
 
-namespace SutProject.Tests.ConventionTests.Nested;
+namespace SutProject.VerificationGlueTests.ConventionTests.Nested;
 
 /// <summary>
 /// Lives one namespace below the conventions, so a prefix filter reaches it and an exact one does

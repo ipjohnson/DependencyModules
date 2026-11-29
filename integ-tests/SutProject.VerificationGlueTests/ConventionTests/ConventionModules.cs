@@ -1,7 +1,7 @@
 using DependencyModules.Runtime.Attributes;
 using DependencyModules.Runtime.Conventions;
 
-namespace SutProject.Tests.ConventionTests;
+namespace SutProject.VerificationGlueTests.ConventionTests;
 
 // Every convention declared here matches at least one type on purpose. A convention that matches
 // nothing is DM0005, a warning, and this solution builds under a zero-warning gate.
