@@ -7,7 +7,7 @@
 
 DependencyModules is a source generator for `Microsoft.Extensions.DependencyInjection`. You put attributes on your classes. When you compile the project, the generator writes the code that registers these classes in an `IServiceCollection`. The generated code does not use reflection to find services at run time.
 
-A module is a partial class that registers the services of a project. A module can use other modules. The test packages build a service provider from your modules for each xUnit or NUnit test.
+A module is a partial class that registers the services of a project. A module can use other modules. The test packages build a service provider from your modules for each xUnit or NUnit test. VerificationGlue.Tests builds one for each `[VerifyTest]` test from the module attributes.
 
 Documentation: [ipjohnson.github.io/DependencyModules](https://ipjohnson.github.io/DependencyModules/)
 
@@ -90,6 +90,7 @@ The test gets its parameters from a new service provider. After the test, the te
 - [Decorators](https://ipjohnson.github.io/DependencyModules/guide/decorators) and [interception](https://ipjohnson.github.io/DependencyModules/guide/interception): code around services.
 - [Environments](https://ipjohnson.github.io/DependencyModules/guide/environments): registrations that occur only in some environments.
 - [Testing](https://ipjohnson.github.io/DependencyModules/guide/testing): xUnit and NUnit tests with modules, mocks, and more service providers in a test.
+- [VerificationGlue](https://ipjohnson.github.io/DependencyModules/guide/testing-verificationglue): `[VerifyTest]` tests that get the services of a module from its attribute, with `DependencyModules.Testing` and no adapter package.
 - [Native AOT](https://ipjohnson.github.io/DependencyModules/guide/aot): generated factories and trimming.
 
 ## Sample projects
@@ -99,6 +100,7 @@ The `integ-tests` folder contains projects that reference the source projects of
 - `SutProject` and `SecondarySutProject`: modules and services.
 - `SutProject.Tests`: xUnit tests of these modules.
 - `SutProject.NUnitTests`: NUnit tests of these modules.
+- `SutProject.VerificationGlueTests`: VerificationGlue.Tests tests of these modules.
 - `ConsoleTestProject`: a console application.
 - `web/WebApiApp` and `web/WebApiApp.Tests`: an ASP.NET Core application and its tests.
 

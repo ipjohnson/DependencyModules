@@ -13,6 +13,11 @@
         <IsPackable>False</IsPackable>
         <!-- A failed Verify lists the value of each part of its condition. -->
         <VerificationGlueRewrite>true</VerificationGlueRewrite>
+        <!--
+            These specs test DependencyModules.Testing's [Mock]. VerificationGlue.Tests' global
+            MockAttribute alias would bind [Mock] to VerificationGlue's attribute instead.
+        -->
+        <VerificationGlueMockAlias>false</VerificationGlueMockAlias>
     </PropertyGroup>
 
     <!-- The public API snapshot of the xUnit package differs between the two majors. -->

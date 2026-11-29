@@ -18,6 +18,8 @@ Add one test package to the test project. Also add a reference to the project th
 
 For more information about each framework, refer to [xUnit](./testing-xunit.md) and [NUnit](./testing-nunit.md).
 
+`VerificationGlue.Tests` reads module attributes without a DependencyModules test package. It uses `DependencyModules.Testing` to build the container. Refer to [VerificationGlue](./testing-verificationglue.md).
+
 ## Write a test
 
 Replace `[Fact]` or `[Test]` with `[ModuleTest]`. Give the module types to the attribute. Declare a parameter for each service that the test uses.

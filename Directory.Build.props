@@ -61,11 +61,11 @@
     </PropertyGroup>
 
     <!--
-        The VerificationGlue.Tests version that the VerificationGlue.Tests projects under tests/ run
-        on. It targets net10.0 only. No shipping package references it.
+        The VerificationGlue.Tests version that the VerificationGlue.Tests projects under tests/ and
+        integ-tests/ run on. It targets net10.0 only. No shipping package references it.
     -->
     <PropertyGroup>
-        <VerificationGlueVersion>0.5.0-preview.1</VerificationGlueVersion>
+        <VerificationGlueVersion>0.6.0-preview.1</VerificationGlueVersion>
     </PropertyGroup>
 
     <PropertyGroup>

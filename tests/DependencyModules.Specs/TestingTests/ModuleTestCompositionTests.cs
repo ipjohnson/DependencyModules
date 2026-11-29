@@ -836,7 +836,9 @@ public partial class ModuleTestCompositionTests
 
     private sealed class Log : List<string>;
 
-    private interface IThing;
+    // Internal, not private: VerificationGlue.Mocks generates a mock for each [Mock] parameter in
+    // the assembly, and the generated mock must reach the type.
+    internal interface IThing;
 
     private interface IOther;
 
