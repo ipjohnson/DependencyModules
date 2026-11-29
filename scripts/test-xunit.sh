@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Runs the xUnit test projects against one xunit.v3 major, and tests/DependencyModules.Specs with
-# the DependencyModules.xUnit project of that major. The default build and the coverage script
+# Runs the xUnit test projects against one xunit.v3 major, and the VerificationGlue.Tests projects
+# of scripts/test-verificationglue.sh, among them tests/DependencyModules.Specs with the
+# DependencyModules.xUnit project of that major. The default build and the coverage script
 # use major 3. CI runs this for 4.
 #
 # Usage:

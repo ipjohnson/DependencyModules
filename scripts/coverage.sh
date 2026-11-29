@@ -50,7 +50,8 @@ for project in "${PROJECTS[@]}"; do
 done
 
 # The VerificationGlue.Tests projects are Microsoft.Testing.Platform applications, which
-# coverlet.collector cannot see. The script runs them under coverlet.console and writes their
+# coverlet.collector cannot see. The script lists them (tests/DependencyModules.Specs and
+# integ-tests/SutProject.VerificationGlueTests), runs them under coverlet.console and writes their
 # reports under RAW, where the merge below finds them.
 "${REPO_ROOT}/scripts/test-verificationglue.sh" "${RAW}/verificationglue"
 

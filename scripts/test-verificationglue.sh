@@ -30,6 +30,7 @@ done
 
 PROJECTS=(
     "tests/DependencyModules.Specs/DependencyModules.Specs.csproj"
+    "integ-tests/SutProject.VerificationGlueTests/SutProject.VerificationGlueTests.csproj"
 )
 
 if [ -n "${COVERAGE_DIR}" ]; then

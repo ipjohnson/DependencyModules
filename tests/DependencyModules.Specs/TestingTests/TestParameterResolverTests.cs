@@ -16,7 +16,9 @@ namespace DependencyModules.Specs.TestingTests;
 /// </summary>
 public partial class TestParameterResolverTests
 {
-    private interface IThing;
+    // Internal, not private: VerificationGlue.Mocks generates a mock for each [Mock] parameter in
+    // the assembly, and the generated mock must reach the type.
+    internal interface IThing;
 
     private class Thing : IThing;
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A [VerificationGlue](https://ipjohnson.github.io/DependencyModules/guide/testing-verificationglue)
+  page in the testing guide. VerificationGlue.Tests 0.6.0-preview.1 gives `[VerifyTest]` tests the
+  services of a module from its attribute, and applies the attributes of
+  `DependencyModules.Testing` through `ModuleTestComposition`. No DependencyModules package
+  references VerificationGlue.
+- `integ-tests/SutProject.VerificationGlueTests`, which runs SutProject's modules under
+  VerificationGlue.Tests in the build workflow.
+
 ## [1.8.0] - 2026-11-28
 
 This release adds collections and `Func` registrations to the generated code. It also adds
