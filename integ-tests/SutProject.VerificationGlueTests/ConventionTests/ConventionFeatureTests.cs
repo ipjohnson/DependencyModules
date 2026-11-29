@@ -1,9 +1,8 @@
 using DependencyModules.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 using SecondarySutProject;
-using Xunit;
 
-namespace SutProject.Tests.ConventionTests;
+namespace SutProject.VerificationGlueTests.ConventionTests;
 
 /// <summary>
 /// The selection, shape and decoration features, compiled by the real analyzer through MSBuild.
@@ -14,7 +13,7 @@ namespace SutProject.Tests.ConventionTests;
 /// colliding, or — for <c>InAssemblyOf</c> — that a genuine compile-time assembly reference is what
 /// gets scanned. That is what this file is for.
 /// </remarks>
-public class ConventionFeatureTests
+public partial class ConventionFeatureTests
 {
     private static ServiceProvider Provider(
         params DependencyModules.Runtime.Interfaces.IDependencyModule[] modules
@@ -38,30 +37,30 @@ public class ConventionFeatureTests
         return collection;
     }
 
-    [Fact]
+    [VerifyTest]
     public void AsSelfRegistersTheConcreteType()
     {
         var provider = Provider(new ConventionAsSelfModule());
 
-        Assert.NotNull(provider.GetService<SelfShaped>());
-        Assert.Null(provider.GetService<IShapeService>());
+        Verify(provider.GetService<SelfShaped>() is not null);
+        Verify(provider.GetService<IShapeService>() is null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void AsSelfWithInterfacesSharesOneInstanceAndSkipsSystemInterfaces()
     {
         var provider = Provider(new ConventionCrossWireModule());
 
         var asConcrete = provider.GetRequiredService<CrossWiredShape>();
 
-        Assert.Same(asConcrete, provider.GetRequiredService<IAlsoShaped>());
-        Assert.Same(asConcrete, provider.GetRequiredService<IShapeService>());
+        Verify(ReferenceEquals(asConcrete, provider.GetRequiredService<IAlsoShaped>()));
+        Verify(ReferenceEquals(asConcrete, provider.GetRequiredService<IShapeService>()));
 
         // Reachable, but cross-wiring a BCL interface is never what "as its interfaces" means.
-        Assert.Null(provider.GetService<IDisposable>());
+        Verify(provider.GetService<IDisposable>() is null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void AlsoAsSelfRegistersBothAndSharesOneInstance()
     {
         var provider = Provider(new ConventionAlsoAsSelfModule());
@@ -69,13 +68,13 @@ public class ConventionFeatureTests
         var asInterface = provider.GetRequiredService<IAlsoSelfService>();
         var asConcrete = provider.GetRequiredService<AlsoSelfShape>();
 
-        Assert.Same(asInterface, asConcrete);
+        Verify(ReferenceEquals(asInterface, asConcrete));
 
         // Only the interfaces the convention matched, not everything the type reaches.
-        Assert.Null(provider.GetService<IShapeService>());
+        Verify(provider.GetService<IShapeService>() is null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void WithAttributeSelectsOnlyMarkedTypes()
     {
         var services = Provider(new ConventionAttributeFilterModule())
@@ -83,10 +82,10 @@ public class ConventionFeatureTests
             .Select(service => service.Name)
             .ToArray();
 
-        Assert.Equal(["marked"], services);
+        Verify(services.SequenceEqual(["marked"]));
     }
 
-    [Fact]
+    [VerifyTest]
     public void WithNameSelectsOnTheGlob()
     {
         var services = Provider(new ConventionNameFilterModule())
@@ -95,93 +94,102 @@ public class ConventionFeatureTests
             .OrderBy(name => name)
             .ToArray();
 
-        Assert.Equal(["marked", "unmarked"], services);
+        Verify(services.SequenceEqual(["marked", "unmarked"]));
     }
 
     /// <summary>
     /// A concrete type with no interface, selected by namespace and name alone.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void RegisterAllWithFiltersRegistersTypesThatImplementNothing()
     {
         var provider = Provider(new ConventionNamespaceModule());
 
-        Assert.NotNull(provider.GetService<NamespaceOnlyCalculator>());
-        Assert.NotNull(provider.GetService<NamespaceOnlyMarker>());
+        Verify(provider.GetService<NamespaceOnlyCalculator>() is not null);
+        Verify(provider.GetService<NamespaceOnlyMarker>() is not null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void AsMatchingInterfaceRegistersRenamerAsIRenamer()
     {
         var provider = Provider(new ConventionMatchingInterfaceModule());
 
-        Assert.IsType<Renamer>(provider.GetRequiredService<IRenamer>());
-        Assert.Null(provider.GetService<INamedRoot>());
+        Verify(provider.GetRequiredService<IRenamer>().GetType() == typeof(Renamer));
+        Verify(provider.GetService<INamedRoot>() is null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void AsRegistersUnderTheNamedServiceType()
     {
         var provider = Provider(new ConventionAsModule());
 
-        Assert.IsType<ExplicitlyRegistered>(provider.GetRequiredService<IExplicitTarget>());
-        Assert.Null(provider.GetService<IExplicitSource>());
+        Verify(
+            provider.GetRequiredService<IExplicitTarget>().GetType() == typeof(ExplicitlyRegistered)
+        );
+        Verify(provider.GetService<IExplicitSource>() is null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void WithKeyRegistersUnderAServiceKey()
     {
         var provider = Provider(new ConventionKeyModule());
 
-        Assert.IsType<KeyedOne>(provider.GetRequiredKeyedService<IKeyedService>("primary"));
-        Assert.Null(provider.GetService<IKeyedService>());
+        Verify(
+            provider.GetRequiredKeyedService<IKeyedService>("primary").GetType() == typeof(KeyedOne)
+        );
+        Verify(provider.GetService<IKeyedService>() is null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void UsingTryRegistersTheServiceTypeOnce()
     {
-        Assert.Single(
-            Collection(new ConventionUsingModule()),
-            descriptor => descriptor.ServiceType == typeof(ITriedService)
+        Verify(
+            Collection(new ConventionUsingModule())
+                .Count(descriptor => descriptor.ServiceType == typeof(ITriedService)) == 1
         );
     }
 
     /// <summary>
     /// A type filling two roles registers as both, each with its own lifetime.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ATypeMatchedThroughTwoInterfacesRegistersAsBoth()
     {
         var collection = Collection(new ConventionTwoRolesModule());
 
-        Assert.Equal(
-            ServiceLifetime.Singleton,
-            Assert.Single(collection, d => d.ServiceType == typeof(IFirstRole)).Lifetime
-        );
+        var firstRole = collection.Where(d => d.ServiceType == typeof(IFirstRole)).ToArray();
+        var secondRole = collection.Where(d => d.ServiceType == typeof(ISecondRole)).ToArray();
 
-        Assert.Equal(
-            ServiceLifetime.Scoped,
-            Assert.Single(collection, d => d.ServiceType == typeof(ISecondRole)).Lifetime
-        );
+        Verify(firstRole.Length == 1);
+        Verify(firstRole[0].Lifetime == ServiceLifetime.Singleton);
+
+        Verify(secondRole.Length == 1);
+        Verify(secondRole[0].Lifetime == ServiceLifetime.Scoped);
     }
 
     /// <summary>
     /// One convention registers every closing a candidate implements. Registering only the first
     /// left the second silently unregistered.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void OneConventionRegistersEveryClosing()
     {
         var provider = Provider(new ConventionClosingsModule());
 
-        Assert.IsType<OrderEvents>(provider.GetRequiredService<INotification<OrderPlaced>>());
-        Assert.IsType<OrderEvents>(provider.GetRequiredService<INotification<OrderShipped>>());
+        Verify(
+            provider.GetRequiredService<INotification<OrderPlaced>>().GetType()
+                == typeof(OrderEvents)
+        );
+        Verify(
+            provider.GetRequiredService<INotification<OrderShipped>>().GetType()
+                == typeof(OrderEvents)
+        );
     }
 
     /// <summary>
     /// One open generic decorator over every handler a convention registered — the MediatR shape.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ADecoratorWrapsEveryConventionRegisteredHandler()
     {
         var provider = Provider(new ConventionDecoratedHandlerModule());
@@ -190,13 +198,13 @@ public class ConventionFeatureTests
         var create = provider.GetRequiredService<IRequestHandler<CreateThing, ThingResult>>();
         var rename = provider.GetRequiredService<IRequestHandler<RenameThing, ThingResult>>();
 
-        Assert.IsType<LoggingRequestHandler<CreateThing, ThingResult>>(create);
-        Assert.IsType<LoggingRequestHandler<RenameThing, ThingResult>>(rename);
+        Verify(create.GetType() == typeof(LoggingRequestHandler<CreateThing, ThingResult>));
+        Verify(rename.GetType() == typeof(LoggingRequestHandler<RenameThing, ThingResult>));
 
-        Assert.Equal("created", create.Handle(new CreateThing()).Value);
-        Assert.Equal("renamed", rename.Handle(new RenameThing()).Value);
+        Verify(create.Handle(new CreateThing()).Value == "created");
+        Verify(rename.Handle(new RenameThing()).Value == "renamed");
 
-        Assert.Equal(["handling CreateThing", "handling RenameThing"], log.Lines);
+        Verify(log.Lines.SequenceEqual(["handling CreateThing", "handling RenameThing"]));
     }
 
     /// <summary>
@@ -204,29 +212,25 @@ public class ConventionFeatureTests
     /// convention scanning that interface would otherwise match it — and being generic and closing
     /// nothing, it would register as the open generic and make the whole module undecoratable.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ADecoratorIsNotRegisteredAsAService()
     {
         var collection = Collection(new ConventionDecoratedHandlerModule());
 
-        Assert.DoesNotContain(
-            collection,
-            descriptor => descriptor.ServiceType.IsGenericTypeDefinition
-        );
+        Verify(!collection.Any(descriptor => descriptor.ServiceType.IsGenericTypeDefinition));
 
-        Assert.Equal(
-            2,
+        Verify(
             collection.Count(descriptor =>
                 descriptor.ServiceType.IsGenericType
                 && descriptor.ServiceType.GetGenericTypeDefinition() == typeof(IRequestHandler<,>)
-            )
+            ) == 2
         );
     }
 
     /// <summary>
     /// Scanning a genuinely referenced assembly, where there is no syntax to read.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void InAssemblyOfRegistersPublicTypesFromTheReferencedAssembly()
     {
         var policies = Provider(new ConventionAssemblyScanModule())
@@ -236,6 +240,6 @@ public class ConventionFeatureTests
             .ToArray();
 
         // The internal policy in that assembly is invisible across the boundary.
-        Assert.Equal(["first", "second"], policies);
+        Verify(policies.SequenceEqual(["first", "second"]));
     }
 }

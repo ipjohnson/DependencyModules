@@ -2,7 +2,7 @@ using DependencyModules.Runtime.Attributes;
 using DependencyModules.Runtime.Conventions;
 using DependencyModules.Runtime.Interception;
 
-namespace SutProject.Tests.ConventionTests;
+namespace SutProject.VerificationGlueTests.ConventionTests;
 
 // Conventions crossed with everything else the library does: interception, decoration with an
 // order, keyed registration, realms, module composition, environment conditions — and the type

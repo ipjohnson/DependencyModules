@@ -2,7 +2,7 @@ using DependencyModules.Runtime.Attributes;
 using DependencyModules.Runtime.Conventions;
 using SecondarySutProject;
 
-namespace SutProject.Tests.ConventionTests;
+namespace SutProject.VerificationGlueTests.ConventionTests;
 
 // Types and modules for the selection, shape and decoration features, compiled by the real analyzer
 // through MSBuild rather than driven in memory.

@@ -1,9 +1,9 @@
 using DependencyModules.Runtime.Attributes;
 using DependencyModules.Runtime.Conventions;
 using SecondarySutProject;
-using SutProject.Tests.ConventionTests.Nested;
+using SutProject.VerificationGlueTests.ConventionTests.Nested;
 
-namespace SutProject.Tests.ConventionTests;
+namespace SutProject.VerificationGlueTests.ConventionTests;
 
 // The corners: module-level decoration, two modules over one interface, negative and exact
 // filters, open generics resolved at several closings, lifetime and disposal, internal visibility,
@@ -117,7 +117,7 @@ public partial class ConventionExactNamespaceModule : IConventionModule
     {
         conventions
             .RegisterAll<INamespaceScanned>()
-            .InExactNamespaces("SutProject.Tests.ConventionTests")
+            .InExactNamespaces("SutProject.VerificationGlueTests.ConventionTests")
             .AsSingleton();
     }
 }

@@ -1,9 +1,8 @@
 using DependencyModules.Runtime;
 using DependencyModules.Runtime.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
-namespace SutProject.Tests.ConventionTests;
+namespace SutProject.VerificationGlueTests.ConventionTests;
 
 /// <summary>
 /// Conventions crossed with the rest of the library.
@@ -13,7 +12,7 @@ namespace SutProject.Tests.ConventionTests;
 /// decoration do not know a service was registered by convention, conventions do not know a
 /// candidate is intercepted, and the type shapes people write are not all plain classes.
 /// </remarks>
-public class ConventionInteractionTests
+public partial class ConventionInteractionTests
 {
     private static ServiceProvider Provider(
         IModuleEnvironment? environment,
@@ -35,7 +34,7 @@ public class ConventionInteractionTests
     /// attribute, so the class stays a candidate, and the two generators have to agree about what
     /// ends up registered.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void AConventionRegisteredServiceIsIntercepted()
     {
         var provider = Provider(new ConventionInterceptModule());
@@ -43,32 +42,32 @@ public class ConventionInteractionTests
         var service = provider.GetRequiredService<IInterceptedByConvention>();
         var log = provider.GetRequiredService<InterceptLog>();
 
-        Assert.Equal("worked", service.Work());
-        Assert.Equal(["intercepted Work"], log.Lines);
+        Verify(service.Work() == "worked");
+        Verify(log.Lines.SequenceEqual(["intercepted Work"]));
     }
 
     /// <summary>
     /// Two decorators nest by declared order, lower closest to the implementation.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void DecoratorsNestByOrderOverAConventionRegistration()
     {
         var provider = Provider(new ConventionOrderedDecoratorModule());
 
-        Assert.Equal("outer(inner(core))", provider.GetRequiredService<IOrdered>().Describe());
+        Verify(provider.GetRequiredService<IOrdered>().Describe() == "outer(inner(core))");
     }
 
     /// <summary>
     /// Decoration rewrites a keyed registration in place, keeping the key.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void AKeyedConventionRegistrationIsDecorated()
     {
         var provider = Provider(new ConventionKeyedDecoratedModule());
 
-        Assert.Equal(
-            "wrapped(core)",
+        Verify(
             provider.GetRequiredKeyedService<IKeyedAndDecorated>("main").Describe()
+                == "wrapped(core)"
         );
     }
 
@@ -76,7 +75,7 @@ public class ConventionInteractionTests
     /// Records, nested types and primary constructors are all ordinary candidates, and one
     /// convention registration can be injected into another.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void RecordsNestedTypesAndPrimaryConstructorsAreCandidates()
     {
         var names = Provider(new ConventionShapesModule())
@@ -85,29 +84,29 @@ public class ConventionInteractionTests
             .OrderBy(name => name)
             .ToArray();
 
-        Assert.Equal(["nested", "primary-dep", "record"], names);
+        Verify(names.SequenceEqual(["nested", "primary-dep", "record"]));
     }
 
     /// <summary>
     /// An OnlyRealm module takes its own convention registrations, which name it as their realm.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ARealmModuleTakesItsOwnConventionRegistrations()
     {
         var provider = Provider(new ConventionRealmModule());
 
-        Assert.Equal("realm", provider.GetRequiredService<IRealmScoped>().Name);
+        Verify(provider.GetRequiredService<IRealmScoped>().Name == "realm");
     }
 
     /// <summary>
     /// Composing a module brings its conventions with it, the same as its attribute registrations.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ComposingAModuleBringsItsConventions()
     {
         var provider = Provider(new ConventionCompositionModule());
 
-        Assert.Equal("composed", provider.GetRequiredService<IComposedService>().Name);
+        Verify(provider.GetRequiredService<IComposedService>().Name == "composed");
     }
 
     /// <summary>
@@ -115,9 +114,9 @@ public class ConventionInteractionTests
     /// so the convention is its only route into the container — dropping the condition would put a
     /// development-only service into production.
     /// </summary>
-    [Theory]
-    [InlineData("Development", new[] { "always", "development" })]
-    [InlineData("Production", new[] { "always" })]
+    [VerifyTest]
+    [Row("Development", new[] { "always", "development" })]
+    [Row("Production", new[] { "always" })]
     public void EnvironmentConditionsApplyToConventionCandidates(
         string environmentName,
         string[] expected
@@ -132,19 +131,19 @@ public class ConventionInteractionTests
             .OrderBy(name => name)
             .ToArray();
 
-        Assert.Equal(expected, names);
+        Verify(names.SequenceEqual(expected));
     }
 
     /// <summary>
     /// Nothing here registers into another module's realm. Convention registrations name their
     /// declaring module, so two modules scanning the same interface do not leak into each other.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ConventionRegistrationsDoNotLeakBetweenModules()
     {
         var onlyShapes = Provider(new ConventionShapesModule());
 
-        Assert.Empty(onlyShapes.GetServices<IOrdered>());
-        Assert.Empty(onlyShapes.GetServices<IComposedService>());
+        Verify(!onlyShapes.GetServices<IOrdered>().Any());
+        Verify(!onlyShapes.GetServices<IComposedService>().Any());
     }
 }

@@ -1,36 +1,34 @@
 using DependencyModules.Runtime;
-using DependencyModules.xUnit.Attributes;
 using Microsoft.Extensions.DependencyInjection;
 using SecondarySutProject.ImportedServices;
-using Xunit;
 
-namespace SutProject.Tests.ImportServicesTests;
+namespace SutProject.VerificationGlueTests.ImportServicesTests;
 
-public class ImportServicesTests
+public partial class ImportServicesTests
 {
-    [ModuleTest]
+    [VerifyTest]
     [GreetingImportModule]
     public void TheImportedMethodRegistersItsServices(ImportedGreeting greeting)
     {
-        Assert.Equal("Hello World", greeting.Text);
+        Verify(greeting.Text == "Hello World");
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [GreetingImportModule(Name = "Ann", Count = 2)]
     public void TheModuleAttributeSetsTheParameters(ImportedGreeting greeting)
     {
-        Assert.Equal("Hello Ann Hello Ann", greeting.Text);
+        Verify(greeting.Text == "Hello Ann Hello Ann");
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [GreetingImportModule]
     [SecondGreetingImportModule]
     public void TwoImportingModulesRunTheMethodOnce(IEnumerable<ImportedGreetingMarker> markers)
     {
-        Assert.Single(markers);
+        Verify(markers.Count() == 1);
     }
 
-    [Fact]
+    [VerifyTest]
     public void AFuncParameterIsSetInCode()
     {
         var services = new ServiceCollection();
@@ -42,7 +40,7 @@ public class ImportServicesTests
 
         var provider = services.BuildServiceProvider();
 
-        Assert.Equal("HELLO WORLD", provider.GetRequiredService<ImportedGreeting>().Text);
-        Assert.Single(provider.GetServices<ImportedGreetingMarker>());
+        Verify(provider.GetRequiredService<ImportedGreeting>().Text == "HELLO WORLD");
+        Verify(provider.GetServices<ImportedGreetingMarker>().Count() == 1);
     }
 }
