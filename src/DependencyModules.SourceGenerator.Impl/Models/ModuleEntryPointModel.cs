@@ -56,6 +56,21 @@ public record ModuleEntryPointModel(
 ) : IClassModel
 {
     public ITypeDefinition ClassType => EntryPointType;
+
+    /// <summary>
+    /// The methods the module imports with <c>[ImportServices]</c> that resolved without an error.
+    /// </summary>
+    public IReadOnlyList<ImportedServicesModel> ImportedServices { get; init; } =
+        Array.Empty<ImportedServicesModel>();
+
+    /// <summary>
+    /// The members the generator adds to the module for the parameters of imported methods.
+    /// </summary>
+    public IReadOnlyList<ImportedMemberModel> ImportedMembers { get; init; } =
+        Array.Empty<ImportedMemberModel>();
+
+    public IReadOnlyList<ImportServicesDiagnosticModel> ImportDiagnostics { get; init; } =
+        Array.Empty<ImportServicesDiagnosticModel>();
 }
 
 public class ModuleEntryPointModelComparer : IEqualityComparer<ModuleEntryPointModel>
@@ -85,7 +100,10 @@ public class ModuleEntryPointModelComparer : IEqualityComparer<ModuleEntryPointM
             && x.PropertyInfoModels.SequenceEqual(y.PropertyInfoModels)
             && x.Features.SequenceEqual(y.Features)
             && x.AttributeModels.SequenceEqual(y.AttributeModels)
-            && x.AdditionalModules.SequenceEqual(y.AdditionalModules);
+            && x.AdditionalModules.SequenceEqual(y.AdditionalModules)
+            && x.ImportedServices.SequenceEqual(y.ImportedServices)
+            && x.ImportedMembers.SequenceEqual(y.ImportedMembers)
+            && x.ImportDiagnostics.SequenceEqual(y.ImportDiagnostics);
     }
 
     public int GetHashCode(ModuleEntryPointModel obj)
@@ -111,6 +129,8 @@ public class ModuleEntryPointModelComparer : IEqualityComparer<ModuleEntryPointM
             hash = GetListHashCode(obj.PropertyInfoModels, hash);
             hash = GetListHashCode(obj.AttributeModels, hash);
             hash = GetListHashCode(obj.Features, hash);
+            hash = GetListHashCode(obj.ImportedServices, hash);
+            hash = GetListHashCode(obj.ImportedMembers, hash);
 
             return hash;
         }

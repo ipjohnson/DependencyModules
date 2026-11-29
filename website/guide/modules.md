@@ -259,6 +259,71 @@ public partial class SettingsModule : IEnvironmentServiceCollectionConfiguration
 }
 ```
 
+## Import an AddXyz method
+
+A library can expose its services as a static extension method of `IServiceCollection` and not reference DependencyModules. A module imports the registrations of that method with `[ImportServices]` from `DependencyModules.Runtime.Attributes`. The attribute takes `typeof` of the class that declares the method. A module can have more than one `[ImportServices]` attribute.
+
+```csharp
+// Library: references only Microsoft.Extensions.DependencyInjection.Abstractions
+public static class Services
+{
+    public static IServiceCollection AddSplashTheMusical(
+        this IServiceCollection services,
+        Func<MermaidOptions, MermaidOptions>? configure = null) { ... }
+
+    public static IServiceCollection ConfigureMermaid(
+        this IServiceCollection services,
+        Func<MermaidOptions, MermaidOptions> configure) { ... }
+}
+```
+
+```csharp
+using DependencyModules.Runtime.Attributes;
+
+namespace Shop;
+
+[DependencyModule]
+[ImportServices(typeof(SplashTheMusical.Services))]
+public partial class SomeModule;
+```
+
+When `SomeModule` loads, `AddSplashTheMusical` runs one time.
+
+### Method selection
+
+A candidate is a `public static` method whose first parameter is `IServiceCollection`. The return value is ignored.
+
+- `[ImportServices(typeof(T))]` selects the one candidate whose name is `Add` followed by an uppercase letter. `AddSplashTheMusical` matches. `Address` and `ConfigureMermaid` do not match.
+- `[ImportServices(typeof(T), "ConfigureMermaid")]` selects the candidate with that name.
+
+The build fails with DM0032 when no method or more than one method matches, and with DM0033 when the named method is not a candidate. Both messages list the candidates. A method whose first parameter is the concrete `ServiceCollection` gives DM0034, because the module passes an `IServiceCollection`.
+
+### Parameters
+
+Each parameter after the `IServiceCollection` becomes a member of the module:
+
+- If the module has a settable property with the same name (case-insensitive) and type, the generator passes that property.
+- If the module has a constructor parameter with the same name and type, and stores it in a field or property with that name, the generator passes that field or property. A leading `_` in the field name is ignored.
+- Otherwise the generator adds a settable property with the parameter name in PascalCase. For example, `configure` becomes `public Func<MermaidOptions, MermaidOptions>? Configure { get; set; }`. The property starts with the default value of the parameter.
+- For a required parameter with no member, the generator adds a constructor parameter if the module declares no constructor. If the module declares a constructor, the build fails with DM0035.
+
+The generated module attribute gets the added properties whose type an attribute can hold: primitives, `string`, `Type`, enums, and arrays of these. Set other types in code:
+
+```csharp
+services.AddModule(new SomeModule { Configure = o => o with { Tail = true } });
+```
+
+If two imported methods of one module have a parameter with the same name and type, the parameter becomes one member. If the types are different, the build fails with DM0036.
+
+The generated `Equals` and `GetHashCode` compare the added properties. A delegate compares by reference. The added properties do not cause DM0018.
+
+### Load behaviour
+
+- The method is part of the module that imports it, so realms apply. An `OnlyRealm` module runs the method.
+- The method runs one time per load operation, also when more than one loaded module imports it. The first module that the load operation reaches gives the arguments.
+- Set `Environment` to run the method only in that environment, for example `[ImportServices(typeof(Services), Environment = "Development")]`. The name is compared the same way as `[IfEnvironment]` compares it. Put more complex conditions in `IServiceCollectionConfiguration.ConfigureServices`.
+- `Using = RegistrationType.Try` does not apply to the method, because the method makes its own registration calls.
+
 ## Extension method for a module
 
 Set `GenerateUseMethod` to make the generator write an extension method for `IServiceCollection`. The method has the name that you give. The parameters of the method are the constructor parameters of the module. The method calls `AddModules`.

@@ -1,3 +1,4 @@
+using DependencyModules.SourceGenerator.Impl.Models;
 using Microsoft.CodeAnalysis;
 
 namespace DependencyModules.SourceGenerator.Impl;
@@ -615,4 +616,87 @@ public static class DependencyModuleDiagnostics
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true
     );
+
+    /// <summary>
+    /// Raised for <c>[ImportServices(typeof(T))]</c> when <c>T</c> has no <c>Add</c> method, or
+    /// more than one, that the module can call.
+    /// </summary>
+    public static readonly DiagnosticDescriptor ImportMethodNotSelected = new(
+        id: "DM0032",
+        title: "[ImportServices] cannot select a method",
+        messageFormat: "[ImportServices] on '{0}' cannot select a method of '{1}', because {2}. "
+            + "The candidates are: {3}. Name the method in the attribute.",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    /// <summary>
+    /// Raised for <c>[ImportServices(typeof(T), "Name")]</c> when <c>T</c> has no method with that
+    /// name that the module can call.
+    /// </summary>
+    public static readonly DiagnosticDescriptor ImportMethodNotFound = new(
+        id: "DM0033",
+        title: "[ImportServices] names a method that cannot be imported",
+        messageFormat: "[ImportServices] on '{0}' names the method '{2}' of '{1}', but {3}. "
+            + "The candidates are: {4}.",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    /// <summary>
+    /// Raised when the imported method takes the concrete <c>ServiceCollection</c>. The module
+    /// passes the <c>IServiceCollection</c> it is loaded into, which is not always one.
+    /// </summary>
+    public static readonly DiagnosticDescriptor ImportMethodTakesServiceCollection = new(
+        id: "DM0034",
+        title: "An imported method takes ServiceCollection",
+        messageFormat: "'{1}', imported by '{0}', takes a ServiceCollection. The module passes an "
+            + "IServiceCollection, and that value is not always a ServiceCollection. Change the "
+            + "parameter to IServiceCollection.",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    /// <summary>
+    /// Raised when a required parameter of an imported method has no module member to come from,
+    /// and the generator cannot add a constructor parameter because the module declares a
+    /// constructor.
+    /// </summary>
+    public static readonly DiagnosticDescriptor ImportParameterNotSupplied = new(
+        id: "DM0035",
+        title: "A required parameter of an imported method cannot be supplied",
+        messageFormat: "The parameter '{1}' of '{2}' is required, and '{0}' has no settable property "
+            + "or stored constructor parameter '{1}' of type '{3}'. '{0}' declares a constructor, so "
+            + "the generator cannot add one. Add a property '{4}' of type '{3}' to the module.",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    /// <summary>
+    /// Raised when a parameter of an imported method has the name of a parameter of another
+    /// imported method, or of a module member, with a different type.
+    /// </summary>
+    public static readonly DiagnosticDescriptor ImportParameterConflict = new(
+        id: "DM0036",
+        title: "An imported parameter conflicts with another member",
+        messageFormat: "The parameter '{1}' of '{2}' is '{3}' and cannot become a member of '{0}'. "
+            + "It conflicts with {4}.",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    public static DiagnosticDescriptor For(ImportServicesProblem problem) =>
+        problem switch
+        {
+            ImportServicesProblem.NoSingleAddMethod => ImportMethodNotSelected,
+            ImportServicesProblem.MethodNotFound => ImportMethodNotFound,
+            ImportServicesProblem.ConcreteServiceCollection => ImportMethodTakesServiceCollection,
+            ImportServicesProblem.RequiredParameterNotSupplied => ImportParameterNotSupplied,
+            _ => ImportParameterConflict,
+        };
 }

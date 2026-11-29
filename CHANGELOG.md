@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `[ImportServices(typeof(T))]` imports the registrations of a static `AddXyz(this
+  IServiceCollection ...)` method into a module. Without a method name, the generator selects the
+  one method whose name is `Add` followed by an uppercase letter. The parameters of the method
+  become members of the module, and the module attribute gets the ones that an attribute can hold.
+  The method runs one time per load operation, also when more than one module imports it.
+  `Environment` limits the method to one environment. (#148)
+- DM0032 to DM0036, errors for an `[ImportServices]` attribute that cannot select a method, names a
+  method that cannot be imported, imports a method that takes `ServiceCollection`, has a required
+  parameter that cannot be supplied, or has a parameter that conflicts with another member. (#148)
 - A [VerificationGlue](https://ipjohnson.github.io/DependencyModules/guide/testing-verificationglue)
   page in the testing guide. VerificationGlue.Tests 0.6.0-preview.1 gives `[VerifyTest]` tests the
   services of a module from its attribute, and applies the attributes of
