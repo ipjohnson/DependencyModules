@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-11-29
+
+This release adds `[ImportServices]`, which imports the registrations of a static `AddXyz` method
+into a module. It also adds a VerificationGlue page to the testing guide.
+
 ### Added
 
 - `[ImportServices(typeof(T))]` imports the registrations of a static `AddXyz(this
@@ -22,9 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page in the testing guide. VerificationGlue.Tests 0.6.0-preview.1 gives `[VerifyTest]` tests the
   services of a module from its attribute, and applies the attributes of
   `DependencyModules.Testing` through `ModuleTestComposition`. No DependencyModules package
-  references VerificationGlue.
+  references VerificationGlue. (#147)
 - `integ-tests/SutProject.VerificationGlueTests`, which runs SutProject's modules under
-  VerificationGlue.Tests in the build workflow.
+  VerificationGlue.Tests in the build workflow. (#147)
 
 ## [1.8.0] - 2026-11-28
 
