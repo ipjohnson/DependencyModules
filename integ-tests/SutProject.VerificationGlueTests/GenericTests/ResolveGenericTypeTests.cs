@@ -1,10 +1,8 @@
 using DependencyModules.Runtime.Attributes;
 using DependencyModules.Runtime.Interfaces;
-using DependencyModules.xUnit.Attributes;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
-namespace SutProject.Tests.GenericTests;
+namespace SutProject.VerificationGlueTests.GenericTests;
 
 [DependencyModule]
 public partial class GenericListModule : IServiceCollectionConfiguration
@@ -16,27 +14,27 @@ public partial class GenericListModule : IServiceCollectionConfiguration
 }
 
 [SutModule]
-public class ResolveGenericTypeTests
+public partial class ResolveGenericTypeTests
 {
-    [ModuleTest]
+    [VerifyTest]
     public void ResolveGenericType(IGenericInterface<IDependencyOne> genericInterface)
     {
-        Assert.NotNull(genericInterface);
-        Assert.NotNull(genericInterface.Value);
+        Verify(genericInterface is not null);
+        Verify(genericInterface!.Value is not null);
     }
 
-    [ModuleTest]
+    [VerifyTest]
     public void ResolveClosedGeneric(IGenericInterface<string> genericInterface)
     {
-        Assert.NotNull(genericInterface);
-        Assert.IsType<StringGeneric>(genericInterface);
+        Verify(genericInterface is not null);
+        Verify(genericInterface!.GetType() == typeof(StringGeneric));
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     [GenericListModule]
     public void ResolveList(IReadOnlyList<IDependencyOne> genericList)
     {
-        Assert.NotNull(genericList);
+        Verify(genericList is not null);
     }
 }

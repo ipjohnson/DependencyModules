@@ -1,8 +1,6 @@
 using DependencyModules.Runtime.Attributes;
-using DependencyModules.xUnit.Attributes;
-using Xunit;
 
-namespace SutProject.Tests.StandardTests;
+namespace SutProject.VerificationGlueTests.StandardTests;
 
 [DependencyModule(OnlyRealm = true)]
 [SutModule]
@@ -13,12 +11,12 @@ public class InheritDependencyOne(ISingletonService singletonService, IScopedSer
     : DependencyOne(singletonService, scopedService),
         IDependencyOne { }
 
-public class AutoRegistrationTest
+public partial class AutoRegistrationTest
 {
-    [ModuleTest]
+    [VerifyTest]
     [AutoRegisterModule]
     public void AutoRegisterClassWithInheritance(IDependencyOne dependencyOne)
     {
-        Assert.IsType<InheritDependencyOne>(dependencyOne);
+        Verify(dependencyOne.GetType() == typeof(InheritDependencyOne));
     }
 }

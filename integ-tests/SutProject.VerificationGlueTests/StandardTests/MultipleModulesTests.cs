@@ -1,10 +1,8 @@
 using DependencyModules.Runtime.Attributes;
 using DependencyModules.Runtime.Interfaces;
-using DependencyModules.xUnit.Attributes;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
-namespace SutProject.Tests.StandardTests;
+namespace SutProject.VerificationGlueTests.StandardTests;
 
 public class StringWrapper(string value)
 {
@@ -41,26 +39,26 @@ public partial class UniqueModule : IServiceCollectionConfiguration
     }
 }
 
-public class MultipleModulesTests
+public partial class MultipleModulesTests
 {
-    [ModuleTest]
+    [VerifyTest]
     [UniqueModule("test-value")]
     [UniqueModule("test-value-2")]
     public void MultipleModuleTest(IEnumerable<StringWrapper> wrappers)
     {
         var wrapperList = wrappers.ToList();
-        Assert.Equal(2, wrapperList.Count);
-        Assert.Contains(wrapperList, wrapper => wrapper.Value == "test-value");
-        Assert.Contains(wrapperList, wrapper => wrapper.Value == "test-value-2");
+        Verify(wrapperList.Count == 2);
+        Verify(wrapperList.Any(wrapper => wrapper.Value == "test-value"));
+        Verify(wrapperList.Any(wrapper => wrapper.Value == "test-value-2"));
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [UniqueModule("test-value")]
     [UniqueModule("test-value")]
     public void SameMultipleModuleTest(IEnumerable<StringWrapper> wrappers)
     {
         var wrapperList = wrappers.ToList();
-        Assert.Single(wrapperList);
-        Assert.Contains(wrapperList, wrapper => wrapper.Value == "test-value");
+        Verify(wrapperList.Count == 1);
+        Verify(wrapperList.Any(wrapper => wrapper.Value == "test-value"));
     }
 }

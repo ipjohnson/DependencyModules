@@ -1,22 +1,20 @@
 using DependencyModules.Runtime;
-using DependencyModules.xUnit.Attributes;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
-namespace SutProject.Tests.StandardTests;
+namespace SutProject.VerificationGlueTests.StandardTests;
 
 /// <summary>
 /// Verifies the lifetimes the generator registers, against a real container built from real
 /// generated code.
 ///
 /// Resolving twice from one provider is not enough to tell a singleton from a scoped service:
-/// inside a single scope both return the same instance, so an assertion like
-/// <c>Assert.Same(a, b)</c> passes either way. Distinguishing them requires crossing a scope
+/// inside a single scope both return the same instance, so a check like
+/// <c>ReferenceEquals(a, b)</c> passes either way. Distinguishing them requires crossing a scope
 /// boundary, which is what these tests do.
 /// </summary>
-public class LifetimeSemanticsTests
+public partial class LifetimeSemanticsTests
 {
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     public void Singleton_IsTheSameInstanceAcrossScopes(IServiceProvider provider)
     {
@@ -26,11 +24,11 @@ public class LifetimeSemanticsTests
         var fromFirst = first.ServiceProvider.GetService<ISingletonService>();
         var fromSecond = second.ServiceProvider.GetService<ISingletonService>();
 
-        Assert.NotNull(fromFirst);
-        Assert.Same(fromFirst, fromSecond);
+        Verify(fromFirst is not null);
+        Verify(ReferenceEquals(fromFirst, fromSecond));
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     public void Singleton_IsTheSameInstanceAsTheRootProviders(IServiceProvider provider)
     {
@@ -38,10 +36,10 @@ public class LifetimeSemanticsTests
 
         using var scope = provider.CreateScope();
 
-        Assert.Same(fromRoot, scope.ServiceProvider.GetService<ISingletonService>());
+        Verify(ReferenceEquals(fromRoot, scope.ServiceProvider.GetService<ISingletonService>()));
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     public void Scoped_IsSharedWithinAScope(IServiceProvider provider)
     {
@@ -50,15 +48,15 @@ public class LifetimeSemanticsTests
         var first = scope.ServiceProvider.GetService<IScopedService>();
         var second = scope.ServiceProvider.GetService<IScopedService>();
 
-        Assert.NotNull(first);
-        Assert.Same(first, second);
+        Verify(first is not null);
+        Verify(ReferenceEquals(first, second));
     }
 
     /// <summary>
     /// The assertion that separates scoped from singleton. If the generator registered scoped
     /// services as singletons, this is the test that fails.
     /// </summary>
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     public void Scoped_DiffersBetweenScopes(IServiceProvider provider)
     {
@@ -68,27 +66,27 @@ public class LifetimeSemanticsTests
         var fromFirst = first.ServiceProvider.GetService<IScopedService>();
         var fromSecond = second.ServiceProvider.GetService<IScopedService>();
 
-        Assert.NotNull(fromFirst);
-        Assert.NotNull(fromSecond);
-        Assert.NotSame(fromFirst, fromSecond);
+        Verify(fromFirst is not null);
+        Verify(fromSecond is not null);
+        Verify(!ReferenceEquals(fromFirst, fromSecond));
     }
 
     /// <summary>
     /// The assertion that separates transient from both of the others.
     /// </summary>
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     public void Transient_IsANewInstanceEveryResolution(IServiceProvider provider)
     {
         var first = provider.GetService<IDependencyOne>();
         var second = provider.GetService<IDependencyOne>();
 
-        Assert.NotNull(first);
-        Assert.NotNull(second);
-        Assert.NotSame(first, second);
+        Verify(first is not null);
+        Verify(second is not null);
+        Verify(!ReferenceEquals(first, second));
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     public void Transient_IsANewInstanceWithinASingleScope(IServiceProvider provider)
     {
@@ -97,10 +95,10 @@ public class LifetimeSemanticsTests
         var first = scope.ServiceProvider.GetService<IDependencyOne>();
         var second = scope.ServiceProvider.GetService<IDependencyOne>();
 
-        Assert.NotSame(first, second);
+        Verify(!ReferenceEquals(first, second));
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [SutModule]
     public void RegisteredLifetimes_MatchTheirAttributes(IServiceProvider provider)
     {
@@ -108,19 +106,17 @@ public class LifetimeSemanticsTests
         var collection = new ServiceCollection();
         collection.AddModule<SutModule>();
 
-        Assert.Equal(
-            ServiceLifetime.Singleton,
-            Assert.Single(collection, d => d.ServiceType == typeof(ISingletonService)).Lifetime
-        );
+        var singletons = collection.Where(d => d.ServiceType == typeof(ISingletonService)).ToList();
+        var scoped = collection.Where(d => d.ServiceType == typeof(IScopedService)).ToList();
+        var transients = collection.Where(d => d.ServiceType == typeof(IDependencyOne)).ToList();
 
-        Assert.Equal(
-            ServiceLifetime.Scoped,
-            Assert.Single(collection, d => d.ServiceType == typeof(IScopedService)).Lifetime
-        );
+        Verify(singletons.Count == 1);
+        Verify(singletons[0].Lifetime == ServiceLifetime.Singleton);
 
-        Assert.Equal(
-            ServiceLifetime.Transient,
-            Assert.Single(collection, d => d.ServiceType == typeof(IDependencyOne)).Lifetime
-        );
+        Verify(scoped.Count == 1);
+        Verify(scoped[0].Lifetime == ServiceLifetime.Scoped);
+
+        Verify(transients.Count == 1);
+        Verify(transients[0].Lifetime == ServiceLifetime.Transient);
     }
 }

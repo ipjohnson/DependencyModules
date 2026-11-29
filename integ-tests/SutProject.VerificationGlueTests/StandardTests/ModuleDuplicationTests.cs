@@ -1,20 +1,8 @@
-using DependencyModules.Runtime.Attributes;
+using DependencyModules.Runtime;
+using Microsoft.Extensions.DependencyInjection;
 using SecondarySutProject;
 
 namespace SutProject.VerificationGlueTests.StandardTests;
-
-[DependencyModule]
-[SutModule]
-public partial class TestModule;
-
-[DependencyModule]
-[SutModule]
-public partial class TestModule2;
-
-[DependencyModule]
-[TestModule]
-[TestModule2]
-public partial class CombinedModule;
 
 [SutModule]
 public partial class ModuleDuplicationTests
@@ -42,5 +30,51 @@ public partial class ModuleDuplicationTests
     )
     {
         Verify(singletons.Count() == 1);
+    }
+}
+
+public partial class DuplicateModuleTests
+{
+    [VerifyTest]
+    [DuplicateModule]
+    public void DuplicateModuleTest(IEnumerable<IDependencyOne> dependencies)
+    {
+        Verify(dependencies.Count() == 1);
+    }
+
+    [VerifyTest]
+    [CombinedModule]
+    [DuplicateModule]
+    public void CombinedAndDuplicateModuleTest(IEnumerable<IDependencyOne> dependencies)
+    {
+        Verify(dependencies.Count() == 1);
+    }
+
+    [VerifyTest]
+    public void CombinedModuleAddModules()
+    {
+        var serviceCollection = new ServiceCollection();
+
+        serviceCollection.AddModules(new CombinedModule());
+
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        var dependencies = serviceProvider.GetServices<IDependencyOne>();
+
+        Verify(dependencies.Count() == 1);
+    }
+
+    [VerifyTest]
+    public void MultipleDuplicatesAddModules()
+    {
+        var serviceCollection = new ServiceCollection();
+
+        serviceCollection.AddModules(new CombinedModule(), new DuplicateModule());
+
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        var dependencies = serviceProvider.GetServices<IDependencyOne>();
+
+        Verify(dependencies.Count() == 1);
     }
 }

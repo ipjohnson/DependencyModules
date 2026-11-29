@@ -1,8 +1,7 @@
 using DependencyModules.Runtime.Attributes;
 using DependencyModules.Runtime.Interfaces;
-using Xunit;
 
-namespace SutProject.Tests.StandardTests;
+namespace SutProject.VerificationGlueTests.StandardTests;
 
 public interface ICustomAttributeInterface { }
 
@@ -15,16 +14,16 @@ public partial class AttributeTestModule { }
 [AttributeTestModule]
 public partial class SomeModule { }
 
-public class AttributeTest
+public partial class AttributeTest
 {
-    [Fact]
+    [VerifyTest]
     public void AttributePartialTest()
     {
         var attributeType = typeof(AttributeTestModuleAttribute);
 
         var interfaces = attributeType.GetInterfaces();
 
-        Assert.Contains(interfaces, i => i == typeof(ICustomAttributeInterface));
-        Assert.Contains(interfaces, i => i == typeof(IDependencyModuleProvider));
+        Verify(interfaces.Any(i => i == typeof(ICustomAttributeInterface)));
+        Verify(interfaces.Any(i => i == typeof(IDependencyModuleProvider)));
     }
 }
