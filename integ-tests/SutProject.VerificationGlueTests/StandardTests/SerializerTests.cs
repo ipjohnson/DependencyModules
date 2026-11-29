@@ -1,31 +1,29 @@
 using System.Text.Json.Serialization.Metadata;
-using DependencyModules.xUnit.Attributes;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
-namespace SutProject.Tests.StandardTests;
+namespace SutProject.VerificationGlueTests.StandardTests;
 
-public class SerializerTests
+public partial class SerializerTests
 {
-    [ModuleTest]
+    [VerifyTest]
     [SerializerClasses]
     public void LoadSerializer(IEnumerable<IJsonTypeInfoResolver> resolvers)
     {
         var resolverList = resolvers.ToList();
 
-        Assert.Single(resolverList);
-        Assert.IsType<SerializerContext>(resolverList.First());
+        Verify(resolverList.Count == 1);
+        Verify(resolverList[0].GetType() == typeof(SerializerContext));
     }
 
-    [ModuleTest]
+    [VerifyTest]
     [SerializerClasses]
-    [InlineData("A")]
-    [InlineData("B")]
+    [Row("A")]
+    [Row("B")]
     public void LoadKeyedASerializer(string key, IServiceProvider serviceProvider)
     {
         var resolverList = serviceProvider.GetKeyedServices<IJsonTypeInfoResolver>(key).ToList();
 
-        Assert.Single(resolverList);
-        Assert.EndsWith(key, resolverList[0].GetType().Name);
+        Verify(resolverList.Count == 1);
+        Verify(resolverList[0].GetType().Name.EndsWith(key));
     }
 }

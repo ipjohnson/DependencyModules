@@ -1,7 +1,5 @@
 using DependencyModules.Runtime.Attributes;
-using DependencyModules.xUnit.Attributes;
 using SutProject;
-using Xunit;
 
 [DependencyModule]
 public partial class TestModule { }
@@ -19,13 +17,13 @@ public class SomeDependency : IDependencyOne
 }
 #pragma warning restore CS8618
 
-public class NoNamespaceTests
+public partial class NoNamespaceTests
 {
-    [ModuleTest]
+    [VerifyTest]
     [NoNamespaceTestModule]
     public void NoNamespaceTest(IDependencyOne dependency)
     {
-        Assert.NotNull(dependency);
-        Assert.IsType<SomeDependency>(dependency);
+        Verify(dependency is not null);
+        Verify(dependency!.GetType() == typeof(SomeDependency));
     }
 }

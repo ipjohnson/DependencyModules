@@ -1,6 +1,6 @@
 using DependencyModules.Runtime.Attributes;
 
-namespace SutProject.Tests.StandardTests;
+namespace SutProject.VerificationGlueTests.StandardTests;
 
 public interface IRecordModuleService
 {
