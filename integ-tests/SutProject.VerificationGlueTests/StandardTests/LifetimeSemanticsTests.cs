@@ -24,8 +24,8 @@ public partial class LifetimeSemanticsTests
         var fromFirst = first.ServiceProvider.GetService<ISingletonService>();
         var fromSecond = second.ServiceProvider.GetService<ISingletonService>();
 
-        Verify(fromFirst is not null);
-        Verify(ReferenceEquals(fromFirst, fromSecond));
+        fromFirst.Should().NotBeNull();
+        fromFirst.Should().BeSameAs(fromSecond);
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class LifetimeSemanticsTests
 
         using var scope = provider.CreateScope();
 
-        Verify(ReferenceEquals(fromRoot, scope.ServiceProvider.GetService<ISingletonService>()));
+        fromRoot.Should().BeSameAs(scope.ServiceProvider.GetService<ISingletonService>());
     }
 
     [VerifyTest]
@@ -48,8 +48,8 @@ public partial class LifetimeSemanticsTests
         var first = scope.ServiceProvider.GetService<IScopedService>();
         var second = scope.ServiceProvider.GetService<IScopedService>();
 
-        Verify(first is not null);
-        Verify(ReferenceEquals(first, second));
+        first.Should().NotBeNull();
+        first.Should().BeSameAs(second);
     }
 
     /// <summary>
@@ -66,9 +66,9 @@ public partial class LifetimeSemanticsTests
         var fromFirst = first.ServiceProvider.GetService<IScopedService>();
         var fromSecond = second.ServiceProvider.GetService<IScopedService>();
 
-        Verify(fromFirst is not null);
-        Verify(fromSecond is not null);
-        Verify(!ReferenceEquals(fromFirst, fromSecond));
+        fromFirst.Should().NotBeNull();
+        fromSecond.Should().NotBeNull();
+        fromFirst.Should().NotBeSameAs(fromSecond);
     }
 
     /// <summary>
@@ -81,9 +81,9 @@ public partial class LifetimeSemanticsTests
         var first = provider.GetService<IDependencyOne>();
         var second = provider.GetService<IDependencyOne>();
 
-        Verify(first is not null);
-        Verify(second is not null);
-        Verify(!ReferenceEquals(first, second));
+        first.Should().NotBeNull();
+        second.Should().NotBeNull();
+        first.Should().NotBeSameAs(second);
     }
 
     [VerifyTest]
@@ -95,7 +95,7 @@ public partial class LifetimeSemanticsTests
         var first = scope.ServiceProvider.GetService<IDependencyOne>();
         var second = scope.ServiceProvider.GetService<IDependencyOne>();
 
-        Verify(!ReferenceEquals(first, second));
+        first.Should().NotBeSameAs(second);
     }
 
     [VerifyTest]
@@ -110,13 +110,13 @@ public partial class LifetimeSemanticsTests
         var scoped = collection.Where(d => d.ServiceType == typeof(IScopedService)).ToList();
         var transients = collection.Where(d => d.ServiceType == typeof(IDependencyOne)).ToList();
 
-        Verify(singletons.Count == 1);
-        Verify(singletons[0].Lifetime == ServiceLifetime.Singleton);
+        singletons.Should().HaveCount(1);
+        singletons[0].Lifetime.Should().Be(ServiceLifetime.Singleton);
 
-        Verify(scoped.Count == 1);
-        Verify(scoped[0].Lifetime == ServiceLifetime.Scoped);
+        scoped.Should().HaveCount(1);
+        scoped[0].Lifetime.Should().Be(ServiceLifetime.Scoped);
 
-        Verify(transients.Count == 1);
-        Verify(transients[0].Lifetime == ServiceLifetime.Transient);
+        transients.Should().HaveCount(1);
+        transients[0].Lifetime.Should().Be(ServiceLifetime.Transient);
     }
 }

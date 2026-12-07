@@ -22,6 +22,6 @@ public partial class LocalModuleTests
     [VerifyTest]
     public void AModuleOfTheTestProjectRegistersItsServices(IGreeter greeter)
     {
-        Verify(greeter.Greet("World") == "Hello World");
+        greeter.Greet("World").Should().Be("Hello World");
     }
 }

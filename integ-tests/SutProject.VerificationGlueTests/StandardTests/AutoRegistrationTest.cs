@@ -17,6 +17,6 @@ public partial class AutoRegistrationTest
     [AutoRegisterModule]
     public void AutoRegisterClassWithInheritance(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne.GetType() == typeof(InheritDependencyOne));
+        dependencyOne.Should().BeOfType<InheritDependencyOne>();
     }
 }

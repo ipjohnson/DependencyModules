@@ -28,7 +28,7 @@ public partial class ConventionEdgeTests
     {
         var provider = Provider(new ConventionModuleDecorateModule());
 
-        Verify(provider.GetRequiredService<IModuleDecorated>().Describe() == "wrapped(core)");
+        provider.GetRequiredService<IModuleDecorated>().Describe().Should().Be("wrapped(core)");
     }
 
     /// <summary>
@@ -45,7 +45,7 @@ public partial class ConventionEdgeTests
             .OrderBy(name => name)
             .ToArray();
 
-        Verify(names.SequenceEqual(["first", "second"]));
+        names.Should().Equal(["first", "second"]);
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public partial class ConventionEdgeTests
             .OrderBy(name => name)
             .ToArray();
 
-        Verify(names.SequenceEqual(["nested", "root"]));
+        names.Should().Equal(["nested", "root"]);
     }
 
     /// <summary>And InExactNamespaces is how you say you meant only that one.</summary>
@@ -73,7 +73,7 @@ public partial class ConventionEdgeTests
             .Select(scanned => scanned.Name)
             .ToArray();
 
-        Verify(names.SequenceEqual(["root"]));
+        names.Should().Equal(["root"]);
     }
 
     [VerifyTest]
@@ -84,7 +84,7 @@ public partial class ConventionEdgeTests
             .Select(scanned => scanned.Name)
             .ToArray();
 
-        Verify(names.SequenceEqual(["root"]));
+        names.Should().Equal(["root"]);
     }
 
     /// <summary>
@@ -96,8 +96,8 @@ public partial class ConventionEdgeTests
     {
         var provider = Provider(new ConventionOpenGenericModule());
 
-        Verify(provider.GetRequiredService<IOpenCache<string>>().Describe() == "cache:String");
-        Verify(provider.GetRequiredService<IOpenCache<int>>().Describe() == "cache:Int32");
+        provider.GetRequiredService<IOpenCache<string>>().Describe().Should().Be("cache:String");
+        provider.GetRequiredService<IOpenCache<int>>().Describe().Should().Be("cache:Int32");
     }
 
     [VerifyTest]
@@ -110,12 +110,8 @@ public partial class ConventionEdgeTests
 
         var one = first.ServiceProvider.GetRequiredService<IScopedByConvention>();
 
-        Verify(
-            ReferenceEquals(one, first.ServiceProvider.GetRequiredService<IScopedByConvention>())
-        );
-        Verify(
-            !ReferenceEquals(one, second.ServiceProvider.GetRequiredService<IScopedByConvention>())
-        );
+        one.Should().BeSameAs(first.ServiceProvider.GetRequiredService<IScopedByConvention>());
+        one.Should().NotBeSameAs(second.ServiceProvider.GetRequiredService<IScopedByConvention>());
     }
 
     /// <summary>
@@ -127,11 +123,11 @@ public partial class ConventionEdgeTests
         var provider = Provider(new ConventionLifetimeModule());
         var disposable = provider.GetRequiredService<IDisposableByConvention>();
 
-        Verify(!disposable.Disposed);
+        disposable.Disposed.Should().BeFalse();
 
         provider.Dispose();
 
-        Verify(disposable.Disposed);
+        disposable.Disposed.Should().BeTrue();
     }
 
     /// <summary>
@@ -144,7 +140,7 @@ public partial class ConventionEdgeTests
     {
         var provider = Provider(new ConventionLifetimeModule());
 
-        Verify(provider.GetRequiredService<IInternallyImplemented>().Name == "internal");
+        provider.GetRequiredService<IInternallyImplemented>().Name.Should().Be("internal");
     }
 
     /// <summary>
@@ -156,7 +152,7 @@ public partial class ConventionEdgeTests
     {
         var provider = Provider(new ConventionDecoratorDependencyModule());
 
-        Verify(provider.GetRequiredService<IDependentlyDecorated>().Describe() == "dep(core)");
+        provider.GetRequiredService<IDependentlyDecorated>().Describe().Should().Be("dep(core)");
     }
 
     /// <summary>
@@ -167,10 +163,10 @@ public partial class ConventionEdgeTests
     {
         var provider = Provider(new ConventionFilteredScanModule());
 
-        Verify(provider.GetRequiredService<FirstPackagePolicy>().Name == "first");
+        provider.GetRequiredService<FirstPackagePolicy>().Name.Should().Be("first");
 
         // Narrowed by name, and reshaped, so neither the interface nor the other policy is there.
-        Verify(provider.GetService<IPackagePolicy>() is null);
-        Verify(provider.GetService<SecondPackagePolicy>() is null);
+        provider.GetService<IPackagePolicy>().Should().BeNull();
+        provider.GetService<SecondPackagePolicy>().Should().BeNull();
     }
 }

@@ -16,13 +16,13 @@ public partial class TestExportTests
     [TestExport(typeof(ISingletonService), Implementation = typeof(ExportedSingletonService))]
     public void OverridesARegistrationForOneTest(ISingletonService singletonService)
     {
-        Verify(singletonService is ExportedSingletonService);
+        singletonService.Should().BeAssignableTo<ExportedSingletonService>();
     }
 
     [VerifyTest]
     public void TheOverrideDoesNotLeakIntoTheNextTest(ISingletonService singletonService)
     {
-        Verify(singletonService is SingletonService);
+        singletonService.Should().BeAssignableTo<SingletonService>();
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class TestExportTests
         IServiceProvider serviceProvider
     )
     {
-        Verify(ReferenceEquals(serviceProvider.GetRequiredService<ISingletonService>(), first));
+        serviceProvider.GetRequiredService<ISingletonService>().Should().BeSameAs(first);
     }
 }
 
@@ -49,7 +49,7 @@ public partial class MockBeatsTestExportTests
     [VerifyTest]
     public void TheClassExportApplies(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne.SingletonService is ExportedSingletonService);
+        dependencyOne.SingletonService.Should().BeAssignableTo<ExportedSingletonService>();
     }
 
     [VerifyTest]
@@ -60,7 +60,7 @@ public partial class MockBeatsTestExportTests
     {
         singletonService.GetName().Returns("mocked");
 
-        Verify(ReferenceEquals(dependencyOne.SingletonService, singletonService));
-        Verify(dependencyOne.SingletonService.GetName() == "mocked");
+        dependencyOne.SingletonService.Should().BeSameAs(singletonService);
+        dependencyOne.SingletonService.GetName().Should().Be("mocked");
     }
 }

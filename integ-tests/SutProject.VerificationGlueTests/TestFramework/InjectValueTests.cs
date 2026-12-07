@@ -10,7 +10,7 @@ public partial class InjectValueTests
     [VerifyTest]
     public void InjectTestValue([InjectValues("Hello World!")] InjectModel injectModel)
     {
-        Verify(injectModel.DependencyOne is DependencyOne);
-        Verify(injectModel.StringValue == "Hello World!");
+        injectModel.DependencyOne.Should().BeAssignableTo<DependencyOne>();
+        injectModel.StringValue.Should().Be("Hello World!");
     }
 }

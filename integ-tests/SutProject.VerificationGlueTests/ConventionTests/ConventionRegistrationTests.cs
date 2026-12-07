@@ -18,7 +18,7 @@ public partial class ConventionRegistrationTests
     [VerifyTest]
     public void RegistersTypeDeclaringTheInterfaceDirectly(IEnumerable<IConventionService> services)
     {
-        Verify(services.Any(service => service.Name == "direct"));
+        services.Select(service => service.Name).Should().Contain("direct");
     }
 
     [VerifyTest]
@@ -26,25 +26,25 @@ public partial class ConventionRegistrationTests
         IEnumerable<IConventionService> services
     )
     {
-        Verify(services.Any(service => service.Name == "inherited"));
+        services.Select(service => service.Name).Should().Contain("inherited");
     }
 
     [VerifyTest]
     public void RegistersExactlyTheTwoMatchingTypes(IEnumerable<IConventionService> services)
     {
-        Verify(
-            services
-                .Select(service => service.Name)
-                .OrderBy(name => name)
-                .SequenceEqual(["direct", "inherited"])
-        );
+        services
+            .Select(service => service.Name)
+            .OrderBy(name => name)
+            .ToList()
+            .Should()
+            .Equal(["direct", "inherited"]);
     }
 
     [VerifyTest]
     public void RegistersTheDeclaredLifetime(IConventionService first, IConventionService second)
     {
         // Declared AsSingleton, so one instance serves both parameters.
-        Verify(ReferenceEquals(first, second));
+        first.Should().BeSameAs(second);
     }
 
     // -----------------------------------------------------------------------
@@ -61,11 +61,11 @@ public partial class ConventionRegistrationTests
         IConventionHandler<RenameOrder, OrderId> rename
     )
     {
-        Verify(create.GetType() == typeof(CreateOrderHandler));
-        Verify(rename.GetType() == typeof(RenameOrderHandler));
+        create.Should().BeOfType<CreateOrderHandler>();
+        rename.Should().BeOfType<RenameOrderHandler>();
 
-        Verify(create.Handle(new CreateOrder()).Value == 1);
-        Verify(rename.Handle(new RenameOrder()).Value == 2);
+        create.Handle(new CreateOrder()).Value.Should().Be(1);
+        rename.Handle(new RenameOrder()).Value.Should().Be(2);
     }
 
     /// <summary>
@@ -78,11 +78,11 @@ public partial class ConventionRegistrationTests
         IConventionCache<string> strings
     )
     {
-        Verify(ints.GetType() == typeof(PassThroughCache<int>));
-        Verify(strings.GetType() == typeof(PassThroughCache<string>));
+        ints.Should().BeOfType<PassThroughCache<int>>();
+        strings.Should().BeOfType<PassThroughCache<string>>();
 
-        Verify(ints.Describe() == "open:Int32");
-        Verify(strings.Describe() == "open:String");
+        ints.Describe().Should().Be("open:Int32");
+        strings.Describe().Should().Be("open:String");
     }
 
     /// <summary>
@@ -94,16 +94,16 @@ public partial class ConventionRegistrationTests
         IConventionStore<string> store
     )
     {
-        Verify(store.GetType() == typeof(StringStore));
-        Verify(store.Describe() == "audited:string");
+        store.Should().BeOfType<StringStore>();
+        store.Describe().Should().Be("audited:string");
     }
 
     /// <summary>An open generic convention registers nothing for a construction nobody implements.</summary>
     [VerifyTest]
     public void DoesNotRegisterAnUnimplementedConstruction(IServiceProvider provider)
     {
-        Verify(provider.GetService<IConventionStore<int>>() is null);
-        Verify(provider.GetService<IConventionHandler<CreateOrder, CreateOrder>>() is null);
+        provider.GetService<IConventionStore<int>>().Should().BeNull();
+        provider.GetService<IConventionHandler<CreateOrder, CreateOrder>>().Should().BeNull();
     }
 
     // -----------------------------------------------------------------------
@@ -117,7 +117,7 @@ public partial class ConventionRegistrationTests
     {
         var names = services.Select(service => service.Name).OrderBy(name => name).ToArray();
 
-        Verify(names.SequenceEqual(["attributed", "by-convention"]));
+        names.Should().Equal(["attributed", "by-convention"]);
     }
 
     [VerifyTest]
@@ -132,12 +132,12 @@ public partial class ConventionRegistrationTests
         var attributedFirst = first.Single(service => service.Name == "attributed");
         var attributedSecond = second.Single(service => service.Name == "attributed");
 
-        Verify(ReferenceEquals(attributedFirst, attributedSecond));
+        attributedFirst.Should().BeSameAs(attributedSecond);
 
         var conventionFirst = first.Single(service => service.Name == "by-convention");
         var conventionSecond = second.Single(service => service.Name == "by-convention");
 
-        Verify(!ReferenceEquals(conventionFirst, conventionSecond));
+        conventionFirst.Should().NotBeSameAs(conventionSecond);
     }
 }
 
@@ -150,23 +150,23 @@ public partial class ConventionBaseClassReachTests
     [ConventionNoBaseClassModule]
     public void ABaseClassHopIsNotMatchedByDefault(IEnumerable<IBaseClassReachService> services)
     {
-        Verify(
-            services
-                .Select(service => service.Name)
-                .OrderBy(name => name)
-                .SequenceEqual(["direct-reach"])
-        );
+        services
+            .Select(service => service.Name)
+            .OrderBy(name => name)
+            .ToList()
+            .Should()
+            .Equal(["direct-reach"]);
     }
 
     [VerifyTest]
     [ConventionBaseClassModule]
     public void ABaseClassHopIsMatchedWhenOptedIn(IEnumerable<IBaseClassReachService> services)
     {
-        Verify(
-            services
-                .Select(service => service.Name)
-                .OrderBy(name => name)
-                .SequenceEqual(["direct-reach", "through-base"])
-        );
+        services
+            .Select(service => service.Name)
+            .OrderBy(name => name)
+            .ToList()
+            .Should()
+            .Equal(["direct-reach", "through-base"]);
     }
 }

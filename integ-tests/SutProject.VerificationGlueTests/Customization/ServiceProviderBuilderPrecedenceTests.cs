@@ -49,12 +49,12 @@ public partial class ServiceProviderBuilderPrecedenceTests
     [ScopeStampingProvider("method")]
     public void MethodBeatsClass(IProviderBuiltBy builtBy)
     {
-        Verify(builtBy.Scope == "method");
+        builtBy.Scope.Should().Be("method");
     }
 
     [VerifyTest]
     public void ClassAppliesWhenTheMethodDeclaresNone(IProviderBuiltBy builtBy)
     {
-        Verify(builtBy.Scope == "class");
+        builtBy.Scope.Should().Be("class");
     }
 }

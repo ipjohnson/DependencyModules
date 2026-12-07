@@ -23,7 +23,7 @@ public partial class AttributeTest
 
         var interfaces = attributeType.GetInterfaces();
 
-        Verify(interfaces.Any(i => i == typeof(ICustomAttributeInterface)));
-        Verify(interfaces.Any(i => i == typeof(IDependencyModuleProvider)));
+        interfaces.Should().Contain(typeof(ICustomAttributeInterface));
+        interfaces.Should().Contain(typeof(IDependencyModuleProvider));
     }
 }

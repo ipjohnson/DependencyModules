@@ -42,8 +42,8 @@ public partial class ConventionFeatureTests
     {
         var provider = Provider(new ConventionAsSelfModule());
 
-        Verify(provider.GetService<SelfShaped>() is not null);
-        Verify(provider.GetService<IShapeService>() is null);
+        provider.GetService<SelfShaped>().Should().NotBeNull();
+        provider.GetService<IShapeService>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -53,11 +53,11 @@ public partial class ConventionFeatureTests
 
         var asConcrete = provider.GetRequiredService<CrossWiredShape>();
 
-        Verify(ReferenceEquals(asConcrete, provider.GetRequiredService<IAlsoShaped>()));
-        Verify(ReferenceEquals(asConcrete, provider.GetRequiredService<IShapeService>()));
+        provider.GetRequiredService<IAlsoShaped>().Should().BeSameAs(asConcrete);
+        provider.GetRequiredService<IShapeService>().Should().BeSameAs(asConcrete);
 
         // Reachable, but cross-wiring a BCL interface is never what "as its interfaces" means.
-        Verify(provider.GetService<IDisposable>() is null);
+        provider.GetService<IDisposable>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -68,10 +68,10 @@ public partial class ConventionFeatureTests
         var asInterface = provider.GetRequiredService<IAlsoSelfService>();
         var asConcrete = provider.GetRequiredService<AlsoSelfShape>();
 
-        Verify(ReferenceEquals(asInterface, asConcrete));
+        asInterface.Should().BeSameAs(asConcrete);
 
         // Only the interfaces the convention matched, not everything the type reaches.
-        Verify(provider.GetService<IShapeService>() is null);
+        provider.GetService<IShapeService>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -82,7 +82,7 @@ public partial class ConventionFeatureTests
             .Select(service => service.Name)
             .ToArray();
 
-        Verify(services.SequenceEqual(["marked"]));
+        services.Should().Equal(["marked"]);
     }
 
     [VerifyTest]
@@ -94,7 +94,7 @@ public partial class ConventionFeatureTests
             .OrderBy(name => name)
             .ToArray();
 
-        Verify(services.SequenceEqual(["marked", "unmarked"]));
+        services.Should().Equal(["marked", "unmarked"]);
     }
 
     /// <summary>
@@ -105,8 +105,8 @@ public partial class ConventionFeatureTests
     {
         var provider = Provider(new ConventionNamespaceModule());
 
-        Verify(provider.GetService<NamespaceOnlyCalculator>() is not null);
-        Verify(provider.GetService<NamespaceOnlyMarker>() is not null);
+        provider.GetService<NamespaceOnlyCalculator>().Should().NotBeNull();
+        provider.GetService<NamespaceOnlyMarker>().Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -114,8 +114,8 @@ public partial class ConventionFeatureTests
     {
         var provider = Provider(new ConventionMatchingInterfaceModule());
 
-        Verify(provider.GetRequiredService<IRenamer>().GetType() == typeof(Renamer));
-        Verify(provider.GetService<INamedRoot>() is null);
+        provider.GetRequiredService<IRenamer>().Should().BeOfType<Renamer>();
+        provider.GetService<INamedRoot>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -123,10 +123,8 @@ public partial class ConventionFeatureTests
     {
         var provider = Provider(new ConventionAsModule());
 
-        Verify(
-            provider.GetRequiredService<IExplicitTarget>().GetType() == typeof(ExplicitlyRegistered)
-        );
-        Verify(provider.GetService<IExplicitSource>() is null);
+        provider.GetRequiredService<IExplicitTarget>().Should().BeOfType<ExplicitlyRegistered>();
+        provider.GetService<IExplicitSource>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -134,19 +132,17 @@ public partial class ConventionFeatureTests
     {
         var provider = Provider(new ConventionKeyModule());
 
-        Verify(
-            provider.GetRequiredKeyedService<IKeyedService>("primary").GetType() == typeof(KeyedOne)
-        );
-        Verify(provider.GetService<IKeyedService>() is null);
+        provider.GetRequiredKeyedService<IKeyedService>("primary").Should().BeOfType<KeyedOne>();
+        provider.GetService<IKeyedService>().Should().BeNull();
     }
 
     [VerifyTest]
     public void UsingTryRegistersTheServiceTypeOnce()
     {
-        Verify(
-            Collection(new ConventionUsingModule())
-                .Count(descriptor => descriptor.ServiceType == typeof(ITriedService)) == 1
-        );
+        Collection(new ConventionUsingModule())
+            .Where(descriptor => descriptor.ServiceType == typeof(ITriedService))
+            .Should()
+            .HaveCount(1);
     }
 
     /// <summary>
@@ -160,11 +156,11 @@ public partial class ConventionFeatureTests
         var firstRole = collection.Where(d => d.ServiceType == typeof(IFirstRole)).ToArray();
         var secondRole = collection.Where(d => d.ServiceType == typeof(ISecondRole)).ToArray();
 
-        Verify(firstRole.Length == 1);
-        Verify(firstRole[0].Lifetime == ServiceLifetime.Singleton);
+        firstRole.Should().HaveCount(1);
+        firstRole[0].Lifetime.Should().Be(ServiceLifetime.Singleton);
 
-        Verify(secondRole.Length == 1);
-        Verify(secondRole[0].Lifetime == ServiceLifetime.Scoped);
+        secondRole.Should().HaveCount(1);
+        secondRole[0].Lifetime.Should().Be(ServiceLifetime.Scoped);
     }
 
     /// <summary>
@@ -176,14 +172,8 @@ public partial class ConventionFeatureTests
     {
         var provider = Provider(new ConventionClosingsModule());
 
-        Verify(
-            provider.GetRequiredService<INotification<OrderPlaced>>().GetType()
-                == typeof(OrderEvents)
-        );
-        Verify(
-            provider.GetRequiredService<INotification<OrderShipped>>().GetType()
-                == typeof(OrderEvents)
-        );
+        provider.GetRequiredService<INotification<OrderPlaced>>().Should().BeOfType<OrderEvents>();
+        provider.GetRequiredService<INotification<OrderShipped>>().Should().BeOfType<OrderEvents>();
     }
 
     /// <summary>
@@ -198,13 +188,13 @@ public partial class ConventionFeatureTests
         var create = provider.GetRequiredService<IRequestHandler<CreateThing, ThingResult>>();
         var rename = provider.GetRequiredService<IRequestHandler<RenameThing, ThingResult>>();
 
-        Verify(create.GetType() == typeof(LoggingRequestHandler<CreateThing, ThingResult>));
-        Verify(rename.GetType() == typeof(LoggingRequestHandler<RenameThing, ThingResult>));
+        create.Should().BeOfType<LoggingRequestHandler<CreateThing, ThingResult>>();
+        rename.Should().BeOfType<LoggingRequestHandler<RenameThing, ThingResult>>();
 
-        Verify(create.Handle(new CreateThing()).Value == "created");
-        Verify(rename.Handle(new RenameThing()).Value == "renamed");
+        create.Handle(new CreateThing()).Value.Should().Be("created");
+        rename.Handle(new RenameThing()).Value.Should().Be("renamed");
 
-        Verify(log.Lines.SequenceEqual(["handling CreateThing", "handling RenameThing"]));
+        log.Lines.Should().Equal(["handling CreateThing", "handling RenameThing"]);
     }
 
     /// <summary>
@@ -217,14 +207,18 @@ public partial class ConventionFeatureTests
     {
         var collection = Collection(new ConventionDecoratedHandlerModule());
 
-        Verify(!collection.Any(descriptor => descriptor.ServiceType.IsGenericTypeDefinition));
+        collection
+            .Where(descriptor => descriptor.ServiceType.IsGenericTypeDefinition)
+            .Should()
+            .BeEmpty();
 
-        Verify(
-            collection.Count(descriptor =>
+        collection
+            .Where(descriptor =>
                 descriptor.ServiceType.IsGenericType
                 && descriptor.ServiceType.GetGenericTypeDefinition() == typeof(IRequestHandler<,>)
-            ) == 2
-        );
+            )
+            .Should()
+            .HaveCount(2);
     }
 
     /// <summary>
@@ -240,6 +234,6 @@ public partial class ConventionFeatureTests
             .ToArray();
 
         // The internal policy in that assembly is invisible across the boundary.
-        Verify(policies.SequenceEqual(["first", "second"]));
+        policies.Should().Equal(["first", "second"]);
     }
 }

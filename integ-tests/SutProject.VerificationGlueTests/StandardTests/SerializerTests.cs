@@ -11,8 +11,8 @@ public partial class SerializerTests
     {
         var resolverList = resolvers.ToList();
 
-        Verify(resolverList.Count == 1);
-        Verify(resolverList[0].GetType() == typeof(SerializerContext));
+        resolverList.Should().HaveCount(1);
+        resolverList[0].Should().BeOfType<SerializerContext>();
     }
 
     [VerifyTest]
@@ -23,7 +23,7 @@ public partial class SerializerTests
     {
         var resolverList = serviceProvider.GetKeyedServices<IJsonTypeInfoResolver>(key).ToList();
 
-        Verify(resolverList.Count == 1);
-        Verify(resolverList[0].GetType().Name.EndsWith(key));
+        resolverList.Should().HaveCount(1);
+        resolverList[0].GetType().Name.Should().EndWith(key);
     }
 }

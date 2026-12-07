@@ -23,9 +23,9 @@ public partial class SharedTests
         SharedInstances.Add(shared);
         Mocks.Add(scopedService);
 
-        Verify(SharedInstances.All(seen => ReferenceEquals(seen, shared)));
-        Verify(Mocks.Count(seen => ReferenceEquals(seen, scopedService)) == 1);
-        Verify(ReferenceEquals(dependencyOne.ScopedService, scopedService));
+        SharedInstances.Where(seen => !ReferenceEquals(seen, shared)).Should().BeEmpty();
+        Mocks.Count(seen => ReferenceEquals(seen, scopedService)).Should().Be(1);
+        dependencyOne.ScopedService.Should().BeSameAs(scopedService);
     }
 
     [VerifyTest]
@@ -38,9 +38,9 @@ public partial class SharedTests
         SharedInstances.Add(shared);
         Mocks.Add(scopedService);
 
-        Verify(SharedInstances.All(seen => ReferenceEquals(seen, shared)));
-        Verify(Mocks.Count(seen => ReferenceEquals(seen, scopedService)) == 1);
-        Verify(ReferenceEquals(dependencyOne.ScopedService, scopedService));
+        SharedInstances.Where(seen => !ReferenceEquals(seen, shared)).Should().BeEmpty();
+        Mocks.Count(seen => ReferenceEquals(seen, scopedService)).Should().Be(1);
+        dependencyOne.ScopedService.Should().BeSameAs(scopedService);
     }
 
     [VerifyTest]
@@ -48,8 +48,8 @@ public partial class SharedTests
     {
         OwnInstances.Add(own);
 
-        Verify(!SharedInstances.Any(seen => ReferenceEquals(seen, own)));
-        Verify(OwnInstances.Count(seen => ReferenceEquals(seen, own)) == 1);
+        SharedInstances.Where(seen => ReferenceEquals(seen, own)).Should().BeEmpty();
+        OwnInstances.Count(seen => ReferenceEquals(seen, own)).Should().Be(1);
     }
 
     [VerifyTest]
@@ -57,7 +57,7 @@ public partial class SharedTests
     {
         OwnInstances.Add(own);
 
-        Verify(!SharedInstances.Any(seen => ReferenceEquals(seen, own)));
-        Verify(OwnInstances.Count(seen => ReferenceEquals(seen, own)) == 1);
+        SharedInstances.Where(seen => ReferenceEquals(seen, own)).Should().BeEmpty();
+        OwnInstances.Count(seen => ReferenceEquals(seen, own)).Should().Be(1);
     }
 }

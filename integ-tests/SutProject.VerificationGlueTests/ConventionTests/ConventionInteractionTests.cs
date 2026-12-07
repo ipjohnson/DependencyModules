@@ -42,8 +42,8 @@ public partial class ConventionInteractionTests
         var service = provider.GetRequiredService<IInterceptedByConvention>();
         var log = provider.GetRequiredService<InterceptLog>();
 
-        Verify(service.Work() == "worked");
-        Verify(log.Lines.SequenceEqual(["intercepted Work"]));
+        service.Work().Should().Be("worked");
+        log.Lines.Should().Equal(["intercepted Work"]);
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ public partial class ConventionInteractionTests
     {
         var provider = Provider(new ConventionOrderedDecoratorModule());
 
-        Verify(provider.GetRequiredService<IOrdered>().Describe() == "outer(inner(core))");
+        provider.GetRequiredService<IOrdered>().Describe().Should().Be("outer(inner(core))");
     }
 
     /// <summary>
@@ -65,10 +65,11 @@ public partial class ConventionInteractionTests
     {
         var provider = Provider(new ConventionKeyedDecoratedModule());
 
-        Verify(
-            provider.GetRequiredKeyedService<IKeyedAndDecorated>("main").Describe()
-                == "wrapped(core)"
-        );
+        provider
+            .GetRequiredKeyedService<IKeyedAndDecorated>("main")
+            .Describe()
+            .Should()
+            .Be("wrapped(core)");
     }
 
     /// <summary>
@@ -84,7 +85,7 @@ public partial class ConventionInteractionTests
             .OrderBy(name => name)
             .ToArray();
 
-        Verify(names.SequenceEqual(["nested", "primary-dep", "record"]));
+        names.Should().Equal(["nested", "primary-dep", "record"]);
     }
 
     /// <summary>
@@ -95,7 +96,7 @@ public partial class ConventionInteractionTests
     {
         var provider = Provider(new ConventionRealmModule());
 
-        Verify(provider.GetRequiredService<IRealmScoped>().Name == "realm");
+        provider.GetRequiredService<IRealmScoped>().Name.Should().Be("realm");
     }
 
     /// <summary>
@@ -106,7 +107,7 @@ public partial class ConventionInteractionTests
     {
         var provider = Provider(new ConventionCompositionModule());
 
-        Verify(provider.GetRequiredService<IComposedService>().Name == "composed");
+        provider.GetRequiredService<IComposedService>().Name.Should().Be("composed");
     }
 
     /// <summary>
@@ -131,7 +132,7 @@ public partial class ConventionInteractionTests
             .OrderBy(name => name)
             .ToArray();
 
-        Verify(names.SequenceEqual(expected));
+        names.Should().Equal(expected);
     }
 
     /// <summary>
@@ -143,7 +144,7 @@ public partial class ConventionInteractionTests
     {
         var onlyShapes = Provider(new ConventionShapesModule());
 
-        Verify(!onlyShapes.GetServices<IOrdered>().Any());
-        Verify(!onlyShapes.GetServices<IComposedService>().Any());
+        onlyShapes.GetServices<IOrdered>().Should().BeEmpty();
+        onlyShapes.GetServices<IComposedService>().Should().BeEmpty();
     }
 }

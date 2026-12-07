@@ -9,6 +9,6 @@ public partial class SecondDuplicateNameTests
     [SutModule]
     public void SharedMethodName(IDependencyOne dependency)
     {
-        Verify(dependency is not null);
+        dependency.Should().NotBeNull();
     }
 }

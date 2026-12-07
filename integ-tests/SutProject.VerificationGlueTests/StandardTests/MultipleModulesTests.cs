@@ -47,9 +47,9 @@ public partial class MultipleModulesTests
     public void MultipleModuleTest(IEnumerable<StringWrapper> wrappers)
     {
         var wrapperList = wrappers.ToList();
-        Verify(wrapperList.Count == 2);
-        Verify(wrapperList.Any(wrapper => wrapper.Value == "test-value"));
-        Verify(wrapperList.Any(wrapper => wrapper.Value == "test-value-2"));
+        wrapperList.Should().HaveCount(2);
+        wrapperList.Select(wrapper => wrapper.Value).Should().Contain("test-value");
+        wrapperList.Select(wrapper => wrapper.Value).Should().Contain("test-value-2");
     }
 
     [VerifyTest]
@@ -58,7 +58,7 @@ public partial class MultipleModulesTests
     public void SameMultipleModuleTest(IEnumerable<StringWrapper> wrappers)
     {
         var wrapperList = wrappers.ToList();
-        Verify(wrapperList.Count == 1);
-        Verify(wrapperList.Any(wrapper => wrapper.Value == "test-value"));
+        wrapperList.Should().HaveCount(1);
+        wrapperList.Select(wrapper => wrapper.Value).Should().Contain("test-value");
     }
 }

@@ -58,8 +58,8 @@ public partial class TestContainerSourceTests
         first.GetRequiredService<ICounter>().Bump();
         second.GetRequiredService<ICounter>().Bump();
 
-        Verify(ReferenceEquals(counter, first.GetRequiredService<ICounter>()));
-        Verify(counter.Value == 2);
+        counter.Should().BeSameAs(first.GetRequiredService<ICounter>());
+        counter.Value.Should().Be(2);
     }
 
     /// <summary>
@@ -79,14 +79,12 @@ public partial class TestContainerSourceTests
         first.GetRequiredService<ICounter>().Bump();
         second.GetRequiredService<ICounter>().Bump();
 
-        Verify(first.GetRequiredService<ICounter>().Value == 2);
-        Verify(second.GetRequiredService<ICounter>().Value == 1);
-        Verify(
-            !ReferenceEquals(
-                first.GetRequiredService<ICounter>(),
-                second.GetRequiredService<ICounter>()
-            )
-        );
+        first.GetRequiredService<ICounter>().Value.Should().Be(2);
+        second.GetRequiredService<ICounter>().Value.Should().Be(1);
+        first
+            .GetRequiredService<ICounter>()
+            .Should()
+            .NotBeSameAs(second.GetRequiredService<ICounter>());
     }
 
     /// <summary>
@@ -99,7 +97,7 @@ public partial class TestContainerSourceTests
         var first = await source.CreateAsync();
         var second = await source.CreateAsync();
 
-        Verify(!ReferenceEquals(first, second));
+        first.Should().NotBeSameAs(second);
     }
 
     /// <summary>
@@ -115,8 +113,8 @@ public partial class TestContainerSourceTests
     {
         var built = await source.CreateAsync();
 
-        Verify(ReferenceEquals(greeter, built.GetRequiredService<IGreeter>()));
-        Verify(built.GetRequiredKeyedService<IGreeter>("loud").Greet() == "HELLO");
+        greeter.Should().BeSameAs(built.GetRequiredService<IGreeter>());
+        built.GetRequiredKeyedService<IGreeter>("loud").Greet().Should().Be("HELLO");
     }
 
     /// <summary>
@@ -135,9 +133,9 @@ public partial class TestContainerSourceTests
         first.GetRequiredService<ICounter>().Bump();
         second.GetRequiredService<ICounter>().Bump();
 
-        Verify(ReferenceEquals(counter, first.GetRequiredService<ICounter>()));
-        Verify(ReferenceEquals(counter, second.GetRequiredService<ICounter>()));
-        Verify(counter.Value == 2);
+        counter.Should().BeSameAs(first.GetRequiredService<ICounter>());
+        counter.Should().BeSameAs(second.GetRequiredService<ICounter>());
+        counter.Value.Should().Be(2);
     }
 }
 
@@ -160,14 +158,12 @@ public partial class IsolatedTestExportTests
 
         first.GetRequiredService<ICounter>().Bump();
 
-        Verify(
-            !ReferenceEquals(
-                first.GetRequiredService<ICounter>(),
-                second.GetRequiredService<ICounter>()
-            )
-        );
-        Verify(first.GetRequiredService<ICounter>().Value == 1);
-        Verify(second.GetRequiredService<ICounter>().Value == 0);
+        first
+            .GetRequiredService<ICounter>()
+            .Should()
+            .NotBeSameAs(second.GetRequiredService<ICounter>());
+        first.GetRequiredService<ICounter>().Value.Should().Be(1);
+        second.GetRequiredService<ICounter>().Value.Should().Be(0);
     }
 }
 
@@ -189,13 +185,11 @@ public partial class SharedTestExportTests
         first.GetRequiredService<ICounter>().Bump();
         second.GetRequiredService<ICounter>().Bump();
 
-        Verify(
-            ReferenceEquals(
-                first.GetRequiredService<ICounter>(),
-                second.GetRequiredService<ICounter>()
-            )
-        );
-        Verify(first.GetRequiredService<ICounter>().Value == 2);
+        first
+            .GetRequiredService<ICounter>()
+            .Should()
+            .BeSameAs(second.GetRequiredService<ICounter>());
+        first.GetRequiredService<ICounter>().Value.Should().Be(2);
     }
 
     /// <summary>
@@ -213,9 +207,7 @@ public partial class SharedTestExportTests
     {
         var built = await source.CreateAsync();
 
-        Verify(
-            ReferenceEquals(built.GetRequiredService<IAudit>(), built.GetRequiredService<IAudit>())
-        );
+        built.GetRequiredService<IAudit>().Should().BeSameAs(built.GetRequiredService<IAudit>());
     }
 }
 
@@ -252,8 +244,8 @@ public partial class UnsharableTestExportTests
             refused = exception;
         }
 
-        Verify(refused != null);
-        Verify(refused!.Message.Contains(typeof(IClock).FullName!));
+        refused.Should().NotBeNull();
+        refused!.Message.Should().Contain(typeof(IClock).FullName!);
     }
 }
 
