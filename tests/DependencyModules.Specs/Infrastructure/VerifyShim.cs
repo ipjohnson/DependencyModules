@@ -15,8 +15,11 @@ public static class VerifyShim
         string? message = null,
         [CallerArgumentExpression(nameof(condition))] string? expression = null,
         [CallerFilePath] string file = "",
-        [CallerLineNumber] int line = 0)
+        [CallerLineNumber] int line = 0
+    )
     {
-        condition.Should(subjectText: expression, file: file, line: line).BeTrue(message ?? "");
+        condition
+            .Should(subjectText: $"({expression})", file: file, line: line)
+            .BeTrue(message ?? "");
     }
 }
