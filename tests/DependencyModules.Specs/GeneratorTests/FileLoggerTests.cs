@@ -27,7 +27,7 @@ public partial class FileLoggerTests : IDisposable
             logger.Error("a problem");
         }
 
-        Verify(Directory.GetFiles(before).Length == filesBefore.Length);
+        Directory.GetFiles(before).Length.Should().Be(filesBefore.Length);
     }
 
     /// <summary>
@@ -45,21 +45,21 @@ public partial class FileLoggerTests : IDisposable
         var written = Directory.GetFiles(_outputFolder);
 
         var file = Single(written);
-        Verify(Path.GetFileName(file).StartsWith("generator."));
-        Verify(file.EndsWith(".txt"));
+        Path.GetFileName(file).Should().StartWith("generator.");
+        file.Should().EndWith(".txt");
     }
 
     [VerifyTest]
     public void WithAnOutputFolder_CreatesTheFolderIfMissing()
     {
-        Verify(!Directory.Exists(_outputFolder));
+        Directory.Exists(_outputFolder).Should().BeFalse();
 
         using (var logger = new FileLogger(Configuration(_outputFolder), "generator"))
         {
             logger.Info("a message");
         }
 
-        Verify(Directory.Exists(_outputFolder));
+        Directory.Exists(_outputFolder).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -74,9 +74,9 @@ public partial class FileLoggerTests : IDisposable
 
         var content = File.ReadAllText(Directory.GetFiles(_outputFolder).Single());
 
-        Verify(content.Contains("INFO: an info message"));
-        Verify(content.Contains("ERROR: an error message"));
-        Verify(content.Contains("the data"));
+        content.Should().Contain("INFO: an info message");
+        content.Should().Contain("ERROR: an error message");
+        content.Should().Contain("the data");
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public partial class FileLoggerTests : IDisposable
             )
         );
 
-        Verify(exception.Message == "generator blew up");
+        exception.Message.Should().Be("generator blew up");
     }
 
     [VerifyTest]
@@ -109,7 +109,7 @@ public partial class FileLoggerTests : IDisposable
             exception => reported = exception
         );
 
-        Verify(NotNull(reported).Message == "generator blew up");
+        NotNull(reported).Message.Should().Be("generator blew up");
     }
 
     [VerifyTest]
@@ -124,8 +124,8 @@ public partial class FileLoggerTests : IDisposable
 
         var content = File.ReadAllText(Directory.GetFiles(_outputFolder).Single());
 
-        Verify(content.Contains("ERROR"));
-        Verify(content.Contains("generator blew up"));
+        content.Should().Contain("ERROR");
+        content.Should().Contain("generator blew up");
     }
 
     [VerifyTest]
@@ -142,7 +142,7 @@ public partial class FileLoggerTests : IDisposable
             )
         );
 
-        Verify(!reported);
+        reported.Should().BeFalse();
     }
 
     /// <summary>
@@ -160,9 +160,10 @@ public partial class FileLoggerTests : IDisposable
         var contents = Directory
             .GetFiles(_outputFolder)
             .Select(file => File.ReadAllText(file).Trim())
-            .OrderBy(content => content, StringComparer.Ordinal);
+            .OrderBy(content => content, StringComparer.Ordinal)
+            .ToList();
 
-        Verify(contents.SequenceEqual(Enumerable.Range(0, 10).Select(i => $"INFO: logger {i}")));
+        contents.Should().Equal(Enumerable.Range(0, 10).Select(i => $"INFO: logger {i}"));
     }
 
     [VerifyTest]
@@ -180,8 +181,8 @@ public partial class FileLoggerTests : IDisposable
             }
         );
 
-        Verify(ran);
-        Verify(File.ReadAllText(Directory.GetFiles(_outputFolder).Single()).Contains("inside"));
+        ran.Should().BeTrue();
+        File.ReadAllText(Directory.GetFiles(_outputFolder).Single()).Should().Contain("inside");
     }
 
     [VerifyTest]
@@ -207,7 +208,7 @@ public partial class FileLoggerTests : IDisposable
                 exception = caught;
             }
 
-            Verify(exception is null);
+            exception.Should().BeNull();
         }
         finally
         {

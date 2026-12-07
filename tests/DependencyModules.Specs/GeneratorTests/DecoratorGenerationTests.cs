@@ -25,7 +25,7 @@ public partial class DecoratorGenerationTests
             )
         );
 
-        Verify(Greet(generated) == "HELLO");
+        Greet(generated).Should().Be("HELLO");
     }
 
     [VerifyTest]
@@ -42,7 +42,7 @@ public partial class DecoratorGenerationTests
             )
         );
 
-        Verify(generated.Descriptor("IGreeter").Lifetime == ServiceLifetime.Singleton);
+        generated.Descriptor("IGreeter").Lifetime.Should().Be(ServiceLifetime.Singleton);
     }
 
     /// <summary>
@@ -67,7 +67,7 @@ public partial class DecoratorGenerationTests
             )
         );
 
-        Verify(Greet(generated) == "outer(inner(hello))");
+        Greet(generated).Should().Be("outer(inner(hello))");
     }
 
     [VerifyTest]
@@ -89,7 +89,7 @@ public partial class DecoratorGenerationTests
             )
         );
 
-        Verify(Greet(generated) == "pre-hello");
+        Greet(generated).Should().Be("pre-hello");
     }
 
     [VerifyTest]
@@ -122,14 +122,12 @@ public partial class DecoratorGenerationTests
         var provider = generated.BuildProvider();
         var handler = generated.Type("IHandler`1");
 
-        Verify(
-            Invoke(provider.GetService(handler.MakeGenericType(typeof(string)))!, "Handle")
-                == "validated(string)"
-        );
-        Verify(
-            Invoke(provider.GetService(handler.MakeGenericType(typeof(int)))!, "Handle")
-                == "validated(int)"
-        );
+        Invoke(provider.GetService(handler.MakeGenericType(typeof(string)))!, "Handle")
+            .Should()
+            .Be("validated(string)");
+        Invoke(provider.GetService(handler.MakeGenericType(typeof(int)))!, "Handle")
+            .Should()
+            .Be("validated(int)");
     }
 
     /// <summary>
@@ -172,13 +170,14 @@ public partial class DecoratorGenerationTests
 
         // Nothing is emitted for it, so the registration stands undecorated rather than the
         // provider throwing when it is built.
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
 
-        Verify(
-            !result.GeneratedSources.Any(source =>
+        result
+            .GeneratedSources.Any(source =>
                 source.Key.Contains("Decorators") && source.Value.Contains("LoggingRepo")
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -215,7 +214,7 @@ public partial class DecoratorGenerationTests
             generated.Type("IRepo`1").MakeGenericType(typeof(string))
         )!;
 
-        Verify(Invoke(resolved, "Name") == "logged(repo)");
+        Invoke(resolved, "Name").Should().Be("logged(repo)");
     }
 
     [VerifyTest]
@@ -242,7 +241,7 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(Greet(generated) == "HELLO");
+        Greet(generated).Should().Be("HELLO");
     }
 
     [VerifyTest]
@@ -259,7 +258,7 @@ public partial class DecoratorGenerationTests
             )
         );
 
-        Verify(Greet(generated) == "HELLO");
+        Greet(generated).Should().Be("HELLO");
     }
 
     [VerifyTest]
@@ -267,7 +266,7 @@ public partial class DecoratorGenerationTests
     {
         var generated = GeneratedAssembly.Create(Module(""));
 
-        Verify(Greet(generated) == "hello");
+        Greet(generated).Should().Be("hello");
     }
 
     /// <summary>
@@ -294,8 +293,8 @@ public partial class DecoratorGenerationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0007");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(diagnostic.GetMessage().Contains("IGreeter"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().Should().Contain("IGreeter");
     }
 
     [VerifyTest]
@@ -318,7 +317,7 @@ public partial class DecoratorGenerationTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0007"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0007").Should().BeFalse();
     }
 
     /// <summary>
@@ -349,7 +348,7 @@ public partial class DecoratorGenerationTests
             environment: new ModuleEnvironment(environmentName)
         );
 
-        Verify(Greet(generated) == expected);
+        Greet(generated).Should().Be(expected);
     }
 
     [VerifyTest]
@@ -370,7 +369,7 @@ public partial class DecoratorGenerationTests
             environment: new ModuleEnvironment(false, "Development") { { "LOUD", flag } }
         );
 
-        Verify(Greet(generated) == expected);
+        Greet(generated).Should().Be(expected);
     }
 
     /// <summary>
@@ -397,7 +396,7 @@ public partial class DecoratorGenerationTests
             environment: new ModuleEnvironment("Development")
         );
 
-        Verify(Greet(generated) == "outer(inner(hello))");
+        Greet(generated).Should().Be("outer(inner(hello))");
     }
 
     /// <summary>
@@ -425,7 +424,7 @@ public partial class DecoratorGenerationTests
             environment: new ModuleEnvironment("Production")
         );
 
-        Verify(Greet(generated) == "outer(hello)");
+        Greet(generated).Should().Be("outer(hello)");
     }
 
     private static string Greet(GeneratedAssembly generated) =>
@@ -514,7 +513,9 @@ public partial class DecoratorGenerationTests
         var greeter = assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter"));
 
         // "hello?" is what ignoring the key produces: the right type, the wrong instance, no error.
-        Verify((string)((dynamic)greeter).Greet() == "hello.");
+        ((string)((dynamic)greeter).Greet())
+            .Should()
+            .Be("hello.");
     }
 
     /// <summary>
@@ -548,7 +549,7 @@ public partial class DecoratorGenerationTests
 
         var greeter = assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter"));
 
-        Verify((string)((dynamic)greeter).Greet() == "hello (unaudited)");
+        ((string)((dynamic)greeter).Greet()).Should().Be("hello (unaudited)");
     }
 
     /// <summary>
@@ -602,7 +603,7 @@ public partial class DecoratorGenerationTests
 
         var greeter = assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter"));
 
-        Verify((string)((dynamic)greeter).Greet() == "hello.");
+        ((string)((dynamic)greeter).Greet()).Should().Be("hello.");
     }
 
     /// <summary>
@@ -641,13 +642,14 @@ public partial class DecoratorGenerationTests
 
         // Generated code constructs the decorator, so a private constructor means there is nothing
         // to emit. The build stays green and the service resolves undecorated.
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
 
-        Verify(
-            !result.GeneratedSources.Any(source =>
+        result
+            .GeneratedSources.Any(source =>
                 source.Value.Contains("new global::TestNamespace.HiddenGreeter")
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     // ------------------------------------------------------------------------------------------
@@ -733,7 +735,7 @@ public partial class DecoratorGenerationTests
         var lines = (System.Collections.Generic.List<string>)
             assembly.Type("Log").GetField("Lines")!.GetValue(null)!;
 
-        Verify(lines.SequenceEqual(["."]));
+        lines.Should().Equal(["."]);
     }
 
     /// <summary>
@@ -769,7 +771,7 @@ public partial class DecoratorGenerationTests
                 handler.MakeGenericType(assembly.Type("Create"), assembly.Type("Id"))
             );
 
-        Verify(!(bool)resolved.GetType().GetProperty("Audited")!.GetValue(resolved)!);
+        ((bool)resolved.GetType().GetProperty("Audited")!.GetValue(resolved)!).Should().BeFalse();
     }
 
     /// <summary>
@@ -814,9 +816,7 @@ public partial class DecoratorGenerationTests
                 handler.MakeGenericType(assembly.Type("Create"), assembly.Type("Id"))
             );
 
-        Verify(
-            Equals(resolved.GetType().GetProperty("ValidatorName")!.GetValue(resolved), "create")
-        );
+        resolved.GetType().GetProperty("ValidatorName")!.GetValue(resolved).Should().Be("create");
     }
 
     /// <summary>
@@ -845,7 +845,7 @@ public partial class DecoratorGenerationTests
                 """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
 
         var decorators = Single(
             result.GeneratedSources,
@@ -855,13 +855,13 @@ public partial class DecoratorGenerationTests
         // One closed call per registration, each naming the decorator closed over the same
         // arguments — including the value-type one, which is the instantiation Native AOT cannot
         // produce at run time and the reason the open-generic call had to go.
-        Verify(
-            System.Text.RegularExpressions.Regex.Matches(decorators, "Decorate<").Count == 2,
-            "expected one closed Decorate call per registration, got:\n" + decorators
-        );
+        System
+            .Text.RegularExpressions.Regex.Matches(decorators, "Decorate<")
+            .Count.Should()
+            .Be(2, "expected one closed Decorate call per registration, got:\n" + decorators);
 
         // Nothing is closed at run time any more.
-        Verify(!decorators.Contains("IHandler<,>"));
+        decorators.Should().NotContain("IHandler<,>");
     }
 
     /// <summary>
@@ -906,7 +906,7 @@ public partial class DecoratorGenerationTests
             assembly.Type("Log").GetField("Lines")!.GetValue(null)!;
 
         // Higher order wraps further out, so it runs first.
-        Verify(lines.SequenceEqual(["outer", "inner"]));
+        lines.Should().Equal(["outer", "inner"]);
     }
 
     /// <summary>
@@ -977,7 +977,7 @@ public partial class DecoratorGenerationTests
             assembly.Type("Log").GetField("Lines")!.GetValue(null)!;
 
         // Two registrations, one decoration each — not two each.
-        Verify(lines.Count == 2);
+        lines.Count.Should().Be(2);
     }
 
     // ------------------------------------------------------------------------------------------
@@ -1030,10 +1030,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "hello:marked"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello:marked");
     }
 
     /// <summary>
@@ -1073,10 +1072,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "hello!"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello!");
     }
 
     /// <summary>
@@ -1115,8 +1113,10 @@ public partial class DecoratorGenerationTests
         var provider = assembly.BuildProvider();
         var greeter = assembly.Type("IGreeter");
 
-        Verify(Invoke(provider.GetRequiredKeyedService(greeter, "formal"), "Greet") == "GOOD DAY");
-        Verify(provider.GetService(greeter) is null);
+        Invoke(provider.GetRequiredKeyedService(greeter, "formal"), "Greet")
+            .Should()
+            .Be("GOOD DAY");
+        provider.GetService(greeter).Should().BeNull();
     }
 
     /// <summary>
@@ -1168,7 +1168,7 @@ public partial class DecoratorGenerationTests
 
         var resolved = assembly.BuildProvider().GetRequiredService(handler);
 
-        Verify(resolved.GetType().Name == "LoggingHandler`2");
+        resolved.GetType().Name.Should().Be("LoggingHandler`2");
     }
 
     /// <summary>
@@ -1207,15 +1207,15 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
 
         var decorators = Single(
             result.GeneratedSources,
             source => source.Key.Contains("Decorators")
         ).Value;
 
-        Verify(decorators.Contains("Registered"));
-        Verify(!decorators.Contains("NeverRegistered"));
+        decorators.Should().Contain("Registered");
+        decorators.Should().NotContain("NeverRegistered");
     }
 
     /// <summary>
@@ -1263,8 +1263,8 @@ public partial class DecoratorGenerationTests
             d => d.ServiceType == handler.MakeGenericType(assembly.Type("B"))
         );
 
-        Verify(singleton.Lifetime == ServiceLifetime.Singleton);
-        Verify(transient.Lifetime == ServiceLifetime.Transient);
+        singleton.Lifetime.Should().Be(ServiceLifetime.Singleton);
+        transient.Lifetime.Should().Be(ServiceLifetime.Transient);
     }
 
     /// <summary>
@@ -1312,10 +1312,10 @@ public partial class DecoratorGenerationTests
 
         using (var scope = provider.CreateScope())
         {
-            Verify(Invoke(scope.ServiceProvider.GetRequiredService(handler), "Handle") == "a");
+            Invoke(scope.ServiceProvider.GetRequiredService(handler), "Handle").Should().Be("a");
         }
 
-        Verify((int)assembly.Type("Log").GetField("Disposals")!.GetValue(null)! == 1);
+        ((int)assembly.Type("Log").GetField("Disposals")!.GetValue(null)!).Should().Be(1);
     }
 
     /// <summary>
@@ -1349,10 +1349,9 @@ public partial class DecoratorGenerationTests
             moduleName: "DecoratedModule"
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "HELLO"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     /// <summary>
@@ -1394,10 +1393,9 @@ public partial class DecoratorGenerationTests
             environment: new ModuleEnvironment(environment)
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == expected
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be(expected);
     }
 
     /// <summary>
@@ -1438,7 +1436,7 @@ public partial class DecoratorGenerationTests
             .Select(service => Invoke(service, "Greet"))
             .ToArray();
 
-        Verify(all.SequenceEqual(["HELLO", "BONJOUR"]));
+        all.Should().Equal(["HELLO", "BONJOUR"]);
     }
 
     /// <summary>
@@ -1493,9 +1491,9 @@ public partial class DecoratorGenerationTests
         var lines = (System.Collections.Generic.List<string>)
             assembly.Type("Log").GetField("Lines")!.GetValue(null)!;
 
-        Verify(greeted == "HELLO");
-        Verify(lines.Contains("decorated"));
-        Verify(lines.Contains("intercepted"));
+        greeted.Should().Be("HELLO");
+        lines.Should().Contain("decorated");
+        lines.Should().Contain("intercepted");
     }
 
     /// <summary>
@@ -1534,10 +1532,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("Worker")), "Work")
-                == "WORK"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("Worker")), "Work")
+            .Should()
+            .Be("WORK");
     }
 
     /// <summary>
@@ -1590,18 +1587,12 @@ public partial class DecoratorGenerationTests
         var provider = assembly.BuildProvider();
         var handler = assembly.Type("IHandler`1");
 
-        Verify(
-            Invoke(
-                provider.GetRequiredService(handler.MakeGenericType(assembly.Type("A"))),
-                "Handle"
-            ) == "A"
-        );
-        Verify(
-            Invoke(
-                provider.GetRequiredService(handler.MakeGenericType(assembly.Type("B"))),
-                "Handle"
-            ) == "B"
-        );
+        Invoke(provider.GetRequiredService(handler.MakeGenericType(assembly.Type("A"))), "Handle")
+            .Should()
+            .Be("A");
+        Invoke(provider.GetRequiredService(handler.MakeGenericType(assembly.Type("B"))), "Handle")
+            .Should()
+            .Be("B");
     }
 
     // ------------------------------------------------------------------------------------------
@@ -1636,10 +1627,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "hello!"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello!");
     }
 
     /// <summary>A record decorator is constructed through its primary constructor.</summary>
@@ -1667,10 +1657,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "HELLO"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     /// <summary>A decorator nested inside another type is named correctly in the emitted new.</summary>
@@ -1700,10 +1689,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "HELLO"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     /// <summary>A decorator whose inner parameter is nullable still finds it.</summary>
@@ -1736,10 +1724,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "HELLO"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     /// <summary>
@@ -1782,13 +1769,14 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
 
-        Verify(
-            !result.GeneratedSources.Any(source =>
+        result
+            .GeneratedSources.Any(source =>
                 source.Value.Contains("new global::TestNamespace.Swapped")
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -1822,7 +1810,7 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
     }
 
     /// <summary>A cross-wired registration is a factory descriptor, and decorates like one.</summary>
@@ -1852,10 +1840,14 @@ public partial class DecoratorGenerationTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(Invoke(provider.GetRequiredService(assembly.Type("IGreeter")), "Greet") == "HELLO");
+        Invoke(provider.GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
 
         // The implementation stays resolvable as itself, undecorated — that is what cross-wiring is.
-        Verify(Invoke(provider.GetRequiredService(assembly.Type("Greeter")), "Greet") == "hello");
+        Invoke(provider.GetRequiredService(assembly.Type("Greeter")), "Greet")
+            .Should()
+            .Be("hello");
     }
 
     /// <summary>
@@ -1899,7 +1891,7 @@ public partial class DecoratorGenerationTests
 
         var handler = assembly.Type("IHandler`1").MakeGenericType(assembly.Type("A"));
 
-        Verify(Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle") == "[A]a");
+        Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle").Should().Be("[A]a");
     }
 
     /// <summary>
@@ -1942,7 +1934,7 @@ public partial class DecoratorGenerationTests
 
         Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet");
 
-        Verify((int)assembly.Type("Log").GetField("Applied")!.GetValue(null)! == 1);
+        ((int)assembly.Type("Log").GetField("Applied")!.GetValue(null)!).Should().Be(1);
     }
 
     /// <summary>Two decorators of one service sharing an order are still refused.</summary>
@@ -1977,8 +1969,8 @@ public partial class DecoratorGenerationTests
 
         var reported = Single(result.GeneratorDiagnostics, d => d.Id == "DM0007");
 
-        Verify(reported.GetMessage().Contains("First"));
-        Verify(reported.GetMessage().Contains("Second"));
+        reported.GetMessage().Should().Contain("First");
+        reported.GetMessage().Should().Contain("Second");
     }
 
     /// <summary>
@@ -2028,7 +2020,7 @@ public partial class DecoratorGenerationTests
         var lines = (System.Collections.Generic.List<string>)
             assembly.Type("Log").GetField("Lines")!.GetValue(null)!;
 
-        Verify(lines.SequenceEqual(["specific", "generic"]));
+        lines.Should().Equal(["specific", "generic"]);
     }
 
     /// <summary>An unscoped decorator does not reach a realm-only module.</summary>
@@ -2057,10 +2049,9 @@ public partial class DecoratorGenerationTests
             moduleName: "RealmModule"
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "hello"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello");
     }
 
     /// <summary>A convention registering matches under a key is decorated under that key.</summary>
@@ -2096,8 +2087,8 @@ public partial class DecoratorGenerationTests
         var provider = assembly.BuildProvider();
         var greeter = assembly.Type("IGreeter");
 
-        Verify(Invoke(provider.GetRequiredKeyedService(greeter, "loud"), "Greet") == "HELLO");
-        Verify(provider.GetService(greeter) is null);
+        Invoke(provider.GetRequiredKeyedService(greeter, "loud"), "Greet").Should().Be("HELLO");
+        provider.GetService(greeter).Should().BeNull();
     }
 
     /// <summary>
@@ -2138,10 +2129,14 @@ public partial class DecoratorGenerationTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(Invoke(provider.GetRequiredService(assembly.Type("IGreeter")), "Greet") == "HELLO");
+        Invoke(provider.GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
 
         // The implementation itself stays undecorated, which is what cross-wiring means.
-        Verify(Invoke(provider.GetRequiredService(assembly.Type("Greeter")), "Greet") == "hello");
+        Invoke(provider.GetRequiredService(assembly.Type("Greeter")), "Greet")
+            .Should()
+            .Be("hello");
     }
 
     /// <summary>A decorator with no matching registration emits nothing and breaks nothing.</summary>
@@ -2166,7 +2161,7 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
     }
 
     /// <summary>
@@ -2207,7 +2202,7 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
     }
 
     /// <summary>
@@ -2243,7 +2238,7 @@ public partial class DecoratorGenerationTests
 
         var handler = assembly.Type("IHandler`1").MakeGenericType(assembly.Type("Thing"));
 
-        Verify(Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle") == "THING");
+        Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle").Should().Be("THING");
     }
 
     /// <summary>
@@ -2285,10 +2280,12 @@ public partial class DecoratorGenerationTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(Invoke(provider.GetRequiredService(assembly.Type("IFarewell")), "Bye") == "BYE");
+        Invoke(provider.GetRequiredService(assembly.Type("IFarewell")), "Bye").Should().Be("BYE");
 
         // The other interface it implements is not decorated.
-        Verify(Invoke(provider.GetRequiredService(assembly.Type("IGreeter")), "Greet") == "hello");
+        Invoke(provider.GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello");
     }
 
     /// <summary>A registration declared with Try is still decorated.</summary>
@@ -2316,10 +2313,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "HELLO"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     /// <summary>A decorator reaching the service through a base class is still a decorator.</summary>
@@ -2353,7 +2349,7 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Any().Should().BeFalse();
     }
 
     /// <summary>An environment condition guards every closed call a generic decorator produces.</summary>
@@ -2396,7 +2392,9 @@ public partial class DecoratorGenerationTests
 
         var handler = assembly.Type("IHandler`1").MakeGenericType(assembly.Type("A"));
 
-        Verify(Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle") == expected);
+        Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle")
+            .Should()
+            .Be(expected);
     }
 
     /// <summary>Two closings of one generic service each get their own decoration.</summary>
@@ -2437,18 +2435,12 @@ public partial class DecoratorGenerationTests
         var provider = assembly.BuildProvider();
         var handler = assembly.Type("IHandler`1");
 
-        Verify(
-            Invoke(
-                provider.GetRequiredService(handler.MakeGenericType(assembly.Type("A"))),
-                "Handle"
-            ) == "MULTI"
-        );
-        Verify(
-            Invoke(
-                provider.GetRequiredService(handler.MakeGenericType(assembly.Type("B"))),
-                "Handle"
-            ) == "MULTI"
-        );
+        Invoke(provider.GetRequiredService(handler.MakeGenericType(assembly.Type("A"))), "Handle")
+            .Should()
+            .Be("MULTI");
+        Invoke(provider.GetRequiredService(handler.MakeGenericType(assembly.Type("B"))), "Handle")
+            .Should()
+            .Be("MULTI");
     }
 
     /// <summary>A deeply nested type argument is substituted at every level.</summary>
@@ -2489,7 +2481,7 @@ public partial class DecoratorGenerationTests
                 )
             );
 
-        Verify(Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle") == "DEEP");
+        Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle").Should().Be("DEEP");
     }
 
     /// <summary>Three type parameters are substituted in order.</summary>
@@ -2525,7 +2517,7 @@ public partial class DecoratorGenerationTests
             .Type("IPipe`3")
             .MakeGenericType(assembly.Type("In"), assembly.Type("Via"), assembly.Type("Out"));
 
-        Verify(Invoke(assembly.BuildProvider().GetRequiredService(pipe), "Run") == "PIPE");
+        Invoke(assembly.BuildProvider().GetRequiredService(pipe), "Run").Should().Be("PIPE");
     }
 
     /// <summary>A keyed registration with a keyed dependency on the decorator.</summary>
@@ -2564,14 +2556,14 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(
+        Invoke(
                 assembly
                     .BuildProvider()
                     .GetRequiredKeyedService(assembly.Type("IGreeter"), "formal"),
                 "Greet"
-            ) == "good day."
-        );
+            )
+            .Should()
+            .Be("good day.");
     }
 
     /// <summary>A decorator can depend on the module environment.</summary>
@@ -2602,10 +2594,9 @@ public partial class DecoratorGenerationTests
             environment: new ModuleEnvironment("Staging")
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "hello:env"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello:env");
     }
 
     /// <summary>A TryEnumerable registration is decorated.</summary>
@@ -2633,10 +2624,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "HELLO"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     /// <summary>A convention reaching the interface through a base class is decorated.</summary>
@@ -2670,10 +2660,9 @@ public partial class DecoratorGenerationTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "HELLO"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     /// <summary>Interception over a closed construction of a generic service.</summary>
@@ -2712,7 +2701,7 @@ public partial class DecoratorGenerationTests
 
         var handler = assembly.Type("IHandler`1").MakeGenericType(assembly.Type("A"));
 
-        Verify(Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle") == "a");
-        Verify((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)! == 1);
+        Invoke(assembly.BuildProvider().GetRequiredService(handler), "Handle").Should().Be("a");
+        ((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)!).Should().Be(1);
     }
 }

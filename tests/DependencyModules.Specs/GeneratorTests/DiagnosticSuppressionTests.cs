@@ -37,12 +37,13 @@ public partial class DiagnosticSuppressionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == code);
 
-        Verify(
-            diagnostic.Location.SourceTree != null,
-            $"{code} was reported at {diagnostic.Location.Kind} with no syntax tree, so neither "
-                + ".editorconfig nor #pragma can silence it. Location: "
-                + diagnostic.Location
-        );
+        diagnostic
+            .Location.SourceTree.Should()
+            .NotBeNull(
+                $"{code} was reported at {diagnostic.Location.Kind} with no syntax tree, so neither "
+                    + ".editorconfig nor #pragma can silence it. Location: "
+                    + diagnostic.Location
+            );
     }
 
     [VerifyTest]
@@ -53,7 +54,7 @@ public partial class DiagnosticSuppressionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == code);
 
-        Verify(System.IO.Path.GetFileName(diagnostic.Location.GetLineSpan().Path) == "Test.cs");
+        System.IO.Path.GetFileName(diagnostic.Location.GetLineSpan().Path).Should().Be("Test.cs");
     }
 
     /// <summary>

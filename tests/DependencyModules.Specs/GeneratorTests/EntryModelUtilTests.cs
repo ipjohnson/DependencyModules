@@ -19,10 +19,10 @@ public partial class EntryModelUtilTests
             entryPointType: TypeDefinition.Get("My.Namespace", "MyModule")
         );
 
-        Verify(
-            EntryModelUtil.GenerateFileName(model, "Dependencies")
-                == "My.Namespace.MyModule.Dependencies.g.cs"
-        );
+        EntryModelUtil
+            .GenerateFileName(model, "Dependencies")
+            .Should()
+            .Be("My.Namespace.MyModule.Dependencies.g.cs");
     }
 
     [VerifyTest]
@@ -30,10 +30,10 @@ public partial class EntryModelUtilTests
     {
         var model = ModelFactory.EntryPoint(entryPointType: TypeDefinition.Get("", "MyModule"));
 
-        Verify(
-            EntryModelUtil.GenerateFileName(model, "Module")
-                == "blank-namespace.MyModule.Module.g.cs"
-        );
+        EntryModelUtil
+            .GenerateFileName(model, "Module")
+            .Should()
+            .Be("blank-namespace.MyModule.Module.g.cs");
     }
 
     [VerifyTest]
@@ -49,7 +49,7 @@ public partial class EntryModelUtilTests
             ModelFactory.Configuration(rootNamespace: "ConfiguredRoot")
         );
 
-        Verify(result.EntryPointType.Namespace == "ConfiguredRoot");
+        result.EntryPointType.Namespace.Should().Be("ConfiguredRoot");
     }
 
     [VerifyTest]
@@ -65,7 +65,7 @@ public partial class EntryModelUtilTests
             ModelFactory.Configuration(rootNamespace: "ConfiguredRoot")
         );
 
-        Verify(result.EntryPointType.Namespace == "Existing");
+        result.EntryPointType.Namespace.Should().Be("Existing");
     }
 
     [VerifyTest]
@@ -80,7 +80,7 @@ public partial class EntryModelUtilTests
             ModelFactory.Configuration(rootNamespace: "ConfiguredRoot")
         );
 
-        Verify(result.EntryPointType.Namespace == "");
+        result.EntryPointType.Namespace.Should().Be("");
     }
 
     [VerifyTest]
@@ -90,7 +90,7 @@ public partial class EntryModelUtilTests
 
         var (entryPoints, _) = EntryModelUtil.ConsolidateEntryPointModels(Input(model));
 
-        Verify(ReferenceEquals(Single(entryPoints), model));
+        Single(entryPoints).Should().BeSameAs(model);
     }
 
     [VerifyTest]
@@ -119,7 +119,7 @@ public partial class EntryModelUtilTests
 
         var (entryPoints, _) = EntryModelUtil.ConsolidateEntryPointModels(Input(model));
 
-        Verify(entryPoints.Count == 0);
+        entryPoints.Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -134,7 +134,7 @@ public partial class EntryModelUtilTests
             Input(model, ModelFactory.Configuration(autoGenerateEntry: false))
         );
 
-        Verify(entryPoints.Count == 0);
+        entryPoints.Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -178,7 +178,7 @@ public partial class EntryModelUtilTests
 
         var (entryPoints, _) = EntryModelUtil.ConsolidateEntryPointModels(Input(auto, declared));
 
-        Verify(ReferenceEquals(Single(entryPoints), declared));
+        Single(entryPoints).Should().BeSameAs(declared);
     }
 
     [VerifyTest]
@@ -193,7 +193,7 @@ public partial class EntryModelUtilTests
 
         var (entryPoints, _) = EntryModelUtil.ConsolidateEntryPointModels(Input(first, second));
 
-        Verify(entryPoints.Count == 2);
+        entryPoints.Count.Should().Be(2);
     }
 
     [VerifyTest]
@@ -205,7 +205,7 @@ public partial class EntryModelUtilTests
             Input(ModelFactory.EntryPoint(), configuration)
         );
 
-        Verify(ReferenceEquals(returned, configuration));
+        returned.Should().BeSameAs(configuration);
     }
 
     [VerifyTest]
@@ -214,7 +214,7 @@ public partial class EntryModelUtilTests
         var first = ModelFactory.EntryPoint(entryPointType: TypeDefinition.Get("A.B", "Module"));
         var second = ModelFactory.EntryPoint(entryPointType: TypeDefinition.Get("A.B", "Module"));
 
-        Verify(Equals(first.UniqueId(), second.UniqueId()));
+        first.UniqueId().Should().Be(second.UniqueId());
     }
 
     [VerifyTest]
@@ -225,7 +225,7 @@ public partial class EntryModelUtilTests
             entryPointType: TypeDefinition.Get("A.B", "ModuleTwo")
         );
 
-        Verify(!Equals(first.UniqueId(), second.UniqueId()));
+        first.UniqueId().Should().NotBe(second.UniqueId());
     }
 
     private static ImmutableArray<(

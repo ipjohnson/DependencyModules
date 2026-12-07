@@ -20,10 +20,11 @@ public partial class FileNameHintTests
     [Row("", "global-FooModule.Module.g.cs")]
     public void WithARootNamespace(string typeNamespace, string expected)
     {
-        Verify(
-            TypeDefinition.Get(typeNamespace, "FooModule").GetFileNameHint("App", "Module")
-                == expected
-        );
+        TypeDefinition
+            .Get(typeNamespace, "FooModule")
+            .GetFileNameHint("App", "Module")
+            .Should()
+            .Be(expected);
     }
 
     [VerifyTest]
@@ -31,9 +32,11 @@ public partial class FileNameHintTests
     [Row("", "FooModule.Module.g.cs")]
     public void WithoutARootNamespace_TheFullNameIsUsed(string typeNamespace, string expected)
     {
-        Verify(
-            TypeDefinition.Get(typeNamespace, "FooModule").GetFileNameHint("", "Module") == expected
-        );
+        TypeDefinition
+            .Get(typeNamespace, "FooModule")
+            .GetFileNameHint("", "Module")
+            .Should()
+            .Be(expected);
     }
 
     /// <summary>
@@ -82,7 +85,7 @@ public partial class FileNameHintTests
         );
 
         result.AssertNoErrors();
-        Verify(result.GeneratedSources.ContainsKey("Sub.FooModule.Module.g.cs"));
-        Verify(result.GeneratedSources.ContainsKey("global-Sub.FooModule.Module.g.cs"));
+        result.GeneratedSources.Should().ContainKey("Sub.FooModule.Module.g.cs");
+        result.GeneratedSources.Should().ContainKey("global-Sub.FooModule.Module.g.cs");
     }
 }

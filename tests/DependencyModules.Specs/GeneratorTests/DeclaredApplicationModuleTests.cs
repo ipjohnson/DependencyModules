@@ -62,8 +62,8 @@ public partial class DeclaredApplicationModuleTests
     {
         var services = Apply(new Dictionary<string, string> { ["Program.cs"] = Program });
 
-        Verify(Registered(services, "Catalog.ICatalog"));
-        Verify(Registered(services, "Catalog.IPricing"));
+        Registered(services, "Catalog.ICatalog").Should().BeTrue();
+        Registered(services, "Catalog.IPricing").Should().BeTrue();
     }
 
     [VerifyTest]
@@ -77,8 +77,8 @@ public partial class DeclaredApplicationModuleTests
             }
         );
 
-        Verify(Registered(services, "Catalog.ICatalog"));
-        Verify(Registered(services, "Catalog.IPricing"));
+        Registered(services, "Catalog.ICatalog").Should().BeTrue();
+        Registered(services, "Catalog.IPricing").Should().BeTrue();
     }
 
     /// <summary>
@@ -115,7 +115,7 @@ public partial class DeclaredApplicationModuleTests
             }
         );
 
-        Verify(Registered(services, "WebShop.Parts.IStock"));
+        Registered(services, "WebShop.Parts.IStock").Should().BeTrue();
     }
 
     private static int _counter;
@@ -143,17 +143,18 @@ public partial class DeclaredApplicationModuleTests
         using var stream = new MemoryStream();
         var emitted = result.Compilation.Emit(stream);
 
-        Verify(
-            emitted.Success,
-            string.Join(
-                Environment.NewLine,
-                emitted
-                    .Diagnostics.Where(diagnostic =>
-                        diagnostic.Severity == DiagnosticSeverity.Error
-                    )
-                    .Select(diagnostic => $"  {diagnostic.Id} {diagnostic.GetMessage()}")
-            )
-        );
+        emitted
+            .Success.Should()
+            .BeTrue(
+                string.Join(
+                    Environment.NewLine,
+                    emitted
+                        .Diagnostics.Where(diagnostic =>
+                            diagnostic.Severity == DiagnosticSeverity.Error
+                        )
+                        .Select(diagnostic => $"  {diagnostic.Id} {diagnostic.GetMessage()}")
+                )
+            );
 
         var assembly = Assembly.Load(stream.ToArray());
         var module = (IDependencyModule)
