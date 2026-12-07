@@ -64,7 +64,7 @@ public partial class EnvironmentConditionTests
     {
         var assembly = Compile(NameGated + Module, Env(environmentName));
 
-        Verify((assembly.Descriptors("IEmailSender").Count == 1) == expected);
+        (assembly.Descriptors("IEmailSender").Count == 1).Should().Be(expected);
     }
 
     [VerifyTest]
@@ -79,7 +79,7 @@ public partial class EnvironmentConditionTests
             """;
 
         Single(Compile(source + Module, Env("Development")).Descriptors("IProfiler"));
-        Verify(Compile(source + Module, Env("Production")).Descriptors("IProfiler").Count == 0);
+        Compile(source + Module, Env("Production")).Descriptors("IProfiler").Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -103,7 +103,7 @@ public partial class EnvironmentConditionTests
             Compile(source + Module, Env("Any", ("FEATURE_BILLING", ""))).Descriptors("IBilling")
         );
 
-        Verify(Compile(source + Module, Env("Any")).Descriptors("IBilling").Count == 0);
+        Compile(source + Module, Env("Any")).Descriptors("IBilling").Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -120,12 +120,14 @@ public partial class EnvironmentConditionTests
         Single(Compile(source + Module, Env("Any", ("MODE", "on"))).Descriptors("IBilling"));
 
         // Values are data, so unlike environment names they are compared ordinally.
-        Verify(
-            Compile(source + Module, Env("Any", ("MODE", "On"))).Descriptors("IBilling").Count == 0
-        );
-        Verify(
-            Compile(source + Module, Env("Any", ("MODE", "off"))).Descriptors("IBilling").Count == 0
-        );
+        Compile(source + Module, Env("Any", ("MODE", "On")))
+            .Descriptors("IBilling")
+            .Count.Should()
+            .Be(0);
+        Compile(source + Module, Env("Any", ("MODE", "off")))
+            .Descriptors("IBilling")
+            .Count.Should()
+            .Be(0);
     }
 
     [VerifyTest]
@@ -141,15 +143,14 @@ public partial class EnvironmentConditionTests
             """;
 
         Single(Compile(source + Module, Env("Development", ("MODE", "on"))).Descriptors("IThing"));
-        Verify(
-            Compile(source + Module, Env("Development", ("MODE", "off")))
-                .Descriptors("IThing")
-                .Count == 0
-        );
-        Verify(
-            Compile(source + Module, Env("Production", ("MODE", "on"))).Descriptors("IThing").Count
-                == 0
-        );
+        Compile(source + Module, Env("Development", ("MODE", "off")))
+            .Descriptors("IThing")
+            .Count.Should()
+            .Be(0);
+        Compile(source + Module, Env("Production", ("MODE", "on")))
+            .Descriptors("IThing")
+            .Count.Should()
+            .Be(0);
     }
 
     [VerifyTest]
@@ -165,7 +166,7 @@ public partial class EnvironmentConditionTests
             """;
 
         Single(Compile(source + Module, Env("Any", ("A", "1"), ("B", "2"))).Descriptors("IThing"));
-        Verify(Compile(source + Module, Env("Any", ("A", "1"))).Descriptors("IThing").Count == 0);
+        Compile(source + Module, Env("Any", ("A", "1"))).Descriptors("IThing").Count.Should().Be(0);
     }
 
     /// <summary>
@@ -197,15 +198,19 @@ public partial class EnvironmentConditionTests
         var development = Compile(source + Module, Env("Development"));
         var production = Compile(source + Module, Env("Production"));
 
-        Verify(
-            development.BuildProvider().GetService(development.Type("IEmailSender"))!.GetType()
-                == development.Type("FakeEmailSender")
-        );
+        development
+            .BuildProvider()
+            .GetService(development.Type("IEmailSender"))!
+            .GetType()
+            .Should()
+            .Be(development.Type("FakeEmailSender"));
 
-        Verify(
-            production.BuildProvider().GetService(production.Type("IEmailSender"))!.GetType()
-                == production.Type("SmtpEmailSender")
-        );
+        production
+            .BuildProvider()
+            .GetService(production.Type("IEmailSender"))!
+            .GetType()
+            .Should()
+            .Be(production.Type("SmtpEmailSender"));
     }
 
     /// <summary>
@@ -229,14 +234,14 @@ public partial class EnvironmentConditionTests
         var development = Compile(source + Module, Env("Development"));
         var production = Compile(source + Module, Env("Production"));
 
-        Verify(
-            development.Descriptor("IEmailSender").ImplementationType
-                == development.Type("FakeEmailSender")
-        );
-        Verify(
-            production.Descriptor("IEmailSender").ImplementationType
-                == production.Type("SmtpEmailSender")
-        );
+        development
+            .Descriptor("IEmailSender")
+            .ImplementationType.Should()
+            .Be(development.Type("FakeEmailSender"));
+        production
+            .Descriptor("IEmailSender")
+            .ImplementationType.Should()
+            .Be(production.Type("SmtpEmailSender"));
     }
 
     [VerifyTest]
@@ -257,7 +262,7 @@ public partial class EnvironmentConditionTests
         var production = Compile(source + Module, Env("Production"));
 
         Single(production.Descriptors("IAlways"));
-        Verify(production.Descriptors("ISometimes").Count == 0);
+        production.Descriptors("ISometimes").Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -265,7 +270,7 @@ public partial class EnvironmentConditionTests
     {
         var assembly = Compile(NameGated + Module, ModuleEnvironment.None);
 
-        Verify(assembly.Descriptors("IEmailSender").Count == 0);
+        assembly.Descriptors("IEmailSender").Count.Should().Be(0);
     }
 
     /// <summary>
@@ -282,9 +287,10 @@ public partial class EnvironmentConditionTests
         var supplied = Compile(NameGated + Module, ModuleEnvironment.CreateDefault());
         var omitted = Compile(NameGated + Module, environment: null);
 
-        Verify(
-            omitted.Descriptors("IEmailSender").Count == supplied.Descriptors("IEmailSender").Count
-        );
+        omitted
+            .Descriptors("IEmailSender")
+            .Count.Should()
+            .Be(supplied.Descriptors("IEmailSender").Count);
     }
 
     /// <summary>
@@ -328,10 +334,12 @@ public partial class EnvironmentConditionTests
 
         var assembly = Compile(source, Env(environmentName));
 
-        Verify(
-            assembly.BuildProvider().GetService(assembly.Type("IEmailSender"))!.GetType()
-                == assembly.Type("ApplicationOwn")
-        );
+        assembly
+            .BuildProvider()
+            .GetService(assembly.Type("IEmailSender"))!
+            .GetType()
+            .Should()
+            .Be(assembly.Type("ApplicationOwn"));
     }
 
     /// <summary>
@@ -366,10 +374,12 @@ public partial class EnvironmentConditionTests
 
         var assembly = Compile(source, Env(environmentName));
 
-        Verify(
-            assembly.BuildProvider().GetService(assembly.Type("IEmailSender"))!.GetType()
-                == assembly.Type(expected)
-        );
+        assembly
+            .BuildProvider()
+            .GetService(assembly.Type("IEmailSender"))!
+            .GetType()
+            .Should()
+            .Be(assembly.Type(expected));
     }
 
     /// <summary>
@@ -392,7 +402,7 @@ public partial class EnvironmentConditionTests
 
         var assembly = Compile(source + Module, Env("Development"));
 
-        Verify(assembly.Descriptors("IEmailSender").Count == 2);
+        assembly.Descriptors("IEmailSender").Count.Should().Be(2);
     }
 
     /// <summary>
@@ -417,16 +427,16 @@ public partial class EnvironmentConditionTests
         var production = Compile(source + Module, Env("Production"));
 
         Single(development.Descriptors("IEmailSender"));
-        Verify(
-            development.Descriptor("IEmailSender").ImplementationType
-                == development.Type("FakeEmailSender")
-        );
+        development
+            .Descriptor("IEmailSender")
+            .ImplementationType.Should()
+            .Be(development.Type("FakeEmailSender"));
 
         Single(production.Descriptors("IEmailSender"));
-        Verify(
-            production.Descriptor("IEmailSender").ImplementationType
-                == production.Type("SmtpEmailSender")
-        );
+        production
+            .Descriptor("IEmailSender")
+            .ImplementationType.Should()
+            .Be(production.Type("SmtpEmailSender"));
     }
 
     [VerifyTest]
@@ -436,7 +446,7 @@ public partial class EnvironmentConditionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0011");
 
-        Verify(diagnostic.GetMessage().Contains("Development or Staging"));
+        diagnostic.GetMessage().Should().Contain("Development or Staging");
     }
 
     [VerifyTest]
@@ -451,7 +461,7 @@ public partial class EnvironmentConditionTests
 
         var result = GeneratorTestHarness.Run(Preamble + source + Module);
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id is "DM0011" or "DM0012"));
+        result.GeneratorDiagnostics.Any(d => d.Id is "DM0011" or "DM0012").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -472,7 +482,7 @@ public partial class EnvironmentConditionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0012");
 
-        Verify(diagnostic.GetMessage().Contains(expectedKind));
+        diagnostic.GetMessage().Should().Contain(expectedKind);
 
         // Reported, not silently dropped: the service still registers rather than vanishing.
         Single(
@@ -510,7 +520,7 @@ public partial class EnvironmentConditionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0012");
 
-        Verify(diagnostic.GetMessage().Contains("EmptyRule"));
+        diagnostic.GetMessage().Should().Contain("EmptyRule");
     }
 
     [VerifyTest]
@@ -533,7 +543,7 @@ public partial class EnvironmentConditionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0012");
 
-        Verify(diagnostic.GetMessage().Contains("LoggingThing"));
+        diagnostic.GetMessage().Should().Contain("LoggingThing");
     }
 
     /// <summary>
@@ -556,7 +566,7 @@ public partial class EnvironmentConditionTests
             """;
 
         Single(Compile(source + Module, Env("Development")).Descriptors("IThing"));
-        Verify(Compile(source + Module, Env("Production")).Descriptors("IThing").Count == 0);
+        Compile(source + Module, Env("Production")).Descriptors("IThing").Count.Should().Be(0);
     }
 
     /// <summary>
@@ -576,6 +586,6 @@ public partial class EnvironmentConditionTests
             """;
 
         Single(Compile(source + Module, Env("Development")).Descriptors("IThing"));
-        Verify(Compile(source + Module, Env("Production")).Descriptors("IThing").Count == 0);
+        Compile(source + Module, Env("Production")).Descriptors("IThing").Count.Should().Be(0);
     }
 }

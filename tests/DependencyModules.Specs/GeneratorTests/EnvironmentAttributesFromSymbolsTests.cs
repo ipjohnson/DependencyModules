@@ -90,7 +90,7 @@ public partial class EnvironmentAttributesFromSymbolsTests
             .Select(d => d.ImplementationType!.Name)
             .OrderBy(name => name, StringComparer.Ordinal);
 
-        Verify(string.Join(", ", registered) == expected);
+        string.Join(", ", registered).Should().Be(expected);
     }
 
     [VerifyTest]
@@ -131,7 +131,7 @@ public partial class EnvironmentAttributesFromSymbolsTests
             environment: Environment(environment)
         );
 
-        Verify(Greet(assembly) == expected);
+        Greet(assembly).Should().Be(expected);
     }
 
     [VerifyTest]
@@ -191,7 +191,7 @@ public partial class EnvironmentAttributesFromSymbolsTests
             .BuildProvider()
             .GetService(library.Assembly.GetType("DecoratorPackage.IGreeter")!)!;
 
-        Verify(Equals(greeter.GetType().GetMethod("Greet")!.Invoke(greeter, null), expected));
+        greeter.GetType().GetMethod("Greet")!.Invoke(greeter, null).Should().Be(expected);
     }
 
     /// <summary>
@@ -227,7 +227,7 @@ public partial class EnvironmentAttributesFromSymbolsTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0012");
-        Verify(diagnostic.GetMessage().Contains("EmptyKeyPlugin"));
+        diagnostic.GetMessage().Should().Contain("EmptyKeyPlugin");
     }
 
     [VerifyTest]
@@ -265,6 +265,6 @@ public partial class EnvironmentAttributesFromSymbolsTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0012");
-        Verify(diagnostic.GetMessage().Contains("LoudGreeter"));
+        diagnostic.GetMessage().Should().Contain("LoudGreeter");
     }
 }

@@ -67,7 +67,7 @@ public partial class ExtensionSeamTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("AppModule.Module").Contains("IDependencyModule"));
+        result.SourceContaining("AppModule.Module").Should().Contain("IDependencyModule");
     }
 
     /// <summary>
@@ -85,7 +85,10 @@ public partial class ExtensionSeamTests
             generators: new ISourceGenerator[] { new ProvidersOnlyGenerator().AsSourceGenerator() }
         );
 
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("AppModule.Module")));
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("AppModule.Module"))
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -120,7 +123,7 @@ public partial class ExtensionSeamTests
 
         result.AssertNoErrors();
 
-        Verify(result.DuplicateHintNames.Count == 0);
+        result.DuplicateHintNames.Count.Should().Be(0);
         Single(result.GeneratedSources.Keys, key => key.Contains("ApplicationModule.Module"));
     }
 
@@ -164,7 +167,7 @@ public partial class ExtensionSeamTests
 
         result.AssertNoErrors();
 
-        Verify(result.DuplicateHintNames.Count == 0);
+        result.DuplicateHintNames.Count.Should().Be(0);
         Single(result.GeneratedSources.Keys, key => key.Contains("AppModule.Module"));
     }
 

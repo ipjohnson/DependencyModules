@@ -24,9 +24,9 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0002");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(diagnostic.GetMessage().Contains("Thing"));
-        Verify(diagnostic.GetMessage().Contains("abstract"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic.GetMessage().Should().Contain("Thing");
+        diagnostic.GetMessage().Should().Contain("abstract");
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class DiagnosticsTests
             Module("[SingletonService] public abstract class Thing : IThing;")
         );
 
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("Dependencies")));
+        result.GeneratedSources.Keys.Any(key => key.Contains("Dependencies")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -58,7 +58,7 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0002");
 
-        Verify(diagnostic.GetMessage().Contains("static"));
+        diagnostic.GetMessage().Should().Contain("static");
     }
 
     /// <summary>
@@ -88,8 +88,8 @@ public partial class DiagnosticsTests
 
         var provider = generated.BuildProvider();
 
-        Verify(provider.GetService(generated.Type("IThing")) is not null);
-        Verify(provider.GetService(generated.Type("IAbstract")) is null);
+        provider.GetService(generated.Type("IThing")).Should().NotBeNull();
+        provider.GetService(generated.Type("IAbstract")).Should().BeNull();
     }
 
     /// <summary>
@@ -116,9 +116,9 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0003");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(diagnostic.GetMessage().Contains("NotPartialModule"));
-        Verify(diagnostic.GetMessage().Contains("partial"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().Should().Contain("NotPartialModule");
+        diagnostic.GetMessage().Should().Contain("partial");
     }
 
     [VerifyTest]
@@ -136,8 +136,11 @@ public partial class DiagnosticsTests
         );
 
         // Emitting the module half would add CS0260 on top of DM0003 and point at the wrong thing.
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("NotPartialModule.Module")));
-        Verify(!result.CompilationDiagnostics.Any(d => d.Id == "CS0260"));
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("NotPartialModule.Module"))
+            .Should()
+            .BeFalse();
+        result.CompilationDiagnostics.Any(d => d.Id == "CS0260").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -148,7 +151,7 @@ public partial class DiagnosticsTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.GeneratorDiagnostics.Any());
+        result.GeneratorDiagnostics.Any().Should().BeFalse();
     }
 
     [VerifyTest]
@@ -173,7 +176,7 @@ public partial class DiagnosticsTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0002"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0002").Should().BeFalse();
     }
 
     /// <summary>
@@ -197,9 +200,9 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0013");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(diagnostic.GetMessage().Contains("IStore"));
-        Verify(diagnostic.GetMessage().Contains("LoggingStore"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic.GetMessage().Should().Contain("IStore");
+        diagnostic.GetMessage().Should().Contain("LoggingStore");
     }
 
     /// <summary>
@@ -263,7 +266,7 @@ public partial class DiagnosticsTests
             )
         );
 
-        Verify(generated.Services.Any(d => d.ServiceType == generated.Type("IStore`1")));
+        generated.Services.Any(d => d.ServiceType == generated.Type("IStore`1")).Should().BeTrue();
     }
 
     /// <summary>
@@ -294,7 +297,7 @@ public partial class DiagnosticsTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0013"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0013").Should().BeFalse();
     }
 
     /// <summary>
@@ -323,7 +326,7 @@ public partial class DiagnosticsTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0013"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0013").Should().BeFalse();
     }
 
     /// <summary>
@@ -341,8 +344,8 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0014");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(diagnostic.GetMessage().Contains("Ledger"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic.GetMessage().Should().Contain("Ledger");
     }
 
     [VerifyTest]
@@ -352,7 +355,7 @@ public partial class DiagnosticsTests
             CrossWiredLedger("public class Ledger<T> : ILedger<T>, IAudit<T>;")
         );
 
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("Dependencies")));
+        result.GeneratedSources.Keys.Any(key => key.Contains("Dependencies")).Should().BeFalse();
     }
 
     /// <summary>
@@ -369,12 +372,10 @@ public partial class DiagnosticsTests
         var provider = generated.BuildProvider();
 
         // The point of cross-wiring: both interfaces answer with the one instance.
-        Verify(
-            ReferenceEquals(
-                provider.GetService(generated.Type("ILedger`1").MakeGenericType(typeof(int))),
-                provider.GetService(generated.Type("IAudit`1").MakeGenericType(typeof(int)))
-            )
-        );
+        provider
+            .GetService(generated.Type("ILedger`1").MakeGenericType(typeof(int)))
+            .Should()
+            .BeSameAs(provider.GetService(generated.Type("IAudit`1").MakeGenericType(typeof(int))));
     }
 
     /// <summary>
@@ -403,10 +404,10 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0015");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(diagnostic.GetMessage().Contains("SyncOnlyInterceptor"));
-        Verify(diagnostic.GetMessage().Contains("IAsyncInterceptor"));
-        Verify(diagnostic.GetMessage().Contains("GetAsync"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic.GetMessage().Should().Contain("SyncOnlyInterceptor");
+        diagnostic.GetMessage().Should().Contain("IAsyncInterceptor");
+        diagnostic.GetMessage().Should().Contain("GetAsync");
     }
 
     /// <summary>
@@ -436,8 +437,8 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0015");
 
-        Verify(diagnostic.GetMessage().Contains("CountAsync"));
-        Verify(!diagnostic.GetMessage().Contains("'Count'"));
+        diagnostic.GetMessage().Should().Contain("CountAsync");
+        diagnostic.GetMessage().Should().NotContain("'Count'");
     }
 
     /// <summary>
@@ -462,7 +463,7 @@ public partial class DiagnosticsTests
             )
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0015"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0015").Should().BeFalse();
     }
 
     /// <summary>
@@ -492,8 +493,8 @@ public partial class DiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0008");
 
-        Verify(diagnostic.GetMessage().Contains("none of its members are intercepted"));
-        Verify(diagnostic.GetMessage().Contains("TryGet"));
+        diagnostic.GetMessage().Should().Contain("none of its members are intercepted");
+        diagnostic.GetMessage().Should().Contain("TryGet");
     }
 
     private static string Intercepted(string body) =>

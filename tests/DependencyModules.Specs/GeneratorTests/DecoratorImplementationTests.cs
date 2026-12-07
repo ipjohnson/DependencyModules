@@ -29,7 +29,7 @@ public partial class DecoratorImplementationTests
     {
         var resolved = Resolve("[Decorator]");
 
-        Verify(resolved.Select(Outer).SequenceEqual(["Logged", "Logged"]));
+        resolved.Select(Outer).Should().Equal(["Logged", "Logged"]);
     }
 
     [VerifyTest]
@@ -37,7 +37,7 @@ public partial class DecoratorImplementationTests
     {
         var resolved = Resolve("[Decorator(Implementation = typeof(Loud))]");
 
-        Verify(resolved.Select(Outer).SequenceEqual(["Logged", "Quiet"]));
+        resolved.Select(Outer).Should().Equal(["Logged", "Quiet"]);
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public partial class DecoratorImplementationTests
 
         var logged = Single(resolved, greeter => Outer(greeter) == "Logged");
 
-        Verify(Greet(logged) == "loud");
+        Greet(logged).Should().Be("loud");
     }
 
     [VerifyTest]
@@ -61,7 +61,7 @@ public partial class DecoratorImplementationTests
 
         var quiet = Single(resolved, greeter => Outer(greeter) == "Quiet");
 
-        Verify(Greet(quiet) == "quiet");
+        Greet(quiet).Should().Be("quiet");
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public partial class DecoratorImplementationTests
     {
         var resolved = Resolve("[Decorator(Implementation = typeof(Unregistered))]");
 
-        Verify(resolved.Select(Outer).SequenceEqual(["Loud", "Quiet"]));
+        resolved.Select(Outer).Should().Equal(["Loud", "Quiet"]);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public partial class DecoratorImplementationTests
             generateFactories: true
         );
 
-        Verify(resolved.Select(Outer).SequenceEqual(["Logged", "Quiet"]));
+        resolved.Select(Outer).Should().Equal(["Logged", "Quiet"]);
     }
 
     [VerifyTest]
@@ -97,7 +97,7 @@ public partial class DecoratorImplementationTests
     {
         var resolved = Resolve("[Decorator]", generateFactories: true);
 
-        Verify(resolved.Select(Outer).SequenceEqual(["Logged", "Logged"]));
+        resolved.Select(Outer).Should().Equal(["Logged", "Logged"]);
     }
 
     private static string Outer(object greeter) => greeter.GetType().Name;
