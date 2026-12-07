@@ -89,10 +89,13 @@ public partial class RobustnessTests
             )
         );
 
-        Verify(
-            assembly.BuildProvider().GetServices(assembly.Type("IGreeter")).Cast<object>().Count()
-                == expected
-        );
+        assembly
+            .BuildProvider()
+            .GetServices(assembly.Type("IGreeter"))
+            .Cast<object>()
+            .Count()
+            .Should()
+            .Be(expected);
     }
 
     /// <summary>An explicit service attribute wins over a convention that also matches.</summary>
@@ -149,8 +152,8 @@ public partial class RobustnessTests
         var provider = assembly.BuildProvider();
         var greeter = assembly.Type("IGreeter");
 
-        Verify(Call(provider.GetRequiredService(greeter), "Greet") == "plain");
-        Verify(Call(provider.GetRequiredKeyedService(greeter, "loud"), "Greet") == "LOUD");
+        Call(provider.GetRequiredService(greeter), "Greet").Should().Be("plain");
+        Call(provider.GetRequiredKeyedService(greeter, "loud"), "Greet").Should().Be("LOUD");
     }
 
     /// <summary>A cross-wired generic service shares one instance across its interfaces.</summary>
@@ -180,10 +183,9 @@ public partial class RobustnessTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(
-            Call(provider.GetRequiredService(assembly.Type("IWriter")), "Write")
-                == Call(provider.GetRequiredService(assembly.Type("IReader")), "Read")
-        );
+        Call(provider.GetRequiredService(assembly.Type("IWriter")), "Write")
+            .Should()
+            .Be(Call(provider.GetRequiredService(assembly.Type("IReader")), "Read"));
     }
 
     /// <summary>A convention excluding a namespace does not register from it.</summary>
@@ -225,7 +227,7 @@ public partial class RobustnessTests
             .Select(g => Call(g, "Greet"))
             .ToArray();
 
-        Verify(all.SequenceEqual(["kept"]));
+        all.Should().Equal(["kept"]);
     }
 
     /// <summary>An interceptor sees an async method through to its result.</summary>
@@ -271,8 +273,8 @@ public partial class RobustnessTests
 
         var fetched = await task;
 
-        Verify(fetched == "fetched");
-        Verify((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)! == 1);
+        fetched.Should().Be("fetched");
+        ((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)!).Should().Be(1);
     }
 
     /// <summary>A service depending on a collection of a service gets every registration.</summary>
@@ -305,10 +307,9 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Call(assembly.BuildProvider().GetRequiredService(assembly.Type("Engine")), "Describe")
-                == "first,second"
-        );
+        Call(assembly.BuildProvider().GetRequiredService(assembly.Type("Engine")), "Describe")
+            .Should()
+            .Be("first,second");
     }
 
     // ------------------------------------------------------------------------------------------
@@ -342,8 +343,8 @@ public partial class RobustnessTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(Call(provider.GetRequiredService(assembly.Type("IWriter")), "Write") == "write");
-        Verify(provider.GetService(assembly.Type("IReader")) is null);
+        Call(provider.GetRequiredService(assembly.Type("IWriter")), "Write").Should().Be("write");
+        provider.GetService(assembly.Type("IReader")).Should().BeNull();
     }
 
     /// <summary>
@@ -374,10 +375,9 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Call(assembly.BuildProvider().GetRequiredService(assembly.Type("IAudited")), "Read")
-                == "read"
-        );
+        Call(assembly.BuildProvider().GetRequiredService(assembly.Type("IAudited")), "Read")
+            .Should()
+            .Be("read");
     }
 
     /// <summary>A generic implementation registers as the open generic it closes nothing of.</summary>
@@ -402,7 +402,7 @@ public partial class RobustnessTests
 
         var closed = assembly.Type("IRepo`1").MakeGenericType(typeof(string));
 
-        Verify(Call(assembly.BuildProvider().GetRequiredService(closed), "Name") == "repo");
+        Call(assembly.BuildProvider().GetRequiredService(closed), "Name").Should().Be("repo");
     }
 
     /// <summary>An abstract class is reported rather than registered.</summary>
@@ -429,8 +429,8 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(!result.Errors.Any());
-        Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0002"));
+        result.Errors.Should().BeEmpty();
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().Contain("DM0002");
     }
 
     /// <summary>A record registers like any other class.</summary>
@@ -453,10 +453,9 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Call(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "hello"
-        );
+        Call(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello");
     }
 
     /// <summary>A service nested inside another type registers under its nested name.</summary>
@@ -481,10 +480,9 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Call(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                == "hello"
-        );
+        Call(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("hello");
     }
 
     /// <summary>Replace leaves one registration standing, not two.</summary>
@@ -517,7 +515,7 @@ public partial class RobustnessTests
             .Select(g => Call(g, "Greet"))
             .ToArray();
 
-        Verify(all.SequenceEqual(["second"]));
+        all.Should().Equal(["second"]);
     }
 
     /// <summary>A service whose only constructor is private is reported rather than registered.</summary>
@@ -547,7 +545,7 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0006"));
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().Contain("DM0006");
     }
 
     // ------------------------------------------------------------------------------------------
@@ -592,158 +590,150 @@ public partial class RobustnessTests
     [VerifyTest]
     public void Interceptor_OverAVoidMethod()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IWorker { void Work(); }
+        RunIntercepted(
+            """
+            public interface IWorker { void Work(); }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker { public void Work() { } }
-                """
-            )
-                .Errors.Any()
-        );
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker { public void Work() { } }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>A property is forwarded.</summary>
     [VerifyTest]
     public void Interceptor_OverAProperty()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IWorker { string Name { get; set; } }
+        RunIntercepted(
+            """
+            public interface IWorker { string Name { get; set; } }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker { public string Name { get; set; } = ""; }
-                """
-            )
-                .Errors.Any()
-        );
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker { public string Name { get; set; } = ""; }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>An indexer is forwarded.</summary>
     [VerifyTest]
     public void Interceptor_OverAnIndexer()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IWorker { string this[int index] { get; set; } }
+        RunIntercepted(
+            """
+            public interface IWorker { string this[int index] { get; set; } }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker {
-                    public string this[int index] { get => ""; set { } }
-                }
-                """
-            )
-                .Errors.Any()
-        );
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker {
+                public string this[int index] { get => ""; set { } }
+            }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>An event is forwarded.</summary>
     [VerifyTest]
     public void Interceptor_OverAnEvent()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IWorker { event EventHandler? Done; }
+        RunIntercepted(
+            """
+            public interface IWorker { event EventHandler? Done; }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker { public event EventHandler? Done; }
-                """
-            )
-                .Errors.Any()
-        );
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker { public event EventHandler? Done; }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>A generic method is forwarded with its type parameters.</summary>
     [VerifyTest]
     public void Interceptor_OverAGenericMethod()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IWorker { T Echo<T>(T value); }
+        RunIntercepted(
+            """
+            public interface IWorker { T Echo<T>(T value); }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker { public T Echo<T>(T value) => value; }
-                """
-            )
-                .Errors.Any()
-        );
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker { public T Echo<T>(T value) => value; }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>Default values and params survive forwarding.</summary>
     [VerifyTest]
     public void Interceptor_OverDefaultAndParamsArguments()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IWorker { string Join(string separator = ",", params string[] parts); }
+        RunIntercepted(
+            """
+            public interface IWorker { string Join(string separator = ",", params string[] parts); }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker {
-                    public string Join(string separator = ",", params string[] parts) =>
-                        string.Join(separator, parts);
-                }
-                """
-            )
-                .Errors.Any()
-        );
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker {
+                public string Join(string separator = ",", params string[] parts) =>
+                    string.Join(separator, parts);
+            }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>Members inherited from a base interface are forwarded too.</summary>
     [VerifyTest]
     public void Interceptor_OverAnInheritedInterfaceMember()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IBase { string Read(); }
-                public interface IWorker : IBase { string Write(); }
+        RunIntercepted(
+            """
+            public interface IBase { string Read(); }
+            public interface IWorker : IBase { string Write(); }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker {
-                    public string Read() => "read";
-                    public string Write() => "write";
-                }
-                """
-            )
-                .Errors.Any()
-        );
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker {
+                public string Read() => "read";
+                public string Write() => "write";
+            }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>An IAsyncEnumerable member is forwarded.</summary>
     [VerifyTest]
     public void Interceptor_OverAnAsyncEnumerable()
     {
-        Verify(
-            !RunIntercepted(
-                """
-                public interface IWorker { IAsyncEnumerable<string> StreamAsync(); }
+        RunIntercepted(
+            """
+            public interface IWorker { IAsyncEnumerable<string> StreamAsync(); }
 
-                [SingletonService]
-                [Intercept(typeof(CountingInterceptor))]
-                public class Worker : IWorker {
-                    public async IAsyncEnumerable<string> StreamAsync() {
-                        await Task.Yield();
-                        yield return "one";
-                    }
+            [SingletonService]
+            [Intercept(typeof(CountingInterceptor))]
+            public class Worker : IWorker {
+                public async IAsyncEnumerable<string> StreamAsync() {
+                    await Task.Yield();
+                    yield return "one";
                 }
-                """
-            )
-                .Errors.Any()
-        );
+            }
+            """
+        )
+            .Errors.Should()
+            .BeEmpty();
     }
 
     /// <summary>
@@ -769,7 +759,7 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Should().BeEmpty();
     }
 
     // ------------------------------------------------------------------------------------------
@@ -860,14 +850,13 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Invoke(
+        Invoke(
                 assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")),
                 "Greet",
                 "original"
             )
-                is "hello replaced"
-        );
+            .Should()
+            .Be("hello replaced");
     }
 
     /// <summary>Arguments carry the names they were declared with.</summary>
@@ -901,12 +890,9 @@ public partial class RobustnessTests
             2
         );
 
-        Verify(
-            ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!).SequenceEqual([
-                "name=ian",
-                "times=2",
-            ])
-        );
+        ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!)
+            .Should()
+            .Equal(["name=ian", "times=2"]);
     }
 
     /// <summary>An interceptor that never proceeds returns its own result.</summary>
@@ -931,12 +917,11 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                is "cached"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("cached");
 
-        Verify((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)! == 0);
+        ((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)!).Should().Be(0);
     }
 
     /// <summary>Proceeding twice runs the implementation twice — the retry shape.</summary>
@@ -963,12 +948,11 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                is "call2"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("call2");
 
-        Verify((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)! == 2);
+        ((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)!).Should().Be(2);
     }
 
     /// <summary>An interceptor observes an exception the implementation throws.</summary>
@@ -998,16 +982,13 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
-                is "recovered"
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("recovered");
 
-        Verify(
-            ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!).SequenceEqual([
-                "boom",
-            ])
-        );
+        ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!)
+            .Should()
+            .Equal(["boom"]);
     }
 
     /// <summary>Two interceptors nest in declaration order, outermost first.</summary>
@@ -1045,13 +1026,9 @@ public partial class RobustnessTests
 
         Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet");
 
-        Verify(
-            ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!).SequenceEqual([
-                "outer",
-                "inner",
-                "impl",
-            ])
-        );
+        ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!)
+            .Should()
+            .Equal(["outer", "inner", "impl"]);
     }
 
     /// <summary>An async interceptor can rewrite an argument and replace the result.</summary>
@@ -1089,7 +1066,7 @@ public partial class RobustnessTests
 
         var fetched = await task;
 
-        Verify(fetched == "fetched:replaced:seen");
+        fetched.Should().Be("fetched:replaced:seen");
     }
 
     /// <summary>An async interceptor can short-circuit without awaiting the implementation.</summary>
@@ -1123,8 +1100,8 @@ public partial class RobustnessTests
 
         var fetched = await (Task<string>)Invoke(fetcher, "FetchAsync");
 
-        Verify(fetched == "cached");
-        Verify((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)! == 0);
+        fetched.Should().Be("cached");
+        ((int)assembly.Type("Log").GetField("Calls")!.GetValue(null)!).Should().Be(0);
     }
 
     /// <summary>A stream interceptor can replace the items the implementation yields.</summary>
@@ -1170,12 +1147,10 @@ public partial class RobustnessTests
             seen.Add(item);
         }
 
-        Verify(seen.SequenceEqual(["replaced:one", "replaced:two"]));
-        Verify(
-            ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!).SequenceEqual(
-                seen
-            )
-        );
+        seen.Should().Equal(["replaced:one", "replaced:two"]);
+        ((List<string>)assembly.Type("Log").GetField("Lines")!.GetValue(null)!)
+            .Should()
+            .Equal(seen);
     }
 
     /// <summary>A value-type argument round-trips through replacement.</summary>
@@ -1204,10 +1179,9 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(
-            Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("ICounter")), "Add", 4)
-                is 41
-        );
+        Invoke(assembly.BuildProvider().GetRequiredService(assembly.Type("ICounter")), "Add", 4)
+            .Should()
+            .Be(41);
     }
 
     // ------------------------------------------------------------------------------------------
@@ -1256,8 +1230,8 @@ public partial class RobustnessTests
 
         var provider = services.BuildServiceProvider();
 
-        Verify(Call(provider.GetRequiredService(assembly.Type("IReader")), "Read") == "read");
-        Verify(Call(provider.GetRequiredService(assembly.Type("IWriter")), "Write") == "write");
+        Call(provider.GetRequiredService(assembly.Type("IReader")), "Read").Should().Be("read");
+        Call(provider.GetRequiredService(assembly.Type("IWriter")), "Write").Should().Be("write");
     }
 
     /// <summary>Composition order does not decide what is available.</summary>
@@ -1301,12 +1275,12 @@ public partial class RobustnessTests
         var services = new ServiceCollection();
         services.AddModules(readFirst ? new[] { read, use } : new[] { use, read });
 
-        Verify(
-            Call(
+        Call(
                 services.BuildServiceProvider().GetRequiredService(assembly.Type("Consumer")),
                 "Describe"
-            ) == "using:read"
-        );
+            )
+            .Should()
+            .Be("using:read");
     }
 
     /// <summary>Two equal instances of one module register its services once.</summary>
@@ -1372,13 +1346,12 @@ public partial class RobustnessTests
         var services = new ServiceCollection();
         services.AddModules((IDependencyModule)Instance(assembly, "PlainModule"));
 
-        Verify(
-            !services
-                .BuildServiceProvider()
-                .GetServices(assembly.Type("IGreeter"))
-                .Cast<object>()
-                .Any()
-        );
+        services
+            .BuildServiceProvider()
+            .GetServices(assembly.Type("IGreeter"))
+            .Cast<object>()
+            .Should()
+            .BeEmpty();
     }
 
     /// <summary>A decorator in one module wraps a service another module registered.</summary>
@@ -1422,12 +1395,9 @@ public partial class RobustnessTests
             (IDependencyModule)Instance(assembly, "DecoratorModule")
         );
 
-        Verify(
-            Call(
-                services.BuildServiceProvider().GetRequiredService(assembly.Type("IGreeter")),
-                "Greet"
-            ) == "HELLO"
-        );
+        Call(services.BuildServiceProvider().GetRequiredService(assembly.Type("IGreeter")), "Greet")
+            .Should()
+            .Be("HELLO");
     }
 
     // ------------------------------------------------------------------------------------------
@@ -1475,7 +1445,7 @@ public partial class RobustnessTests
             )
         );
 
-        Verify(count == expected);
+        count.Should().Be(expected);
     }
 
     /// <summary>One condition listing several names matches any of them.</summary>
@@ -1496,7 +1466,7 @@ public partial class RobustnessTests
             )
         );
 
-        Verify(count == expected);
+        count.Should().Be(expected);
     }
 
     /// <summary>A value condition with no expected value tests only that the key is present.</summary>
@@ -1521,7 +1491,7 @@ public partial class RobustnessTests
             )
         );
 
-        Verify(count == expected);
+        count.Should().Be(expected);
     }
 
     /// <summary>IfNotEnvironmentValue is the negation.</summary>
@@ -1544,7 +1514,7 @@ public partial class RobustnessTests
             )
         );
 
-        Verify(count == expected);
+        count.Should().Be(expected);
     }
 
     /// <summary>A condition on the convention and one on the class combine with and.</summary>
@@ -1587,7 +1557,7 @@ public partial class RobustnessTests
             )
         );
 
-        Verify(Count(assembly) == expected);
+        Count(assembly).Should().Be(expected);
     }
 
     private static string[] Names(GeneratedAssembly assembly) =>
@@ -1626,26 +1596,23 @@ public partial class RobustnessTests
     [VerifyTest]
     public void Convention_WithName_SelectsByGlob()
     {
-        Verify(
-            Names(WithConvention(""".WithName("*Greeter")""")).SequenceEqual(["evening", "morning"])
-        );
+        Names(WithConvention(""".WithName("*Greeter")""")).Should().Equal(["evening", "morning"]);
     }
 
     /// <summary>An excluding glob removes what it matches.</summary>
     [VerifyTest]
     public void Convention_WithoutName_ExcludesByGlob()
     {
-        Verify(
-            Names(WithConvention(""".WithoutName("Morning*")"""))
-                .SequenceEqual(["evening", "salutation"])
-        );
+        Names(WithConvention(""".WithoutName("Morning*")"""))
+            .Should()
+            .Equal(["evening", "salutation"]);
     }
 
     /// <summary>A single-character wildcard matches exactly one character.</summary>
     [VerifyTest]
     public void Convention_WithName_SingleCharacterWildcard()
     {
-        Verify(Names(WithConvention(""".WithName("Salutatio?")""")).SequenceEqual(["salutation"]));
+        Names(WithConvention(""".WithName("Salutatio?")""")).Should().Equal(["salutation"]);
     }
 
     /// <summary>An attribute filter selects only what carries it.</summary>
@@ -1679,7 +1646,7 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(Names(assembly).SequenceEqual(["marked"]));
+        Names(assembly).Should().Equal(["marked"]);
     }
 
     /// <summary>An exact-namespace filter does not match a nested namespace.</summary>
@@ -1714,6 +1681,6 @@ public partial class RobustnessTests
             """
         );
 
-        Verify(Names(assembly).SequenceEqual(["here"]));
+        Names(assembly).Should().Equal(["here"]);
     }
 }
