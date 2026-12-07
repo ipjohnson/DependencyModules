@@ -10,8 +10,8 @@ public partial class KeyedRegistrationTests
     {
         var aService = serviceProvider.GetKeyedService<IKeyedRegistration>("A");
 
-        Verify(aService is not null);
-        Verify(aService!.Key == "A");
+        aService.Should().NotBeNull();
+        aService!.Key.Should().Be("A");
     }
 
     [VerifyTest]
@@ -20,8 +20,8 @@ public partial class KeyedRegistrationTests
     {
         var aService = serviceProvider.GetKeyedService<IKeyedRegistration>("B");
 
-        Verify(aService is not null);
-        Verify(aService!.Key == "B");
+        aService.Should().NotBeNull();
+        aService!.Key.Should().Be("B");
     }
 
     [VerifyTest]
@@ -30,8 +30,8 @@ public partial class KeyedRegistrationTests
     {
         var aService = serviceProvider.GetKeyedService<IKeyedRegistration>("C");
 
-        Verify(aService is not null);
-        Verify(aService!.Key == "C");
+        aService.Should().NotBeNull();
+        aService!.Key.Should().Be("C");
     }
 
     [VerifyTest]
@@ -42,11 +42,11 @@ public partial class KeyedRegistrationTests
         [FromKeyedServices("C")] IKeyedRegistration cService
     )
     {
-        Verify(aService is not null);
-        Verify(bService is not null);
-        Verify(cService is not null);
-        Verify(aService.Key == "A");
-        Verify(bService.Key == "B");
-        Verify(cService.Key == "C");
+        aService.Should().NotBeNull();
+        bService.Should().NotBeNull();
+        cService.Should().NotBeNull();
+        aService.Key.Should().Be("A");
+        bService.Key.Should().Be("B");
+        cService.Key.Should().Be("C");
     }
 }

@@ -8,8 +8,8 @@ public partial class LocalParameterizedModuleTests
     [LocalParameterizedModule]
     public void ParameterTest(SomeRuntimeDependency someRuntimeDependency)
     {
-        Verify(someRuntimeDependency.SomeDependency == "local-string");
-        Verify(someRuntimeDependency.IntDependency == 20);
-        Verify(someRuntimeDependency.CValue == "CValue");
+        someRuntimeDependency.SomeDependency.Should().Be("local-string");
+        someRuntimeDependency.IntDependency.Should().Be(20);
+        someRuntimeDependency.CValue.Should().Be("CValue");
     }
 }

@@ -11,8 +11,8 @@ public partial class MockTests
         [Mock] IScopedService scopedService
     )
     {
-        Verify(ReferenceEquals(dependencyOne.ScopedService, scopedService));
-        Verify(scopedService is not ScopedService);
+        dependencyOne.ScopedService.Should().BeSameAs(scopedService);
+        (scopedService is not ScopedService).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -23,13 +23,13 @@ public partial class MockTests
     {
         singletonService.GetName().Returns("mocked");
 
-        Verify(dependencyOne.SingletonService.GetName() == "mocked");
+        dependencyOne.SingletonService.GetName().Should().Be("mocked");
     }
 
     [VerifyTest]
     public void ATestWithoutTheMockGetsTheRealService(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne.ScopedService is ScopedService);
-        Verify(dependencyOne.SingletonService is SingletonService);
+        dependencyOne.ScopedService.Should().BeAssignableTo<ScopedService>();
+        dependencyOne.SingletonService.Should().BeAssignableTo<SingletonService>();
     }
 }

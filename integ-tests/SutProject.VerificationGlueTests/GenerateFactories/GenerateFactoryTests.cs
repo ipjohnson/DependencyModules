@@ -6,12 +6,12 @@ public partial class GenerateFactoryTests
     [GenerateFactoryModule]
     public void ConstructGeneratedFactories(KeyedDependency keyedDependency, IDependencyOne dep)
     {
-        Verify(keyedDependency is not null);
-        Verify(dep is not null);
+        keyedDependency.Should().NotBeNull();
+        dep.Should().NotBeNull();
 
-        Verify(dep.ScopedService is null);
-        Verify(dep.SingletonService is null);
+        dep.ScopedService.Should().BeNull();
+        dep.SingletonService.Should().BeNull();
 
-        Verify(keyedDependency.Registration.Key == "Keyed");
+        keyedDependency.Registration.Key.Should().Be("Keyed");
     }
 }

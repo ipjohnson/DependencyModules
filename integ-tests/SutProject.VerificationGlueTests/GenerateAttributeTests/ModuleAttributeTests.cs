@@ -11,12 +11,12 @@ public partial class ModuleAttributeTests
             typeof(ModuleWithAttribute).FullName + "Attribute"
         );
 
-        Verify(withAttributeType is not null);
+        withAttributeType.Should().NotBeNull();
 
         var withoutAttributeType = assembly.GetType(
             typeof(ModuleWithoutAttribute).FullName + "Attribute"
         );
 
-        Verify(withoutAttributeType is null);
+        withoutAttributeType.Should().BeNull();
     }
 }

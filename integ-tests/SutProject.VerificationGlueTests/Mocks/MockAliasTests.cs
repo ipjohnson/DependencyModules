@@ -14,7 +14,7 @@ public partial class MockAliasTests
         [Mock] IScopedService scopedService
     )
     {
-        Verify(ReferenceEquals(dependencyOne.ScopedService, scopedService));
+        dependencyOne.ScopedService.Should().BeSameAs(scopedService);
     }
 
     [VerifyTest]
@@ -25,13 +25,13 @@ public partial class MockAliasTests
     {
         singletonService.GetName().Returns("from DependencyModules' Mock");
 
-        Verify(dependencyOne.SingletonService.GetName() == "from DependencyModules' Mock");
+        dependencyOne.SingletonService.GetName().Should().Be("from DependencyModules' Mock");
     }
 
     [VerifyTest]
     [TestExport(typeof(IScopedService), Implementation = typeof(ScopedService))]
     public void TheOtherTestingAttributesStillResolve(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne.ScopedService is ScopedService);
+        dependencyOne.ScopedService.Should().BeAssignableTo<ScopedService>();
     }
 }

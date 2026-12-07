@@ -31,20 +31,20 @@ public partial class TryRegistrationTests
     [TryWithSutModule]
     public void TryWithSut(IDependencyOne service)
     {
-        Verify(service.GetType() == typeof(DependencyOne));
+        service.GetType().Should().Be(typeof(DependencyOne));
     }
 
     [VerifyTest]
     [TryWithoutSutModule]
     public void TryWithoutSut(IDependencyOne service)
     {
-        Verify(service.GetType() == typeof(TryDependency));
+        service.GetType().Should().Be(typeof(TryDependency));
     }
 
     [VerifyTest]
     [TryAtModuleLevelWithSutModule]
     public void TryModuleLevelSut(IDependencyOne service)
     {
-        Verify(service.GetType() == typeof(DependencyOne));
+        service.GetType().Should().Be(typeof(DependencyOne));
     }
 }

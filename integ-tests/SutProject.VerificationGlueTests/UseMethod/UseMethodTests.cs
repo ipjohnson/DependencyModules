@@ -23,6 +23,6 @@ public partial class UseMethodTests
         var serviceProvider = serviceCollection.BuildServiceProvider();
 
         var instance = serviceProvider.GetService<SomeImplementation>();
-        Verify(instance is not null);
+        instance.Should().NotBeNull();
     }
 }

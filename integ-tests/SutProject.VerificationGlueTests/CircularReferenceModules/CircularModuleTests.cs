@@ -8,16 +8,16 @@ public partial class CircularModuleTests
     [ModuleA]
     public void LoadModuleATest(ServiceA serviceA, ServiceB serviceB)
     {
-        Verify(serviceA is not null);
-        Verify(serviceB is not null);
+        serviceA.Should().NotBeNull();
+        serviceB.Should().NotBeNull();
     }
 
     [VerifyTest]
     [ModuleB]
     public void LoadModuleBTest(ServiceA serviceA, ServiceB serviceB)
     {
-        Verify(serviceA is not null);
-        Verify(serviceB is not null);
+        serviceA.Should().NotBeNull();
+        serviceB.Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -25,7 +25,7 @@ public partial class CircularModuleTests
     [ModuleB]
     public void LoadModuleBothTest(ServiceA serviceA, ServiceB serviceB)
     {
-        Verify(serviceA is not null);
-        Verify(serviceB is not null);
+        serviceA.Should().NotBeNull();
+        serviceB.Should().NotBeNull();
     }
 }

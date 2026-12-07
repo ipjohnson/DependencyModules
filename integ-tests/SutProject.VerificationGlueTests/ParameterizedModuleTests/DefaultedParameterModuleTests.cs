@@ -9,7 +9,7 @@ public partial class DefaultedParameterModuleTests
     [DefaultedParameterComposer]
     public void AnUnnamedReferenceParameter_KeepsItsDefault(DefaultedParameterValues values)
     {
-        Verify(values.Label == "default-label");
+        values.Label.Should().Be("default-label");
     }
 
     /// <summary>
@@ -21,14 +21,14 @@ public partial class DefaultedParameterModuleTests
     [DefaultedParameterComposer]
     public void AnUnnamedValueParameter_DoesNotKeepItsDefault(DefaultedParameterValues values)
     {
-        Verify(values.Size == 0);
+        values.Size.Should().Be(0);
     }
 
     [VerifyTest]
     [NamedParameterComposer]
     public void NamedParameters_AreCarriedAcross(DefaultedParameterValues values)
     {
-        Verify(values.Label == "named-label");
-        Verify(values.Size == 7);
+        values.Label.Should().Be("named-label");
+        values.Size.Should().Be(7);
     }
 }

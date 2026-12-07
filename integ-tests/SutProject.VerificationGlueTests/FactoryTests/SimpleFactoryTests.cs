@@ -35,6 +35,6 @@ public partial class SimpleFactoryTests
     [FactoryModule]
     public void FactoryTest(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne is not null);
+        dependencyOne.Should().NotBeNull();
     }
 }
