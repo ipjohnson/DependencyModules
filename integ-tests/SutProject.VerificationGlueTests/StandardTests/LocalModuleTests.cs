@@ -17,7 +17,7 @@ public class Greeter : IGreeter
 public partial class LocalModule;
 
 [LocalModule]
-public partial class LocalModuleTests
+public class LocalModuleTests
 {
     [VerifyTest]
     public void AModuleOfTheTestProjectRegistersItsServices(IGreeter greeter)

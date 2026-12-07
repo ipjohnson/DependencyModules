@@ -4,7 +4,7 @@ using VerificationGlue.Mocks;
 namespace SutProject.VerificationGlueTests.KeyedTests;
 
 [KeyedModule]
-public partial class KeyedMockTests
+public class KeyedMockTests
 {
     [VerifyTest]
     public void AKeyedMockReachesTheServiceThatInjectsTheKey(

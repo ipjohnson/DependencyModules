@@ -58,7 +58,7 @@ public partial class EnvironmentSeedingTests
 
 [SeededEnvironmentModule]
 [SeededEnvironment("seeded-environment")]
-public partial class EnvironmentSeedingPrecedenceTests
+public class EnvironmentSeedingPrecedenceTests
 {
     [VerifyTest]
     public void AClassLevelSeedApplies(IServiceProvider provider)

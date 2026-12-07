@@ -5,7 +5,7 @@ namespace SutProject.VerificationGlueTests.TestFramework;
 public record InjectModel(IDependencyOne DependencyOne, string StringValue);
 
 [SutModule]
-public partial class InjectValueTests
+public class InjectValueTests
 {
     [VerifyTest]
     public void InjectTestValue([InjectValues("Hello World!")] InjectModel injectModel)

@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   DependencyModules.NSubstitute, DependencyModules.Moq, or DependencyModules.FakeItEasy, or a
   feature that only xUnit or NUnit has. `CONTRIBUTING.md` gives the runner of each test project and
   says that a new DependencyModules feature test goes in `integ-tests/SutProject.VerificationGlueTests`.
+- The VerificationGlue test projects, `tests/DependencyModules.Specs` and
+  `integ-tests/SutProject.VerificationGlueTests`, use VerificationGlue.Tests 0.9.0-preview.1. Their
+  tests check with the fluent checks of `VerificationGlue.Fluent`, such as
+  `value.Should().Be(expected)`, in place of `Verify(...)`. The
+  [VerificationGlue](https://ipjohnson.github.io/DependencyModules/guide/testing-verificationglue)
+  page of the testing guide and `CONTRIBUTING.md` show 0.9.0-preview.1 and the fluent checks.
 
 ## [1.9.0] - 2026-11-29
 

@@ -10,7 +10,7 @@ public class ExportedSingletonService : ISingletonService
 }
 
 [SutModule]
-public partial class TestExportTests
+public class TestExportTests
 {
     [VerifyTest]
     [TestExport(typeof(ISingletonService), Implementation = typeof(ExportedSingletonService))]
@@ -44,7 +44,7 @@ public partial class TestExportTests
 // export is on the class here.
 [SutModule]
 [TestExport(typeof(ISingletonService), Implementation = typeof(ExportedSingletonService))]
-public partial class MockBeatsTestExportTests
+public class MockBeatsTestExportTests
 {
     [VerifyTest]
     public void TheClassExportApplies(IDependencyOne dependencyOne)

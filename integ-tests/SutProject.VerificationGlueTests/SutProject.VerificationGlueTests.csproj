@@ -30,8 +30,6 @@
         <Using Include="VerificationGlue.Tests"/>
         <Using Include="VerificationGlue.Fluent"/>
         <Using Include="VerificationGlue.VerifySyntax" Static="true"/>
-        <!-- Temporary, until the Verify calls are migrated to the fluent checks. -->
-        <Using Include="SutProject.VerificationGlueTests.VerifyShim" Static="true"/>
     </ItemGroup>
 
 </Project>

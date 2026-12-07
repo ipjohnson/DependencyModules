@@ -3,7 +3,7 @@ using SecondarySutProject.ParameterizedModules;
 namespace SutProject.VerificationGlueTests.StandardTests;
 
 [Container<SutModule>]
-public partial class ContainerOfModuleTests
+public class ContainerOfModuleTests
 {
     [VerifyTest]
     public void TheNamedModuleRegistersItsServices(IDependencyOne dependencyOne)

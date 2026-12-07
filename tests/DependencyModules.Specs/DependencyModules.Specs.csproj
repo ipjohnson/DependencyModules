@@ -54,8 +54,6 @@
         <Using Include="VerificationGlue.Tests"/>
         <Using Include="VerificationGlue.Fluent"/>
         <Using Include="VerificationGlue.VerifySyntax" Static="true"/>
-        <!-- Temporary, until the Verify calls are migrated to the fluent checks. -->
-        <Using Include="DependencyModules.Tests.Infrastructure.VerifyShim" Static="true"/>
     </ItemGroup>
 
     <!--

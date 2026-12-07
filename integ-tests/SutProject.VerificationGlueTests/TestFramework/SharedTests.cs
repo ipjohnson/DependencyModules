@@ -5,7 +5,7 @@ using VerificationGlue.Mocks;
 namespace SutProject.VerificationGlueTests.TestFramework;
 
 [Container<SutModule>(Scope = ContainerScope.Class)]
-public partial class SharedTests
+public class SharedTests
 {
     private static readonly ConcurrentBag<ISingletonService> SharedInstances = [];
 
