@@ -30,7 +30,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModule<RegisteringModule>();
 
-        ReferenceEquals(returned, collection).Should().BeTrue();
+        returned.Should().BeSameAs(collection);
     }
 
     [VerifyTest]
@@ -51,7 +51,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModule(module);
 
-        ReferenceEquals(returned, collection).Should().BeTrue();
+        returned.Should().BeSameAs(collection);
     }
 
     [VerifyTest]
@@ -74,7 +74,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModules(new RegisteringModule());
 
-        ReferenceEquals(returned, collection).Should().BeTrue();
+        returned.Should().BeSameAs(collection);
     }
 
     [VerifyTest]
@@ -94,7 +94,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModules(new StubEnvironment(), new RegisteringModule());
 
-        ReferenceEquals(returned, collection).Should().BeTrue();
+        returned.Should().BeSameAs(collection);
     }
 
     [VerifyTest]

@@ -168,7 +168,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, module);
 
-        module.AppliedOrders.SequenceEqual([1, 5, 10]).Should().BeTrue();
+        module.AppliedOrders.Should().Equal([1, 5, 10]);
     }
 
     [VerifyTest]
@@ -180,7 +180,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         collection.AddModules(environment, module);
 
-        ReferenceEquals(module.ObservedEnvironment, environment).Should().BeTrue();
+        module.ObservedEnvironment.Should().BeSameAs(environment);
     }
 
     /// <summary>
@@ -207,9 +207,7 @@ public partial class ModuleLoadingTests
             descriptor => descriptor.ServiceType == typeof(IModuleEnvironment)
         );
 
-        ReferenceEquals(module.ObservedEnvironment, registered.ImplementationInstance)
-            .Should()
-            .BeTrue();
+        registered.ImplementationInstance.Should().BeSameAs(module.ObservedEnvironment);
         module
             .ObservedEnvironment!.EnvironmentName.Should()
             .Be(ModuleEnvironment.CreateDefault().EnvironmentName);
@@ -224,7 +222,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         collection.AddModules(ModuleEnvironment.None, module);
 
-        ReferenceEquals(module.ObservedEnvironment, ModuleEnvironment.None).Should().BeTrue();
+        module.ObservedEnvironment.Should().BeSameAs(ModuleEnvironment.None);
     }
 
     [VerifyTest]
@@ -236,7 +234,7 @@ public partial class ModuleLoadingTests
         collection.AddModules(environment, new CountingModule());
 
         var provider = collection.BuildServiceProvider();
-        ReferenceEquals(provider.GetService<IModuleEnvironment>(), environment).Should().BeTrue();
+        provider.GetService<IModuleEnvironment>().Should().BeSameAs(environment);
     }
 
     private class CountingModule : IDependencyModule

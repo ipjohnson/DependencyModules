@@ -156,10 +156,7 @@ public partial class DecoratorHelperTests
         var all = services.BuildServiceProvider().GetServices<IThing>().ToArray();
 
         all.All(thing => thing.GetType() == typeof(Wrapper)).Should().BeTrue();
-        all.Select(t => t.Describe())
-            .SequenceEqual(["wrapped(thing)", "wrapped(other)"])
-            .Should()
-            .BeTrue();
+        all.Select(t => t.Describe()).Should().Equal(["wrapped(thing)", "wrapped(other)"]);
     }
 
     [VerifyTest]

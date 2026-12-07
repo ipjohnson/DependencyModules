@@ -57,7 +57,7 @@ public partial class AttributeTests
             Realm = typeof(AttributeTests),
         };
 
-        Equals(attribute.Key, "the-key").Should().BeTrue();
+        attribute.Key.Should().Be("the-key");
         attribute.As.Should().Be(typeof(IThing));
         attribute.Using.Should().Be(RegistrationType.Try);
         attribute.Realm.Should().Be(typeof(AttributeTests));

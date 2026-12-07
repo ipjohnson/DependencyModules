@@ -442,7 +442,7 @@ public partial class EnvironmentDiscoveryTests
         collection.AddSingleton<IModuleEnvironment>(environment);
         collection.AddModules(module);
 
-        ReferenceEquals(module.Seen, environment).Should().BeTrue();
+        module.Seen.Should().BeSameAs(environment);
         Single(collection, d => d.ServiceType == typeof(IModuleEnvironment));
     }
 
@@ -457,11 +457,11 @@ public partial class EnvironmentDiscoveryTests
         collection.AddSingleton<IModuleEnvironment>(registered);
         collection.AddModules(passed, module);
 
-        ReferenceEquals(module.Seen, passed).Should().BeTrue();
+        module.Seen.Should().BeSameAs(passed);
 
         // Replaced rather than joined, so what resolves is what decided the registrations.
         var descriptor = Single(collection, d => d.ServiceType == typeof(IModuleEnvironment));
-        ReferenceEquals(descriptor.ImplementationInstance, passed).Should().BeTrue();
+        descriptor.ImplementationInstance.Should().BeSameAs(passed);
     }
 
     /// <summary>

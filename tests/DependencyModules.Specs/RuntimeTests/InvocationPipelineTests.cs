@@ -37,7 +37,7 @@ public partial class InvocationPipelineTests
         var result = fixture.Service.Double(21, "label");
 
         result.Should().Be(42);
-        fixture.Implementation.Calls.SequenceEqual(new[] { "Double(21, label)" }).Should().BeTrue();
+        fixture.Implementation.Calls.Should().Equal(new[] { "Double(21, label)" });
     }
 
     /// <summary>
@@ -51,7 +51,8 @@ public partial class InvocationPipelineTests
         fixture.Service.Double(1, "label");
 
         fixture
-            .Log.SequenceEqual(
+            .Log.Should()
+            .Equal(
                 new[]
                 {
                     "first enter IWork.Double",
@@ -59,9 +60,7 @@ public partial class InvocationPipelineTests
                     "second exit IWork.Double",
                     "first exit IWork.Double",
                 }
-            )
-            .Should()
-            .BeTrue();
+            );
     }
 
     [VerifyTest]
@@ -71,7 +70,7 @@ public partial class InvocationPipelineTests
 
         fixture.Service.Record("entry");
 
-        fixture.Implementation.Calls.SequenceEqual(new[] { "Record(entry)" }).Should().BeTrue();
+        fixture.Implementation.Calls.Should().Equal(new[] { "Record(entry)" });
         default(NoResult).ToString().Should().Be("void");
     }
 
@@ -88,7 +87,7 @@ public partial class InvocationPipelineTests
         var result = fixture.Service.Double(21, "label");
 
         result.Should().Be(10);
-        fixture.Implementation.Calls.SequenceEqual(new[] { "Double(5, label)" }).Should().BeTrue();
+        fixture.Implementation.Calls.Should().Equal(new[] { "Double(5, label)" });
     }
 
     [VerifyTest]
@@ -107,7 +106,7 @@ public partial class InvocationPipelineTests
 
         fixture.Service.Double(21, "label");
 
-        seen.SequenceEqual(new[] { "value=21", "label=label" }).Should().BeTrue();
+        seen.Should().Equal(new[] { "value=21", "label=label" });
     }
 
     [VerifyTest]
@@ -138,9 +137,8 @@ public partial class InvocationPipelineTests
 
         result.Should().Be(42);
         fixture
-            .Implementation.Calls.SequenceEqual(new[] { "Double(21, label)", "Double(21, label)" })
-            .Should()
-            .BeTrue();
+            .Implementation.Calls.Should()
+            .Equal(new[] { "Double(21, label)", "Double(21, label)" });
         fixture.Log.Count(entry => entry == "second enter IWork.Double").Should().Be(2);
     }
 
@@ -167,9 +165,8 @@ public partial class InvocationPipelineTests
 
         fixture
             .Log.Where(entry => entry.Contains("exit"))
-            .SequenceEqual(new[] { "second exit IWork.Double", "first exit IWork.Double" })
             .Should()
-            .BeTrue();
+            .Equal(new[] { "second exit IWork.Double", "first exit IWork.Double" });
     }
 
     /// <summary>
@@ -195,7 +192,8 @@ public partial class InvocationPipelineTests
 
         result.Should().Be(42);
         fixture
-            .Log.SequenceEqual(
+            .Log.Should()
+            .Equal(
                 new[]
                 {
                     "first enter IWork.ComputeAsync",
@@ -203,9 +201,7 @@ public partial class InvocationPipelineTests
                     "second exit IWork.ComputeAsync",
                     "first exit IWork.ComputeAsync",
                 }
-            )
-            .Should()
-            .BeTrue();
+            );
     }
 
     /// <summary>
@@ -224,9 +220,10 @@ public partial class InvocationPipelineTests
             items.Add(item);
         }
 
-        items.SequenceEqual(new[] { 0, 1, 2 }).Should().BeTrue();
+        items.Should().Equal(new[] { 0, 1, 2 });
         fixture
-            .Log.SequenceEqual(
+            .Log.Should()
+            .Equal(
                 new[]
                 {
                     "first enter IWork.Stream",
@@ -240,9 +237,7 @@ public partial class InvocationPipelineTests
                     "second exit IWork.Stream",
                     "first exit IWork.Stream",
                 }
-            )
-            .Should()
-            .BeTrue();
+            );
     }
 
     private sealed class Fixture

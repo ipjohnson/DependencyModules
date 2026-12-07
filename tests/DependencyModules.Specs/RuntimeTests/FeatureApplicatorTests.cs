@@ -25,7 +25,7 @@ public partial class FeatureApplicatorTests
         applicator.Apply(new ServiceCollection(), [featured, plain]);
 
         var received = Single(handler.Received!);
-        ReferenceEquals(received, featured).Should().BeTrue();
+        received.Should().BeSameAs(featured);
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class FeatureApplicatorTests
 
         applicator.Apply(new ServiceCollection(), [new PlainModule()]);
 
-        handler.Received!.Any().Should().BeFalse();
+        handler.Received!.Should().BeEmpty();
     }
 
     [VerifyTest]
@@ -48,7 +48,7 @@ public partial class FeatureApplicatorTests
 
         applicator.Apply(collection, [new FeatureModule()]);
 
-        ReferenceEquals(handler.ReceivedCollection, collection).Should().BeTrue();
+        handler.ReceivedCollection.Should().BeSameAs(collection);
     }
 
     [VerifyTest]

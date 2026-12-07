@@ -82,7 +82,7 @@ public partial class DependencyRegistryTests
 
         var descriptor = Single(collection);
         descriptor.IsKeyedService.Should().BeTrue();
-        Equals(descriptor.ServiceKey, "the-key").Should().BeTrue();
+        descriptor.ServiceKey.Should().Be("the-key");
         descriptor.Lifetime.Should().Be(ServiceLifetime.Singleton);
         descriptor.KeyedImplementationType.Should().Be(typeof(Thing));
     }
@@ -105,7 +105,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<OrderedDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        applied.SequenceEqual(["first", "second", "third"]).Should().BeTrue();
+        applied.Should().Equal(["first", "second", "third"]);
     }
 
     private class OrderedDecoratorMarker;
@@ -120,7 +120,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<UnorderedDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        applied.SequenceEqual(["first", "second"]).Should().BeTrue();
+        applied.Should().Equal(["first", "second"]);
     }
 
     private class UnorderedDecoratorMarker;
@@ -140,7 +140,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<StableDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        applied.SequenceEqual(["first", "second", "third"]).Should().BeTrue();
+        applied.Should().Equal(["first", "second", "third"]);
     }
 
     private class StableDecoratorMarker;
@@ -160,7 +160,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<MixedDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        applied.SequenceEqual(["innermost", "default", "application"]).Should().BeTrue();
+        applied.Should().Equal(["innermost", "default", "application"]);
     }
 
     private class MixedDecoratorMarker;
@@ -193,7 +193,7 @@ public partial class DependencyRegistryTests
         var result = DependencyRegistry<GetModulesMarker>.GetModules(module);
 
         var only = Single(result);
-        ReferenceEquals(only, module).Should().BeTrue();
+        only.Should().BeSameAs(module);
     }
 
     [VerifyTest]
@@ -206,8 +206,8 @@ public partial class DependencyRegistryTests
         var result = DependencyRegistry<GetModulesConcatMarker>.GetModules(supplied).ToArray();
 
         result.Length.Should().Be(2);
-        ReferenceEquals(result[0], registered).Should().BeTrue();
-        ReferenceEquals(result[1], supplied).Should().BeTrue();
+        result[0].Should().BeSameAs(registered);
+        result[1].Should().BeSameAs(supplied);
     }
 
     private class GetModulesMarker;
