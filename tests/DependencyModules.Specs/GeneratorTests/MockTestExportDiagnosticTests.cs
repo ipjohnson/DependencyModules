@@ -29,8 +29,8 @@ public partial class MockTestExportDiagnosticTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0021");
 
-        Verify(diagnostic.GetMessage().Contains("Conflicting"));
-        Verify(diagnostic.GetMessage().Contains("IThing"));
+        diagnostic.GetMessage().Should().Contain("Conflicting");
+        diagnostic.GetMessage().Should().Contain("IThing");
     }
 
     /// <summary>
@@ -49,8 +49,8 @@ public partial class MockTestExportDiagnosticTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0021");
 
-        Verify(diagnostic.Location.SourceTree is not null);
-        Verify(System.IO.Path.GetFileName(diagnostic.Location.GetLineSpan().Path) == "Test.cs");
+        diagnostic.Location.SourceTree.Should().NotBeNull();
+        System.IO.Path.GetFileName(diagnostic.Location.GetLineSpan().Path).Should().Be("Test.cs");
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -88,7 +88,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -112,7 +112,7 @@ public partial class MockTestExportDiagnosticTests
     {
         var result = Run("public void JustAMock([Mock] IThing thing) { }");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -125,7 +125,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     /// <summary>
@@ -141,7 +141,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     /// <summary>
@@ -159,7 +159,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -210,17 +210,18 @@ public partial class MockTestExportDiagnosticTests
             d => d.Id == "DM0021"
         );
 
-        Verify(!verificationGlueResult.Errors.Any());
+        verificationGlueResult.Errors.Should().BeEmpty();
         var reportedText = verificationGlue
             .Location.SourceTree!.GetText()
             .ToString(verificationGlue.Location.SourceSpan);
 
-        Verify(dependencyModules.GetMessage() == verificationGlue.GetMessage());
-        Verify(dependencyModules.Severity == verificationGlue.Severity);
-        Verify(
-            System.IO.Path.GetFileName(verificationGlue.Location.GetLineSpan().Path) == "Test.cs"
-        );
-        Verify(reportedText == "[Mock] IThing thing");
+        dependencyModules.GetMessage().Should().Be(verificationGlue.GetMessage());
+        dependencyModules.Severity.Should().Be(verificationGlue.Severity);
+        System
+            .IO.Path.GetFileName(verificationGlue.Location.GetLineSpan().Path)
+            .Should()
+            .Be("Test.cs");
+        reportedText.Should().Be("[Mock] IThing thing");
     }
 
     [VerifyTest]
@@ -233,7 +234,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.Errors.Any());
+        result.Errors.Should().BeEmpty();
         Single(result.GeneratorDiagnostics, d => d.Id == "DM0021");
     }
 
@@ -247,8 +248,8 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.Errors.Any());
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.Errors.Should().BeEmpty();
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -261,8 +262,8 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.Errors.Any());
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.Errors.Should().BeEmpty();
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -282,8 +283,8 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.Errors.Any());
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.Errors.Should().BeEmpty();
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     /// <summary>
@@ -316,8 +317,8 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        Verify(!result.Errors.Any());
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0021"));
+        result.Errors.Should().BeEmpty();
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
     /// <summary>

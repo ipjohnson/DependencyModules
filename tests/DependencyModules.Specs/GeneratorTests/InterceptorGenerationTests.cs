@@ -18,7 +18,7 @@ public partial class InterceptorGenerationTests
 
         var resolved = generated.ResolveRequired("IWork");
 
-        Verify(resolved.GetType().Name.EndsWith("_Intercepted"));
+        resolved.GetType().Name.Should().EndWith("_Intercepted");
     }
 
     [VerifyTest]
@@ -30,8 +30,8 @@ public partial class InterceptorGenerationTests
 
         var work = generated.ResolveRequired("IWork");
 
-        Verify(Equals(Invoke(work, "Sync", 5), 10));
-        Verify(Log(generated).SequenceEqual(["enter Sync", "exit Sync"]));
+        Invoke(work, "Sync", 5).Should().Be(10);
+        Log(generated).Should().Equal(["enter Sync", "exit Sync"]);
     }
 
     [VerifyTest]
@@ -41,7 +41,7 @@ public partial class InterceptorGenerationTests
 
         Invoke(generated.ResolveRequired("IWork"), "Run");
 
-        Verify(Log(generated).SequenceEqual(["enter Run", "exit Run"]));
+        Log(generated).Should().Equal(["enter Run", "exit Run"]);
     }
 
     /// <summary>
@@ -63,14 +63,14 @@ public partial class InterceptorGenerationTests
         var task = (Task<int>)Invoke(generated.ResolveRequired("IWork"), "Compute", 21)!;
 
         // The work is suspended at a gate nothing has released, so this cannot have happened yet.
-        Verify(!Log(generated).Contains("exit Compute"));
+        Log(generated).Should().NotContain("exit Compute");
 
         Gate(generated).SetResult();
 
         var result = await task;
 
-        Verify(result == 42);
-        Verify(Log(generated).SequenceEqual(["enter Compute", "exit Compute"]));
+        result.Should().Be(42);
+        Log(generated).Should().Equal(["enter Compute", "exit Compute"]);
     }
 
     [VerifyTest]
@@ -85,7 +85,7 @@ public partial class InterceptorGenerationTests
 
         await (Task)Invoke(generated.ResolveRequired("IWork"), "Run")!;
 
-        Verify(Log(generated).SequenceEqual(["enter Run", "exit Run"]));
+        Log(generated).Should().Equal(["enter Run", "exit Run"]);
     }
 
     [VerifyTest]
@@ -100,8 +100,8 @@ public partial class InterceptorGenerationTests
 
         var result = await (ValueTask<string>)Invoke(generated.ResolveRequired("IWork"), "Fetch")!;
 
-        Verify(result == "done");
-        Verify(Log(generated).SequenceEqual(["enter Fetch", "exit Fetch"]));
+        result.Should().Be("done");
+        Log(generated).Should().Equal(["enter Fetch", "exit Fetch"]);
     }
 
     [VerifyTest]
@@ -116,7 +116,7 @@ public partial class InterceptorGenerationTests
 
         await (ValueTask)Invoke(generated.ResolveRequired("IWork"), "Save")!;
 
-        Verify(Log(generated).SequenceEqual(["enter Save", "exit Save"]));
+        Log(generated).Should().Equal(["enter Save", "exit Save"]);
     }
 
     /// <summary>
@@ -148,11 +148,10 @@ public partial class InterceptorGenerationTests
             items.Add(item);
         }
 
-        Verify(items.SequenceEqual([0, 1, 2]));
-        Verify(
-            Log(generated)
-                .SequenceEqual(["enter Stream", "item 0", "item 1", "item 2", "exit Stream"])
-        );
+        items.Should().Equal([0, 1, 2]);
+        Log(generated)
+            .Should()
+            .Equal(["enter Stream", "item 0", "item 1", "item 2", "exit Stream"]);
     }
 
     [VerifyTest]
@@ -168,8 +167,8 @@ public partial class InterceptorGenerationTests
         var work = generated.ResolveRequired("IWork");
         var method = work.GetType().GetMethod("Pick")!.MakeGenericMethod(typeof(string));
 
-        Verify(Equals(method.Invoke(work, ["value"]), "value"));
-        Verify(Log(generated).SequenceEqual(["enter Pick", "exit Pick"]));
+        method.Invoke(work, ["value"]).Should().Be("value");
+        Log(generated).Should().Equal(["enter Pick", "exit Pick"]);
     }
 
     /// <summary>
@@ -188,16 +187,10 @@ public partial class InterceptorGenerationTests
 
         property.SetValue(work, "assigned");
 
-        Verify(Equals(property.GetValue(work), "assigned"));
-        Verify(
-            Log(generated)
-                .SequenceEqual([
-                    "enter set_Name",
-                    "exit set_Name",
-                    "enter get_Name",
-                    "exit get_Name",
-                ])
-        );
+        property.GetValue(work).Should().Be("assigned");
+        Log(generated)
+            .Should()
+            .Equal(["enter set_Name", "exit set_Name", "enter get_Name", "exit get_Name"]);
     }
 
     [VerifyTest]
@@ -210,9 +203,9 @@ public partial class InterceptorGenerationTests
         var work = generated.ResolveRequired("IWork");
         var property = work.GetType().GetProperty("Count")!;
 
-        Verify(Equals(property.GetValue(work), 7));
-        Verify(property.SetMethod is null);
-        Verify(Log(generated).SequenceEqual(["enter get_Count", "exit get_Count"]));
+        property.GetValue(work).Should().Be(7);
+        property.SetMethod.Should().BeNull();
+        Log(generated).Should().Equal(["enter get_Count", "exit get_Count"]);
     }
 
     /// <summary>
@@ -232,8 +225,8 @@ public partial class InterceptorGenerationTests
         var work = generated.ResolveRequired("IWork");
         var pending = (Task<int>)work.GetType().GetProperty("Pending")!.GetValue(work)!;
 
-        Verify(await pending == 3);
-        Verify(Log(generated).SequenceEqual(["enter get_Pending", "exit get_Pending"]));
+        (await pending).Should().Be(3);
+        Log(generated).Should().Equal(["enter get_Pending", "exit get_Pending"]);
     }
 
     [VerifyTest]
@@ -257,19 +250,18 @@ public partial class InterceptorGenerationTests
 
         indexer.SetValue(work, 42, [2, 3]);
 
-        Verify(Equals(indexer.GetValue(work, [2, 3]), 42));
-        Verify(Equals(indexer.GetValue(work, [9, 9]), -1));
-        Verify(
-            Log(generated)
-                .SequenceEqual([
-                    "enter set_Item",
-                    "exit set_Item",
-                    "enter get_Item",
-                    "exit get_Item",
-                    "enter get_Item",
-                    "exit get_Item",
-                ])
-        );
+        indexer.GetValue(work, [2, 3]).Should().Be(42);
+        indexer.GetValue(work, [9, 9]).Should().Be(-1);
+        Log(generated)
+            .Should()
+            .Equal([
+                "enter set_Item",
+                "exit set_Item",
+                "enter get_Item",
+                "exit get_Item",
+                "enter get_Item",
+                "exit get_Item",
+            ]);
     }
 
     [VerifyTest]
@@ -299,7 +291,7 @@ public partial class InterceptorGenerationTests
 
         work.GetType().GetProperty("Item")!.SetValue(work, 8, [1]);
 
-        Verify(Log(generated).SequenceEqual(["row=1", "value=8"]));
+        Log(generated).Should().Equal(["row=1", "value=8"]);
     }
 
     [VerifyTest]
@@ -319,15 +311,14 @@ public partial class InterceptorGenerationTests
         changed.AddEventHandler(work, handler);
         changed.RemoveEventHandler(work, handler);
 
-        Verify(
-            Log(generated)
-                .SequenceEqual([
-                    "enter add_Changed",
-                    "exit add_Changed",
-                    "enter remove_Changed",
-                    "exit remove_Changed",
-                ])
-        );
+        Log(generated)
+            .Should()
+            .Equal([
+                "enter add_Changed",
+                "exit add_Changed",
+                "enter remove_Changed",
+                "exit remove_Changed",
+            ]);
     }
 
     [VerifyTest]
@@ -344,8 +335,8 @@ public partial class InterceptorGenerationTests
             Invoke(generated.ResolveRequired("IWork"), "Run")
         );
 
-        Verify(exception.InnerException?.GetType() == typeof(InvalidOperationException));
-        Verify(Log(generated).SequenceEqual(["enter Run", "exit Run"]));
+        (exception.InnerException?.GetType()).Should().Be(typeof(InvalidOperationException));
+        Log(generated).Should().Equal(["enter Run", "exit Run"]);
     }
 
     [VerifyTest]
@@ -372,15 +363,9 @@ public partial class InterceptorGenerationTests
 
         Invoke(generated.ResolveRequired("IWork"), "Run");
 
-        Verify(
-            Log(generated)
-                .SequenceEqual([
-                    "enter first Run",
-                    "enter second Run",
-                    "exit second Run",
-                    "exit first Run",
-                ])
-        );
+        Log(generated)
+            .Should()
+            .Equal(["enter first Run", "enter second Run", "exit second Run", "exit first Run"]);
     }
 
     [VerifyTest]
@@ -404,7 +389,7 @@ public partial class InterceptorGenerationTests
 
         Invoke(generated.ResolveRequired("IWork"), "Run");
 
-        Verify(Log(generated).SequenceEqual(["IWork.Run", "IWork"]));
+        Log(generated).Should().Equal(["IWork.Run", "IWork"]);
     }
 
     /// <summary>
@@ -437,8 +422,8 @@ public partial class InterceptorGenerationTests
 
         var result = Invoke(generated.ResolveRequired("IWork"), "Sync", 5, "text");
 
-        Verify(Equals(result, 99));
-        Verify(Log(generated).SequenceEqual(["a=5", "b=text", "inner 99 text"]));
+        result.Should().Be(99);
+        Log(generated).Should().Equal(["a=5", "b=text", "inner 99 text"]);
     }
 
     /// <summary>
@@ -465,8 +450,8 @@ public partial class InterceptorGenerationTests
 
         var result = Invoke(generated.ResolveRequired("IWork"), "Sync", 5);
 
-        Verify(Equals(result, 5));
-        Verify(Log(generated).SequenceEqual(["inner", "inner"]));
+        result.Should().Be(5);
+        Log(generated).Should().Equal(["inner", "inner"]);
     }
 
     [VerifyTest]
@@ -484,8 +469,8 @@ public partial class InterceptorGenerationTests
             )
         );
 
-        Verify(Equals(Invoke(generated.ResolveRequired("IWork"), "Sync", 5), 0));
-        Verify(Log(generated).Count == 0);
+        Invoke(generated.ResolveRequired("IWork"), "Sync", 5).Should().Be(0);
+        Log(generated).Count.Should().Be(0);
     }
 
     /// <summary>
@@ -524,7 +509,7 @@ public partial class InterceptorGenerationTests
 
         Invoke(provider.GetService(generated.Type("IAlpha"))!, "Run");
 
-        Verify(Log(generated).SequenceEqual(["enter alpha Run", "exit alpha Run"]));
+        Log(generated).Should().Equal(["enter alpha Run", "exit alpha Run"]);
     }
 
     /// <summary>
@@ -570,11 +555,11 @@ public partial class InterceptorGenerationTests
 
         var work = generated.ResolveRequired("IWork");
 
-        Verify(Equals(Invoke(work, "Sync", 5), 10));
-        Verify(Log(generated).SequenceEqual(["enter Sync", "exit Sync"]));
+        Invoke(work, "Sync", 5).Should().Be(10);
+        Log(generated).Should().Equal(["enter Sync", "exit Sync"]);
 
-        Verify(await (Task<int>)Invoke(work, "Async", 5)! == 15);
-        Verify(Log(generated).SequenceEqual(["enter Sync", "exit Sync"]));
+        (await (Task<int>)Invoke(work, "Async", 5)!).Should().Be(15);
+        Log(generated).Should().Equal(["enter Sync", "exit Sync"]);
     }
 
     /// <summary>
@@ -618,11 +603,11 @@ public partial class InterceptorGenerationTests
 
         var work = generated.ResolveRequired("IWork");
 
-        Verify(Equals(Invoke(work, "Sync", 5), 10));
-        Verify(Log(generated).Count == 0);
+        Invoke(work, "Sync", 5).Should().Be(10);
+        Log(generated).Count.Should().Be(0);
 
-        Verify(await (Task<int>)Invoke(work, "Async", 5)! == 15);
-        Verify(Log(generated).SequenceEqual(["enter Async", "exit Async"]));
+        (await (Task<int>)Invoke(work, "Async", 5)!).Should().Be(15);
+        Log(generated).Should().Equal(["enter Async", "exit Async"]);
     }
 
     /// <summary>
@@ -663,15 +648,9 @@ public partial class InterceptorGenerationTests
 
         Invoke(generated.ResolveRequired("IWork"), "Sync", 1);
 
-        Verify(
-            Log(generated)
-                .SequenceEqual([
-                    "enter sync-only",
-                    "enter both Sync",
-                    "exit both Sync",
-                    "exit sync-only",
-                ])
-        );
+        Log(generated)
+            .Should()
+            .Equal(["enter sync-only", "enter both Sync", "exit both Sync", "exit sync-only"]);
     }
 
     /// <summary>
@@ -702,7 +681,7 @@ public partial class InterceptorGenerationTests
 
         var resolved = generated.ResolveRequired("IWork");
 
-        Verify(resolved.GetType().Name == "Work");
+        resolved.GetType().Name.Should().Be("Work");
     }
 
     /// <summary>
@@ -718,8 +697,8 @@ public partial class InterceptorGenerationTests
             GenericRepo("public class Repo<T> : IRepo<T> { public void Run() { } }")
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0008"));
-        Verify(result.GeneratedSources.Keys.Any(key => key.Contains("Repo_Intercepted")));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0008").Should().BeFalse();
+        result.GeneratedSources.Keys.Any(key => key.Contains("Repo_Intercepted")).Should().BeTrue();
     }
 
     /// <summary>
@@ -738,11 +717,11 @@ public partial class InterceptorGenerationTests
             pair => pair.Key.Contains("Repo_Intercepted")
         ).Value;
 
-        Verify(wrapper.Contains("class Repo_Intercepted<T>"));
+        wrapper.Should().Contain("class Repo_Intercepted<T>");
 
         // It takes the implementation by its own type. Asking for the service would resolve the
         // wrapper itself, which is registered as that service, and recurse.
-        Verify(wrapper.Contains("Repo<T> inner"));
+        wrapper.Should().Contain("Repo<T> inner");
     }
 
     /// <summary>
@@ -762,9 +741,9 @@ public partial class InterceptorGenerationTests
             pair => pair.Key.Contains("Interceptors")
         ).Value;
 
-        Verify(registration.Contains("InterceptOpenGeneric"));
-        Verify(registration.Contains("typeof(global::TestNamespace.IRepo<>)"));
-        Verify(registration.Contains("typeof(global::TestNamespace.Repo_Intercepted<>)"));
+        registration.Should().Contain("InterceptOpenGeneric");
+        registration.Should().Contain("typeof(global::TestNamespace.IRepo<>)");
+        registration.Should().Contain("typeof(global::TestNamespace.Repo_Intercepted<>)");
     }
 
     /// <summary>
@@ -781,14 +760,14 @@ public partial class InterceptorGenerationTests
             )
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0008"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0008").Should().BeFalse();
 
         var wrapper = Single(
             result.GeneratedSources,
             pair => pair.Key.Contains("Repo_Intercepted")
         ).Value;
 
-        Verify(wrapper.Contains("where T : class, global::TestNamespace.IMarker, new()"));
+        wrapper.Should().Contain("where T : class, global::TestNamespace.IMarker, new()");
     }
 
     /// <summary>
@@ -810,8 +789,8 @@ public partial class InterceptorGenerationTests
             pair => pair.Key.Contains("Repo_Intercepted")
         ).Value;
 
-        Verify(wrapper.Contains("where T : struct"));
-        Verify(!wrapper.Contains("new()"));
+        wrapper.Should().Contain("where T : struct");
+        wrapper.Should().NotContain("new()");
     }
 
     /// <summary>
@@ -834,8 +813,8 @@ public partial class InterceptorGenerationTests
         var closed = generated.Type("IRepo`1").MakeGenericType(generated.Type("Marked"));
         var resolved = generated.BuildProvider().GetService(closed);
 
-        Verify(resolved is not null);
-        Verify(resolved!.GetType().Name.StartsWith("Repo_Intercepted"));
+        resolved.Should().NotBeNull();
+        resolved!.GetType().Name.Should().StartWith("Repo_Intercepted");
     }
 
     /// <summary>
@@ -892,9 +871,9 @@ public partial class InterceptorGenerationTests
             generated.Type("IRepo`1").MakeGenericType(typeof(string))
         )!;
 
-        Verify(resolved.GetType().Name.EndsWith("_Intercepted"));
-        Verify(Equals(resolved.GetType().GetMethod("Name")!.Invoke(resolved, null), "repo"));
-        Verify(Log(generated).SequenceEqual(["enter tracing Name", "exit tracing Name"]));
+        resolved.GetType().Name.Should().EndWith("_Intercepted");
+        resolved.GetType().GetMethod("Name")!.Invoke(resolved, null).Should().Be("repo");
+        Log(generated).Should().Equal(["enter tracing Name", "exit tracing Name"]);
     }
 
     [VerifyTest]
@@ -919,7 +898,7 @@ public partial class InterceptorGenerationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0008");
 
-        Verify(diagnostic.GetMessage().Contains("by ref"));
+        diagnostic.GetMessage().Should().Contain("by ref");
     }
 
     /// <summary>
@@ -952,8 +931,8 @@ public partial class InterceptorGenerationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0008");
 
-        Verify(diagnostic.GetMessage().Contains(reason));
-        Verify(!result.GeneratedSources.Keys.Any(name => name.Contains("_Intercepted")));
+        diagnostic.GetMessage().Should().Contain(reason);
+        result.GeneratedSources.Keys.Any(name => name.Contains("_Intercepted")).Should().BeFalse();
         result.AssertNoErrors();
     }
 
@@ -977,8 +956,8 @@ public partial class InterceptorGenerationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0008");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(diagnostic.GetMessage().Contains("interface"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic.GetMessage().Should().Contain("interface");
     }
 
     [VerifyTest]
@@ -1004,7 +983,7 @@ public partial class InterceptorGenerationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0008");
 
-        Verify(diagnostic.GetMessage().Contains("Service"));
+        diagnostic.GetMessage().Should().Contain("Service");
     }
 
     private static IReadOnlyList<string> Log(GeneratedAssembly generated) =>

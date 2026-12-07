@@ -23,7 +23,7 @@ public partial class InterceptorLifetimeTests
     {
         var interceptors = Run("[Intercept(typeof(CountingInterceptor))]");
 
-        Verify(interceptors.Contains("TryAddSingleton"));
+        interceptors.Should().Contain("TryAddSingleton");
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class InterceptorLifetimeTests
             $"[Intercept(typeof(CountingInterceptor), Lifetime = ServiceLifetime.{lifetime})]"
         );
 
-        Verify(interceptors.Contains(expected));
+        interceptors.Should().Contain(expected);
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ public partial class InterceptorLifetimeTests
             "[Intercept(typeof(CountingInterceptor), Lifetime = ServiceLifetime.Scoped)]"
         );
 
-        Verify(!interceptors.Contains("TryAddSingleton"));
+        interceptors.Should().NotContain("TryAddSingleton");
     }
 
     /// <summary>
@@ -66,8 +66,8 @@ public partial class InterceptorLifetimeTests
         var provider = generated.BuildProvider();
         var greeter = provider.GetService(generated.Type("IGreeter"))!;
 
-        Verify(greeter.GetType().Name == "Greeter_Intercepted");
-        Verify(Equals(greeter.GetType().GetMethod("Greet")!.Invoke(greeter, null), "hi"));
+        greeter.GetType().Name.Should().Be("Greeter_Intercepted");
+        greeter.GetType().GetMethod("Greet")!.Invoke(greeter, null).Should().Be("hi");
     }
 
     private static string Run(string attribute) =>

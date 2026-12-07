@@ -37,7 +37,7 @@ public partial class ModuleParameterAccessibilityTests
     {
         var attribute = Run(property).SourceContaining("TestModule.Module");
 
-        Verify(!attribute.Contains("SizeLimit"));
+        attribute.Should().NotContain("SizeLimit");
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public partial class ModuleParameterAccessibilityTests
     {
         var result = Run(property);
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     /// <summary>
@@ -68,8 +68,8 @@ public partial class ModuleParameterAccessibilityTests
     {
         var result = Run(property).AssertNoErrors();
 
-        Verify(result.SourceContaining("TestModule.Module").Contains("SizeLimit"));
-        Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.SourceContaining("TestModule.Module").Should().Contain("SizeLimit");
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeTrue();
     }
 
     private static GeneratorResult Run(string body) =>

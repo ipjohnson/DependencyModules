@@ -56,7 +56,7 @@ public partial class InterceptionRealmTests
             )
             .AssertNoErrors();
 
-        Verify(result.SourceContaining("RealmModule.Interceptors").Contains("Greeter_Intercepted"));
+        result.SourceContaining("RealmModule.Interceptors").Should().Contain("Greeter_Intercepted");
     }
 
     /// <summary>
@@ -81,7 +81,10 @@ public partial class InterceptionRealmTests
             )
             .AssertNoErrors();
 
-        Verify(!result.SourceContaining("TestModule.Interceptors").Contains("Greeter_Intercepted"));
+        result
+            .SourceContaining("TestModule.Interceptors")
+            .Should()
+            .NotContain("Greeter_Intercepted");
     }
 
     /// <summary>
@@ -106,8 +109,11 @@ public partial class InterceptionRealmTests
             )
             .AssertNoErrors();
 
-        Verify(result.SourceContaining("RealmModule.Interceptors").Contains("Greeter_Intercepted"));
-        Verify(!result.SourceContaining("TestModule.Interceptors").Contains("Greeter_Intercepted"));
+        result.SourceContaining("RealmModule.Interceptors").Should().Contain("Greeter_Intercepted");
+        result
+            .SourceContaining("TestModule.Interceptors")
+            .Should()
+            .NotContain("Greeter_Intercepted");
     }
 
     /// <summary>
@@ -129,7 +135,7 @@ public partial class InterceptionRealmTests
             )
             .AssertNoErrors();
 
-        Verify(result.SourceContaining("TestModule.Interceptors").Contains("Greeter_Intercepted"));
+        result.SourceContaining("TestModule.Interceptors").Should().Contain("Greeter_Intercepted");
     }
 
     /// <summary>
@@ -167,8 +173,8 @@ public partial class InterceptionRealmTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0020");
 
-        Verify(diagnostic.GetMessage().Contains("Greeter"));
-        Verify(diagnostic.GetMessage().Contains("Realm"));
+        diagnostic.GetMessage().Should().Contain("Greeter");
+        diagnostic.GetMessage().Should().Contain("Realm");
     }
 
     /// <summary>
@@ -189,7 +195,7 @@ public partial class InterceptionRealmTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0020"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0020").Should().BeFalse();
     }
 
     /// <summary>
@@ -213,7 +219,7 @@ public partial class InterceptionRealmTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0020"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0020").Should().BeFalse();
     }
 
     /// <summary>
@@ -238,9 +244,10 @@ public partial class InterceptionRealmTests
             )
             .AssertNoErrors();
 
-        Verify(
-            result.SourceContaining("ConventionModule.Interceptors").Contains("Greeter_Intercepted")
-        );
+        result
+            .SourceContaining("ConventionModule.Interceptors")
+            .Should()
+            .Contain("Greeter_Intercepted");
     }
 
     /// <summary>
@@ -267,9 +274,10 @@ public partial class InterceptionRealmTests
             )
             .AssertNoErrors();
 
-        Verify(
-            result.SourceContaining("ConventionModule.Interceptors").Contains("Greeter_Intercepted")
-        );
+        result
+            .SourceContaining("ConventionModule.Interceptors")
+            .Should()
+            .Contain("Greeter_Intercepted");
     }
 
     private static GeneratorResult Run(string body) => GeneratorTestHarness.Run(Preamble + body);

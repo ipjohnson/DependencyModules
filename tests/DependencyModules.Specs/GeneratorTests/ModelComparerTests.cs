@@ -17,205 +17,221 @@ public partial class ModelComparerTests
     [VerifyTest]
     public void EntryPoints_BuiltFromTheSameValues_AreEqual()
     {
-        Verify(_entryPointComparer.Equals(ModelFactory.EntryPoint(), ModelFactory.EntryPoint()));
+        _entryPointComparer
+            .Equals(ModelFactory.EntryPoint(), ModelFactory.EntryPoint())
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
     public void EqualEntryPoints_ShareAHashCode()
     {
-        Verify(
-            _entryPointComparer.GetHashCode(ModelFactory.EntryPoint())
-                == _entryPointComparer.GetHashCode(ModelFactory.EntryPoint())
-        );
+        _entryPointComparer
+            .GetHashCode(ModelFactory.EntryPoint())
+            .Should()
+            .Be(_entryPointComparer.GetHashCode(ModelFactory.EntryPoint()));
     }
 
     [VerifyTest]
     public void EntryPoints_BothNull_AreEqual()
     {
-        Verify(_entryPointComparer.Equals(null, null));
+        _entryPointComparer.Equals(null, null).Should().BeTrue();
     }
 
     [VerifyTest]
     public void EntryPoints_OneNull_AreNotEqual()
     {
-        Verify(!_entryPointComparer.Equals(ModelFactory.EntryPoint(), null));
-        Verify(!_entryPointComparer.Equals(null, ModelFactory.EntryPoint()));
+        _entryPointComparer.Equals(ModelFactory.EntryPoint(), null).Should().BeFalse();
+        _entryPointComparer.Equals(null, ModelFactory.EntryPoint()).Should().BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByFileLocation_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(fileLocation: "/project/A.cs"),
                 ModelFactory.EntryPoint(fileLocation: "/project/B.cs")
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByType_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(entryPointType: TypeDefinition.Get("Ns", "One")),
                 ModelFactory.EntryPoint(entryPointType: TypeDefinition.Get("Ns", "Two"))
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByFeatures_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(features: ModuleEntryPointFeatures.None),
                 ModelFactory.EntryPoint(features: ModuleEntryPointFeatures.OnlyRealm)
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByUseMethod_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(useMethod: "UseOne"),
                 ModelFactory.EntryPoint(useMethod: "UseTwo")
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByRegistrationType_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(registrationType: RegistrationType.Add),
                 ModelFactory.EntryPoint(registrationType: RegistrationType.Try)
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByGenerateAttribute_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(generateAttribute: true),
                 ModelFactory.EntryPoint(generateAttribute: false)
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByJsonSerializerRegistration_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(registerJsonSerializers: true),
                 ModelFactory.EntryPoint(registerJsonSerializers: false)
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByFactoryGeneration_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(generateFactories: true),
                 ModelFactory.EntryPoint(generateFactories: false)
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByParameters_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(parameters: [Parameter("one")]),
                 ModelFactory.EntryPoint(parameters: [Parameter("two")])
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_WithSeparateButEqualParameters_AreEqual()
     {
-        Verify(
-            _entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(parameters: [Parameter("same")]),
                 ModelFactory.EntryPoint(parameters: [Parameter("same")])
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByProperties_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(properties: [Property("One")]),
                 ModelFactory.EntryPoint(properties: [Property("Two")])
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByAttributes_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(attributes: [Attribute("One")]),
                 ModelFactory.EntryPoint(attributes: [Attribute("Two")])
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_WithSeparateButEqualAttributes_AreEqual()
     {
-        Verify(
-            _entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(attributes: [Attribute("Same")]),
                 ModelFactory.EntryPoint(attributes: [Attribute("Same")])
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByFeatureTypes_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(featureTypes: [TypeDefinition.Get("Ns", "IOne")]),
                 ModelFactory.EntryPoint(featureTypes: [TypeDefinition.Get("Ns", "ITwo")])
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void EntryPoints_DifferingByAdditionalModules_AreNotEqual()
     {
-        Verify(
-            !_entryPointComparer.Equals(
+        _entryPointComparer
+            .Equals(
                 ModelFactory.EntryPoint(additionalModules: [TypeDefinition.Get("Ns", "One")]),
                 ModelFactory.EntryPoint(additionalModules: [TypeDefinition.Get("Ns", "Two")])
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void Configurations_BuiltFromTheSameValues_AreEqual()
     {
-        Verify(
-            _configurationComparer.Equals(
-                ModelFactory.Configuration(),
-                ModelFactory.Configuration()
-            )
-        );
+        _configurationComparer
+            .Equals(ModelFactory.Configuration(), ModelFactory.Configuration())
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -223,23 +239,23 @@ public partial class ModelComparerTests
     {
         var configuration = ModelFactory.Configuration();
 
-        Verify(_configurationComparer.Equals(configuration, configuration));
+        _configurationComparer.Equals(configuration, configuration).Should().BeTrue();
     }
 
     [VerifyTest]
     public void Configurations_OneNull_AreNotEqual()
     {
-        Verify(!_configurationComparer.Equals(ModelFactory.Configuration(), null));
-        Verify(!_configurationComparer.Equals(null, ModelFactory.Configuration()));
+        _configurationComparer.Equals(ModelFactory.Configuration(), null).Should().BeFalse();
+        _configurationComparer.Equals(null, ModelFactory.Configuration()).Should().BeFalse();
     }
 
     [VerifyTest]
     public void EqualConfigurations_ShareAHashCode()
     {
-        Verify(
-            _configurationComparer.GetHashCode(ModelFactory.Configuration())
-                == _configurationComparer.GetHashCode(ModelFactory.Configuration())
-        );
+        _configurationComparer
+            .GetHashCode(ModelFactory.Configuration())
+            .Should()
+            .Be(_configurationComparer.GetHashCode(ModelFactory.Configuration()));
     }
 
     [VerifyTest]
@@ -249,10 +265,12 @@ public partial class ModelComparerTests
         DependencyModuleConfigurationModel other
     )
     {
-        Verify(
-            !_configurationComparer.Equals(ModelFactory.Configuration(), other),
-            $"Configurations differing by {field} compared equal, so a change to it would serve stale output."
-        );
+        _configurationComparer
+            .Equals(ModelFactory.Configuration(), other)
+            .Should()
+            .BeFalse(
+                $"Configurations differing by {field} compared equal, so a change to it would serve stale output."
+            );
     }
 
     public static IEnumerable<(
@@ -313,55 +331,59 @@ public partial class ModelComparerTests
     [VerifyTest]
     public void Interceptors_DifferingByRealm_AreNotEqual()
     {
-        Verify(
-            !_interceptorComparer.Equals(
+        _interceptorComparer
+            .Equals(
                 Interceptor(realm: TypeDefinition.Get("Ns", "OneRealm")),
                 Interceptor(realm: TypeDefinition.Get("Ns", "OtherRealm"))
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void Interceptors_GainingARealm_AreNotEqual()
     {
-        Verify(
-            !_interceptorComparer.Equals(
-                Interceptor(),
-                Interceptor(realm: TypeDefinition.Get("Ns", "OneRealm"))
-            )
-        );
+        _interceptorComparer
+            .Equals(Interceptor(), Interceptor(realm: TypeDefinition.Get("Ns", "OneRealm")))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void Interceptors_BuiltFromTheSameValues_AreEqual()
     {
-        Verify(_interceptorComparer.Equals(Interceptor(), Interceptor()));
+        _interceptorComparer.Equals(Interceptor(), Interceptor()).Should().BeTrue();
     }
 
     [VerifyTest]
     public void EqualInterceptors_ShareAHashCode()
     {
-        Verify(
-            _interceptorComparer.GetHashCode(Interceptor())
-                == _interceptorComparer.GetHashCode(Interceptor())
-        );
+        _interceptorComparer
+            .GetHashCode(Interceptor())
+            .Should()
+            .Be(_interceptorComparer.GetHashCode(Interceptor()));
     }
 
     [VerifyTest]
     public void Interceptors_DifferingByRealm_DoNotShareAHashCode()
     {
-        Verify(
-            _interceptorComparer.GetHashCode(Interceptor())
-                != _interceptorComparer.GetHashCode(
+        _interceptorComparer
+            .GetHashCode(Interceptor())
+            .Should()
+            .NotBe(
+                _interceptorComparer.GetHashCode(
                     Interceptor(realm: TypeDefinition.Get("Ns", "OneRealm"))
                 )
-        );
+            );
     }
 
     [VerifyTest]
     public void Interceptors_DifferingByOrder_AreNotEqual()
     {
-        Verify(!_interceptorComparer.Equals(Interceptor(order: 1), Interceptor(order: 2)));
+        _interceptorComparer
+            .Equals(Interceptor(order: 1), Interceptor(order: 2))
+            .Should()
+            .BeFalse();
     }
 
     private static InterceptorModel Interceptor(ITypeDefinition? realm = null, int order = 0) =>

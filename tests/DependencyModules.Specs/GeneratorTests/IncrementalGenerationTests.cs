@@ -15,11 +15,12 @@ public partial class IncrementalGenerationTests
     {
         var result = GeneratorTestHarness.RunIncremental(Sources(Service), Sources(Service));
 
-        Verify(
-            result.AllOutputsCached,
-            "Re-running on identical source recomputed output: "
-                + string.Join(", ", result.OutputReasons)
-        );
+        result
+            .AllOutputsCached.Should()
+            .BeTrue(
+                "Re-running on identical source recomputed output: "
+                    + string.Join(", ", result.OutputReasons)
+            );
     }
 
     [VerifyTest]
@@ -47,16 +48,17 @@ public partial class IncrementalGenerationTests
 
         var result = GeneratorTestHarness.RunIncremental(before, after);
 
-        Verify(
-            result
-                .SecondRun.Keys.OrderBy(k => k)
-                .SequenceEqual(result.FirstRun.Keys.OrderBy(k => k))
-        );
-        Verify(
-            result.AllOutputsCached,
-            "Editing an unrelated method body regenerated output: "
-                + string.Join(", ", result.OutputReasons)
-        );
+        result
+            .SecondRun.Keys.OrderBy(k => k)
+            .ToList()
+            .Should()
+            .Equal(result.FirstRun.Keys.OrderBy(k => k));
+        result
+            .AllOutputsCached.Should()
+            .BeTrue(
+                "Editing an unrelated method body regenerated output: "
+                    + string.Join(", ", result.OutputReasons)
+            );
     }
 
     [VerifyTest]
@@ -67,10 +69,11 @@ public partial class IncrementalGenerationTests
             Sources("// a new comment\n" + Service)
         );
 
-        Verify(
-            result.AllOutputsCached,
-            "Adding a comment regenerated output: " + string.Join(", ", result.OutputReasons)
-        );
+        result
+            .AllOutputsCached.Should()
+            .BeTrue(
+                "Adding a comment regenerated output: " + string.Join(", ", result.OutputReasons)
+            );
     }
 
     [VerifyTest]
@@ -91,12 +94,11 @@ public partial class IncrementalGenerationTests
 
         var dependencies = result.SecondRun.Single(pair => pair.Key.Contains("Dependencies")).Value;
 
-        Verify(dependencies.Contains("SecondThing"));
-        Verify(
-            !result
-                .FirstRun.Single(pair => pair.Key.Contains("Dependencies"))
-                .Value.Contains("SecondThing")
-        );
+        dependencies.Should().Contain("SecondThing");
+        result
+            .FirstRun.Single(pair => pair.Key.Contains("Dependencies"))
+            .Value.Should()
+            .NotContain("SecondThing");
     }
 
     [VerifyTest]
@@ -110,9 +112,9 @@ public partial class IncrementalGenerationTests
         var first = result.FirstRun.Single(pair => pair.Key.Contains("Dependencies")).Value;
         var second = result.SecondRun.Single(pair => pair.Key.Contains("Dependencies")).Value;
 
-        Verify(first.Contains("AddSingleton"));
-        Verify(second.Contains("AddScoped"));
-        Verify(!second.Contains("AddSingleton"));
+        first.Should().Contain("AddSingleton");
+        second.Should().Contain("AddScoped");
+        second.Should().NotContain("AddSingleton");
     }
 
     [VerifyTest]
@@ -133,7 +135,7 @@ public partial class IncrementalGenerationTests
 
         var second = result.SecondRun.Single(pair => pair.Key.Contains("Dependencies")).Value;
 
-        Verify(!second.Contains("SecondThing"));
+        second.Should().NotContain("SecondThing");
     }
 
     private const string Service = """
