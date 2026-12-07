@@ -115,24 +115,21 @@ public partial class GlueCollectionTests
         using var provider = assembly.BuildProvider();
         var probe = Probe(assembly, provider, "MapProbe");
 
-        Verify(Built(assembly) == 0);
-        Verify((string)probe.Keys == "tools/call,tools/list");
-        Verify((int)probe.Count == 2);
-        Verify(Built(assembly) == 0);
+        Built(assembly).Should().Be(0);
+        ((string)probe.Keys).Should().Be("tools/call,tools/list");
+        ((int)probe.Count).Should().Be(2);
+        Built(assembly).Should().Be(0);
 
         dynamic handler = probe.Get("tools/call");
-        Verify((string)handler.Name == "CallHandler");
-        Verify(Built(assembly) == 1);
+        ((string)handler.Name).Should().Be("CallHandler");
+        Built(assembly).Should().Be(1);
 
         // The item is kept, and its constructor parameter came from the service provider.
-        Verify(ReferenceEquals((object)handler, (object)probe.Get("tools/call")));
-        Verify(Built(assembly) == 1);
-        Verify(
-            ReferenceEquals(
-                provider.GetRequiredService(assembly.Type("IClock")),
-                (object)handler.Clock
-            )
-        );
+        ReferenceEquals((object)handler, (object)probe.Get("tools/call")).Should().BeTrue();
+        Built(assembly).Should().Be(1);
+        ReferenceEquals(provider.GetRequiredService(assembly.Type("IClock")), (object)handler.Clock)
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -152,11 +149,11 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify(!provider.GetServices(assembly.Type("Handler")).Any());
-        Verify(provider.GetService(assembly.Type("OnlyHandler")) is null);
-        Verify((string)Probe(assembly, provider, "ListProbe").Names == "OnlyHandler");
-        Verify((string)Probe(assembly, provider, "SetProbe").Names == "OnlyHandler");
-        Verify((string)Probe(assembly, provider, "MapProbe").Keys == "a");
+        provider.GetServices(assembly.Type("Handler")).Any().Should().BeFalse();
+        provider.GetService(assembly.Type("OnlyHandler")).Should().BeNull();
+        ((string)Probe(assembly, provider, "ListProbe").Names).Should().Be("OnlyHandler");
+        ((string)Probe(assembly, provider, "SetProbe").Names).Should().Be("OnlyHandler");
+        ((string)Probe(assembly, provider, "MapProbe").Keys).Should().Be("a");
     }
 
     [VerifyTest]
@@ -193,10 +190,10 @@ public partial class GlueCollectionTests
         using var provider = assembly.BuildProvider();
         var probe = Probe(assembly, provider, "StageProbe");
 
-        Verify((string)probe.Stages == "Auth,Routing");
-        Verify((string)probe.Routing == "RoutingHandler");
-        Verify((string)probe.Seven == "RoutingHandler");
-        Verify(!(bool)probe.HasEight);
+        ((string)probe.Stages).Should().Be("Auth,Routing");
+        ((string)probe.Routing).Should().Be("RoutingHandler");
+        ((string)probe.Seven).Should().Be("RoutingHandler");
+        ((bool)probe.HasEight).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -218,10 +215,10 @@ public partial class GlueCollectionTests
         using var provider = assembly.BuildProvider();
         var probe = Probe(assembly, provider, "SetProbe");
 
-        Verify(Built(assembly) == 0);
-        Verify((string)probe.Names == "FirstHandler,SecondHandler");
-        Verify((int)probe.Count == 2);
-        Verify(Built(assembly) == 2);
+        Built(assembly).Should().Be(0);
+        ((string)probe.Names).Should().Be("FirstHandler,SecondHandler");
+        ((int)probe.Count).Should().Be(2);
+        Built(assembly).Should().Be(2);
     }
 
     [VerifyTest]
@@ -249,13 +246,15 @@ public partial class GlueCollectionTests
         using var provider = assembly.BuildProvider();
         var probe = Probe(assembly, provider, "ListProbe");
 
-        Verify(Built(assembly) == 0);
-        Verify((int)probe.Count == 4);
-        Verify(Built(assembly) == 0);
+        Built(assembly).Should().Be(0);
+        ((int)probe.Count).Should().Be(4);
+        Built(assembly).Should().Be(0);
 
         // AuthHandler and ZHandler have no order between them, so their names give it. AHandler
         // is last because it is after RoutingHandler.
-        Verify((string)probe.Names == "AuthHandler,RoutingHandler,AHandler,ZHandler");
+        ((string)probe.Names)
+            .Should()
+            .Be("AuthHandler,RoutingHandler,AHandler,ZHandler");
     }
 
     [VerifyTest]
@@ -281,10 +280,9 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify(
-            (string)Probe(assembly, provider, "ListProbe").Names
-                == "CorsHandler,TokenHandler,AHandler"
-        );
+        ((string)Probe(assembly, provider, "ListProbe").Names)
+            .Should()
+            .Be("CorsHandler,TokenHandler,AHandler");
     }
 
     [VerifyTest]
@@ -311,10 +309,9 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify(
-            (string)Probe(assembly, provider, "ListProbe").Names
-                == "MHandler,BHandler,ZHandler,AHandler"
-        );
+        ((string)Probe(assembly, provider, "ListProbe").Names)
+            .Should()
+            .Be("MHandler,BHandler,ZHandler,AHandler");
     }
 
     [VerifyTest]
@@ -343,10 +340,9 @@ public partial class GlueCollectionTests
 
         // "auth" sorts first by value, but it is after the two "routing" items. A value with no
         // item has no effect.
-        Verify(
-            (string)Probe(assembly, provider, "ListProbe").Names
-                == "CorsHandler,OtherRoutingHandler,RoutingHandler,AuthHandler"
-        );
+        ((string)Probe(assembly, provider, "ListProbe").Names)
+            .Should()
+            .Be("CorsHandler,OtherRoutingHandler,RoutingHandler,AuthHandler");
     }
 
     [VerifyTest]
@@ -370,9 +366,9 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify(
-            (string)Probe(assembly, provider, "ListProbe").Names == "CHandler,BHandler,AHandler"
-        );
+        ((string)Probe(assembly, provider, "ListProbe").Names)
+            .Should()
+            .Be("CHandler,BHandler,AHandler");
     }
 
     [VerifyTest]
@@ -396,11 +392,11 @@ public partial class GlueCollectionTests
             )
         );
 
-        Verify(exception.Message.Contains("order cycle"));
-        Verify(
-            exception.Message.Contains("TestNamespace.FirstHandler, TestNamespace.SecondHandler")
-        );
-        Verify(!exception.Message.Contains("ThirdHandler"));
+        exception.Message.Should().Contain("order cycle");
+        exception
+            .Message.Should()
+            .Contain("TestNamespace.FirstHandler, TestNamespace.SecondHandler");
+        exception.Message.Should().NotContain("ThirdHandler");
     }
 
     [VerifyTest]
@@ -443,13 +439,13 @@ public partial class GlueCollectionTests
         {
             var list = Probe(assembly, scope.ServiceProvider, "ListProbe");
 
-            Verify(ReferenceEquals((object)list.Get(0), (object)list.Get(0)));
-            Verify((string)list.Get(1).Name == "DisposableHandler");
-            Verify(Built(assembly) == 2);
-            Verify(disposed.Count == 0);
+            ReferenceEquals((object)list.Get(0), (object)list.Get(0)).Should().BeTrue();
+            ((string)list.Get(1).Name).Should().Be("DisposableHandler");
+            Built(assembly).Should().Be(2);
+            disposed.Count.Should().Be(0);
         }
 
-        Verify(disposed.SequenceEqual(new[] { "DisposableHandler", "AsyncHandler" }));
+        disposed.SequenceEqual(new[] { "DisposableHandler", "AsyncHandler" }).Should().BeTrue();
 
         // A second scope gets a new collection with new items.
         using (var scope = provider.CreateScope())
@@ -457,7 +453,7 @@ public partial class GlueCollectionTests
             _ = Probe(assembly, scope.ServiceProvider, "ListProbe").Get(0);
         }
 
-        Verify(Built(assembly) == 3);
+        Built(assembly).Should().Be(3);
     }
 
     [VerifyTest]
@@ -481,7 +477,7 @@ public partial class GlueCollectionTests
 
         using (var provider = assembly.BuildProvider())
         {
-            Verify((string)Probe(assembly, provider, "ListProbe").Names == "SharedHandler");
+            ((string)Probe(assembly, provider, "ListProbe").Names).Should().Be("SharedHandler");
         }
 
         // A second load on the same service collection adds to the same list.
@@ -491,9 +487,9 @@ public partial class GlueCollectionTests
 
         using (var provider = assembly.BuildProvider())
         {
-            Verify(
-                (string)Probe(assembly, provider, "ListProbe").Names == "OtherHandler,SharedHandler"
-            );
+            ((string)Probe(assembly, provider, "ListProbe").Names)
+                .Should()
+                .Be("OtherHandler,SharedHandler");
         }
     }
 
@@ -518,9 +514,9 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify((string)Probe(assembly, provider, "ListProbe").Names == "OnlyHandler");
-        Verify((string)Probe(assembly, provider, "SetProbe").Names == "OnlyHandler");
-        Verify((string)Probe(assembly, provider, "MapProbe").Keys == "only");
+        ((string)Probe(assembly, provider, "ListProbe").Names).Should().Be("OnlyHandler");
+        ((string)Probe(assembly, provider, "SetProbe").Names).Should().Be("OnlyHandler");
+        ((string)Probe(assembly, provider, "MapProbe").Keys).Should().Be("only");
     }
 
     [VerifyTest]
@@ -544,11 +540,12 @@ public partial class GlueCollectionTests
         using var productionProvider = production.BuildProvider();
         using var developmentProvider = development.BuildProvider();
 
-        Verify((string)Probe(production, productionProvider, "ListProbe").Names == "AlwaysHandler");
-        Verify(
-            (string)Probe(development, developmentProvider, "ListProbe").Names
-                == "AlwaysHandler,DevelopmentHandler"
-        );
+        ((string)Probe(production, productionProvider, "ListProbe").Names)
+            .Should()
+            .Be("AlwaysHandler");
+        ((string)Probe(development, developmentProvider, "ListProbe").Names)
+            .Should()
+            .Be("AlwaysHandler,DevelopmentHandler");
     }
 
     [VerifyTest]
@@ -574,7 +571,7 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify((string)Probe(assembly, provider, "ListProbe").Names == "ManualHandler");
+        ((string)Probe(assembly, provider, "ListProbe").Names).Should().Be("ManualHandler");
         Single(
             assembly.Services,
             descriptor =>
@@ -608,9 +605,9 @@ public partial class GlueCollectionTests
             )
         );
 
-        Verify(exception.Message.Contains("'same'"));
-        Verify(exception.Message.Contains("TestNamespace.FirstHandler"));
-        Verify(exception.Message.Contains("TestNamespace.SecondHandler"));
+        exception.Message.Should().Contain("'same'");
+        exception.Message.Should().Contain("TestNamespace.FirstHandler");
+        exception.Message.Should().Contain("TestNamespace.SecondHandler");
     }
 
     [VerifyTest]
@@ -634,9 +631,9 @@ public partial class GlueCollectionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0028");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(diagnostic.GetMessage().Contains("'FirstHandler' and 'SecondHandler'"));
-        Verify(diagnostic.GetMessage().Contains("\"same\""));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().Should().Contain("'FirstHandler' and 'SecondHandler'");
+        diagnostic.GetMessage().Should().Contain("\"same\"");
     }
 
     [VerifyTest]
@@ -657,9 +654,9 @@ public partial class GlueCollectionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0029");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(diagnostic.GetMessage().Contains("IntoList<T, int>"));
-        Verify(diagnostic.GetMessage().Contains("IntoList<T>"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().Should().Contain("IntoList<T, int>");
+        diagnostic.GetMessage().Should().Contain("IntoList<T>");
     }
 
     [VerifyTest]
@@ -697,14 +694,14 @@ public partial class GlueCollectionTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0027");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(diagnostic.GetMessage().Contains("the list of TestNamespace.Handler"));
-        Verify(diagnostic.GetMessage().Contains(reason));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic.GetMessage().Should().Contain("the list of TestNamespace.Handler");
+        diagnostic.GetMessage().Should().Contain(reason);
 
         var assembly = Compile(source);
         using var provider = assembly.BuildProvider();
 
-        Verify((string)Probe(assembly, provider, "ListProbe").Names == "GoodHandler");
+        ((string)Probe(assembly, provider, "ListProbe").Names).Should().Be("GoodHandler");
     }
 
     [VerifyTest]
@@ -738,17 +735,17 @@ public partial class GlueCollectionTests
         using var provider = assembly.BuildProvider();
         var probe = Probe(assembly, provider, "FullMapProbe");
 
-        Verify((string)probe.Values == "AHandler,BHandler");
-        Verify((string)probe.Pairs == "a=AHandler,b=BHandler");
-        Verify(!(bool)probe.HasMissing);
-        Verify(Built(assembly) == 2);
+        ((string)probe.Values).Should().Be("AHandler,BHandler");
+        ((string)probe.Pairs).Should().Be("a=AHandler,b=BHandler");
+        ((bool)probe.HasMissing).Should().BeFalse();
+        Built(assembly).Should().Be(2);
 
         var exception = ThrowsExactly<KeyNotFoundException>(() =>
         {
             _ = (object)probe.Missing;
         });
 
-        Verify(exception.Message.Contains("'missing'"));
+        exception.Message.Should().Contain("'missing'");
     }
 
     [VerifyTest]
@@ -789,7 +786,7 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify((bool)Probe(assembly, provider, "FullSetProbe").Answers());
+        ((bool)Probe(assembly, provider, "FullSetProbe").Answers()).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -833,13 +830,15 @@ public partial class GlueCollectionTests
 
         await using (var scope = provider.CreateAsyncScope())
         {
-            Verify((int)Probe(assembly, scope.ServiceProvider, "BothProbe").Read() == 2);
-            Verify(disposed.Count == 0);
+            ((int)Probe(assembly, scope.ServiceProvider, "BothProbe").Read()).Should().Be(2);
+            disposed.Count.Should().Be(0);
         }
 
-        Verify(
-            disposed.OrderBy(name => name).SequenceEqual(new[] { "AsyncHandler", "SyncHandler" })
-        );
+        disposed
+            .OrderBy(name => name)
+            .SequenceEqual(new[] { "AsyncHandler", "SyncHandler" })
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -867,13 +866,11 @@ public partial class GlueCollectionTests
             )
         );
 
-        Verify(
-            exception.Message.Contains(
-                "System.Collections.Generic.IReadOnlyList<TestNamespace.Handler>"
-            )
-        );
-        Verify(exception.Message.Contains("TestNamespace.SecondHandler uses IntoList<T, Stage>"));
-        Verify(exception.Message.Contains("IntoList<T>"));
+        exception
+            .Message.Should()
+            .Contain("System.Collections.Generic.IReadOnlyList<TestNamespace.Handler>");
+        exception.Message.Should().Contain("TestNamespace.SecondHandler uses IntoList<T, Stage>");
+        exception.Message.Should().Contain("IntoList<T>");
     }
 
     [VerifyTest]
@@ -894,7 +891,7 @@ public partial class GlueCollectionTests
             )
         );
 
-        Verify(exception.Message.Contains("order cycle"));
+        exception.Message.Should().Contain("order cycle");
     }
 
     [VerifyTest]
@@ -907,7 +904,7 @@ public partial class GlueCollectionTests
             """
         );
 
-        Verify(!result.GeneratedSources.Keys.Any(name => name.Contains("Glue")));
+        result.GeneratedSources.Keys.Any(name => name.Contains("Glue")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -925,6 +922,6 @@ public partial class GlueCollectionTests
 
         using var provider = assembly.BuildProvider();
 
-        Verify((string)Probe(assembly, provider, "SetProbe").Names == "OnlyHandler");
+        ((string)Probe(assembly, provider, "SetProbe").Names).Should().Be("OnlyHandler");
     }
 }

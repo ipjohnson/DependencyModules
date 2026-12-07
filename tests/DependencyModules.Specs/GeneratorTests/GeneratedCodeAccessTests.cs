@@ -62,11 +62,11 @@ public partial class GeneratedCodeAccessTests
 
         var registrations = result.SourceContaining("ConventionDependencies");
 
-        Verify(!registrations.Contains("ImplicitlyPrivateRule"));
-        Verify(!registrations.Contains("ProtectedRule)"));
-        Verify(!registrations.Contains("PublicInPrivateRule"));
-        Verify(registrations.Contains("RuleSet.ProtectedInternalRule"));
-        Verify(registrations.Contains("RuleSet.OpenRule"));
+        registrations.Should().NotContain("ImplicitlyPrivateRule");
+        registrations.Should().NotContain("ProtectedRule)");
+        registrations.Should().NotContain("PublicInPrivateRule");
+        registrations.Should().Contain("RuleSet.ProtectedInternalRule");
+        registrations.Should().Contain("RuleSet.OpenRule");
     }
 
     [VerifyTest]
@@ -91,8 +91,8 @@ public partial class GeneratedCodeAccessTests
 
         var registrations = result.SourceContaining("ConventionDependencies");
 
-        Verify(!registrations.Contains("HiddenWorker"));
-        Verify(registrations.Contains("Workers.OpenWorker"));
+        registrations.Should().NotContain("HiddenWorker");
+        registrations.Should().Contain("Workers.OpenWorker");
     }
 
     [VerifyTest]
@@ -113,8 +113,8 @@ public partial class GeneratedCodeAccessTests
 
         var registrations = result.SourceContaining("ConventionDependencies");
 
-        Verify(!registrations.Contains("FileRule"));
-        Verify(registrations.Contains("OpenRule"));
+        registrations.Should().NotContain("FileRule");
+        registrations.Should().Contain("OpenRule");
     }
 
     [VerifyTest]
@@ -140,8 +140,8 @@ public partial class GeneratedCodeAccessTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0023");
-        Verify(diagnostic.GetMessage().Contains("'ClockFactories.CreateClock'"));
-        Verify(!result.GeneratedSources.Values.Any(s => s.Contains("CreateClock")));
+        diagnostic.GetMessage().Should().Contain("'ClockFactories.CreateClock'");
+        result.GeneratedSources.Values.Any(s => s.Contains("CreateClock")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -171,8 +171,8 @@ public partial class GeneratedCodeAccessTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0023");
-        Verify(diagnostic.GetMessage().Contains(reason));
-        Verify(!result.GeneratedSources.Values.Any(s => s.Contains("CreateTimer")));
+        diagnostic.GetMessage().Should().Contain(reason);
+        result.GeneratedSources.Values.Any(s => s.Contains("CreateTimer")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -201,7 +201,7 @@ public partial class GeneratedCodeAccessTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0023");
-        Verify(diagnostic.GetMessage().Contains("'Outer.Factories.CreateTimer'"));
+        diagnostic.GetMessage().Should().Contain("'Outer.Factories.CreateTimer'");
     }
 
     [VerifyTest]
@@ -225,7 +225,7 @@ public partial class GeneratedCodeAccessTests
                 """
         );
 
-        Verify(assembly.ResolveRequired("ITimer").GetType().Name == "Timer");
+        assembly.ResolveRequired("ITimer").GetType().Name.Should().Be("Timer");
     }
 
     [VerifyTest]
@@ -248,12 +248,11 @@ public partial class GeneratedCodeAccessTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0006");
-        Verify(diagnostic.GetMessage().Contains("no public constructor"));
-        Verify(
-            !result.GeneratedSources.Values.Any(s =>
-                s.Contains("typeof(global::TestNamespace.Handler)")
-            )
-        );
+        diagnostic.GetMessage().Should().Contain("no public constructor");
+        result
+            .GeneratedSources.Values.Any(s => s.Contains("typeof(global::TestNamespace.Handler)"))
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -279,7 +278,7 @@ public partial class GeneratedCodeAccessTests
         );
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0006");
-        Verify(diagnostic.GetMessage().Contains("'Worker'"));
+        diagnostic.GetMessage().Should().Contain("'Worker'");
     }
 
     [VerifyTest]
@@ -306,7 +305,7 @@ public partial class GeneratedCodeAccessTests
                 """
         );
 
-        Verify(assembly.ResolveRequired("IHandler").GetType().Name == "Handler");
+        assembly.ResolveRequired("IHandler").GetType().Name.Should().Be("Handler");
     }
 
     [VerifyTest]
@@ -333,6 +332,6 @@ public partial class GeneratedCodeAccessTests
         );
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0006");
-        Verify(diagnostic.GetMessage().Contains("no public or internal constructor"));
+        diagnostic.GetMessage().Should().Contain("no public or internal constructor");
     }
 }

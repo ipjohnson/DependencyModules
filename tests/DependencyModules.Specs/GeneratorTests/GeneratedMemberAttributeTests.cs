@@ -65,8 +65,8 @@ public partial class GeneratedMemberAttributeTests
     {
         var module = GeneratedAssembly.Create(Source).Type("TestModule");
 
-        Verify(!Excluded(module));
-        Verify(!Excluded(module.GetMethod("ConfigureServices")!));
+        Excluded(module).Should().BeFalse();
+        Excluded(module.GetMethod("ConfigureServices")!).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -83,18 +83,18 @@ public partial class GeneratedMemberAttributeTests
             .Append(assembly.Type("TestModuleAttribute").GetMethod("GetModule")!)
             .ToArray();
 
-        Verify(generated.Any(member => member.Name.EndsWith("InternalGetModules")));
+        generated.Any(member => member.Name.EndsWith("InternalGetModules")).Should().BeTrue();
 
         foreach (var member in generated)
         {
-            Verify(Excluded(member), $"{member.Name} is measured");
+            Excluded(member).Should().BeTrue($"{member.Name} is measured");
         }
     }
 
     [VerifyTest]
     public void TheInterceptorWrapper_IsExcluded()
     {
-        Verify(Excluded(GeneratedAssembly.Create(Source).Type("Greeter_Intercepted")));
+        Excluded(GeneratedAssembly.Create(Source).Type("Greeter_Intercepted")).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -112,11 +112,11 @@ public partial class GeneratedMemberAttributeTests
         {
             var type = assembly.Type(name);
 
-            Verify(!Excluded(type), $"{name} is excluded");
+            Excluded(type).Should().BeFalse($"{name} is excluded");
 
             foreach (var member in type.GetMembers(Declared))
             {
-                Verify(!Excluded(member), $"{name}.{member.Name} is excluded");
+                Excluded(member).Should().BeFalse($"{name}.{member.Name} is excluded");
             }
         }
     }
@@ -134,11 +134,11 @@ public partial class GeneratedMemberAttributeTests
             .Where(method => method.Name.StartsWith("Internal"))
             .ToArray();
 
-        Verify(members.Length == 6);
+        members.Length.Should().Be(6);
 
         foreach (var member in members)
         {
-            Verify(Hidden(member), $"{member.Name} is shown");
+            Hidden(member).Should().BeTrue($"{member.Name} is shown");
         }
     }
 
@@ -152,11 +152,11 @@ public partial class GeneratedMemberAttributeTests
             .Where(method => method.Name.Contains(".Internal"))
             .ToArray();
 
-        Verify(members.Length != 0);
+        members.Length.Should().NotBe(0);
 
         foreach (var member in members)
         {
-            Verify(Hidden(member), $"{member.Name} is shown");
+            Hidden(member).Should().BeTrue($"{member.Name} is shown");
         }
     }
 

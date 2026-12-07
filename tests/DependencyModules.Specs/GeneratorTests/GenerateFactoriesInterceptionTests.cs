@@ -50,7 +50,7 @@ public partial class GenerateFactoriesInterceptionTests
             generateFactories
         );
 
-        Verify(resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }));
+        resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }).Should().BeTrue();
     }
 
     /// <summary>
@@ -73,7 +73,7 @@ public partial class GenerateFactoriesInterceptionTests
             generateFactories
         );
 
-        Verify(resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet_Intercepted" }));
+        resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet_Intercepted" }).Should().BeTrue();
     }
 
     /// <summary>
@@ -102,8 +102,8 @@ public partial class GenerateFactoriesInterceptionTests
         var loud = ((IKeyedServiceProvider)provider).GetRequiredKeyedService(serviceType, "loud");
         var quiet = ((IKeyedServiceProvider)provider).GetRequiredKeyedService(serviceType, "quiet");
 
-        Verify(loud.GetType().Name == "Loud_Intercepted");
-        Verify(quiet.GetType().Name == "Quiet");
+        loud.GetType().Name.Should().Be("Loud_Intercepted");
+        quiet.GetType().Name.Should().Be("Quiet");
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public partial class GenerateFactoriesInterceptionTests
             .OrderBy(name => name, System.StringComparer.Ordinal)
             .ToArray();
 
-        Verify(resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }));
+        resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }).Should().BeTrue();
     }
 
     private static string[] Resolve(string body, bool generateFactories)

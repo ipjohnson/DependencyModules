@@ -53,8 +53,8 @@ public partial class GeneratedCodeRobustnessTests
         result.AssertNoErrors();
         var generated = result.SourceContaining(".Module.g.cs");
 
-        Verify(generated.Contains("global::System.AttributeUsage"));
-        Verify(!generated.Contains("[AttributeUsage("));
+        generated.Should().Contain("global::System.AttributeUsage");
+        generated.Should().NotContain("[AttributeUsage(");
     }
 
     /// <summary>
@@ -97,15 +97,17 @@ public partial class GeneratedCodeRobustnessTests
             )
             .ToArray();
 
-        Verify(
-            warnings.Length == 0,
-            "Generated code produced warnings:"
-                + Environment.NewLine
-                + string.Join(
-                    Environment.NewLine,
-                    warnings.Select(w => $"  {w.Id} {w.GetMessage()}")
-                )
-        );
+        warnings
+            .Length.Should()
+            .Be(
+                0,
+                "Generated code produced warnings:"
+                    + Environment.NewLine
+                    + string.Join(
+                        Environment.NewLine,
+                        warnings.Select(w => $"  {w.Id} {w.GetMessage()}")
+                    )
+            );
     }
 
     /// <summary>
@@ -179,15 +181,17 @@ public partial class GeneratedCodeRobustnessTests
             )
             .ToArray();
 
-        Verify(
-            warnings.Length == 0,
-            "Generated code produced warnings:"
-                + Environment.NewLine
-                + string.Join(
-                    Environment.NewLine,
-                    warnings.Select(w => $"  {w.Id} {w.GetMessage()}")
-                )
-        );
+        warnings
+            .Length.Should()
+            .Be(
+                0,
+                "Generated code produced warnings:"
+                    + Environment.NewLine
+                    + string.Join(
+                        Environment.NewLine,
+                        warnings.Select(w => $"  {w.Id} {w.GetMessage()}")
+                    )
+            );
     }
 
     [VerifyTest]
@@ -211,11 +215,10 @@ public partial class GeneratedCodeRobustnessTests
 
         result.AssertNoErrors();
 
-        Verify(
-            result
-                .SourceContaining(".Module.g.cs")
-                .Contains("global::DependencyModules.Runtime.Helpers.DependencyRegistry")
-        );
+        result
+            .SourceContaining(".Module.g.cs")
+            .Should()
+            .Contain("global::DependencyModules.Runtime.Helpers.DependencyRegistry");
     }
 
     [VerifyTest]
@@ -237,6 +240,6 @@ public partial class GeneratedCodeRobustnessTests
             """
         );
 
-        Verify(result.GeneratorDiagnostics.Length == 0);
+        result.GeneratorDiagnostics.Length.Should().Be(0);
     }
 }

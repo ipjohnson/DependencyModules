@@ -35,8 +35,8 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("InRealm"));
-        Verify(!generated.Contains("OutsideRealm"));
+        generated.Should().Contain("InRealm");
+        generated.Should().NotContain("OutsideRealm");
     }
 
     [VerifyTest]
@@ -59,7 +59,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("Thing"));
+        result.SourceContaining("Dependencies").Should().Contain("Thing");
     }
 
     [VerifyTest]
@@ -82,7 +82,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining(".Module.g.cs").Contains("UseTestModule"));
+        result.SourceContaining(".Module.g.cs").Should().Contain("UseTestModule");
     }
 
     [VerifyTest]
@@ -105,9 +105,10 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(
-            !result.SourceContaining(".Module.g.cs").Contains("class NoAttributeModuleAttribute")
-        );
+        result
+            .SourceContaining(".Module.g.cs")
+            .Should()
+            .NotContain("class NoAttributeModuleAttribute");
     }
 
     [VerifyTest]
@@ -137,8 +138,8 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining(".Module.g.cs");
 
-        Verify(generated.Contains("FeatureApplicator"));
-        Verify(generated.Contains("IModuleFeatureValue"));
+        generated.Should().Contain("FeatureApplicator");
+        generated.Should().Contain("IModuleFeatureValue");
     }
 
     [VerifyTest]
@@ -169,7 +170,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("AddSingleton"));
+        result.SourceContaining("Dependencies").Should().Contain("AddSingleton");
     }
 
     [VerifyTest]
@@ -189,8 +190,8 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining(".Module.g.cs");
 
-        Verify(generated.Contains("someFlag"));
-        Verify(generated.Contains("name"));
+        generated.Should().Contain("someFlag");
+        generated.Should().Contain("name");
     }
 
     [VerifyTest]
@@ -213,8 +214,8 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining(".Module.g.cs");
 
-        Verify(generated.Contains("Settable"));
-        Verify(!generated.Contains("public string ReadOnly"));
+        generated.Should().Contain("Settable");
+        generated.Should().NotContain("public string ReadOnly");
     }
 
     [VerifyTest]
@@ -241,7 +242,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("ComposedModule.Module").Contains("BaseModuleAttribute"));
+        result.SourceContaining("ComposedModule.Module").Should().Contain("BaseModuleAttribute");
     }
 
     [VerifyTest]
@@ -274,8 +275,8 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("Create"));
-        Verify(generated.Contains("IDependency"));
+        generated.Should().Contain("Create");
+        generated.Should().Contain("IDependency");
     }
 
     [VerifyTest]
@@ -304,7 +305,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("Second"));
+        result.SourceContaining("Dependencies").Should().Contain("Second");
     }
 
     /// <summary>
@@ -334,8 +335,8 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("IFirst"));
-        Verify(!generated.Contains("ISecond"));
+        generated.Should().Contain("IFirst");
+        generated.Should().NotContain("ISecond");
     }
 
     [VerifyTest]
@@ -361,9 +362,9 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("Both"));
-        Verify(generated.Contains("IFirst"));
-        Verify(generated.Contains("ISecond"));
+        generated.Should().Contain("Both");
+        generated.Should().Contain("IFirst");
+        generated.Should().Contain("ISecond");
     }
 
     [VerifyTest]
@@ -386,7 +387,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("TryAdd"));
+        result.SourceContaining("Dependencies").Should().Contain("TryAdd");
     }
 
     [VerifyTest]
@@ -413,8 +414,8 @@ public partial class GeneratorFeatureTests
 
         result.AssertNoErrors();
 
-        Verify(result.GeneratedSources.Keys.Any(key => key.StartsWith("FirstModule.")));
-        Verify(result.GeneratedSources.Keys.Any(key => key.StartsWith("SecondModule.")));
+        result.GeneratedSources.Keys.Any(key => key.StartsWith("FirstModule.")).Should().BeTrue();
+        result.GeneratedSources.Keys.Any(key => key.StartsWith("SecondModule.")).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -437,7 +438,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining(".Module.g.cs").Contains("namespace Outer.Inner"));
+        result.SourceContaining(".Module.g.cs").Should().Contain("namespace Outer.Inner");
     }
 
     [VerifyTest]
@@ -458,7 +459,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("Standalone"));
+        result.SourceContaining("Dependencies").Should().Contain("Standalone");
     }
 
     [VerifyTest]
@@ -487,7 +488,7 @@ public partial class GeneratorFeatureTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.SourceContaining(".Module.g.cs").Contains("public override bool Equals"));
+        result.SourceContaining(".Module.g.cs").Should().NotContain("public override bool Equals");
     }
 
     [VerifyTest]
@@ -518,7 +519,7 @@ public partial class GeneratorFeatureTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("AddScoped"));
-        Verify(generated.Contains("AddTransient"));
+        generated.Should().Contain("AddScoped");
+        generated.Should().Contain("AddTransient");
     }
 }

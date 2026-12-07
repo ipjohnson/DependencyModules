@@ -28,15 +28,15 @@ public partial class GeneratorFailureTests : IDisposable
             generators: new[] { new ModuleWriterGenerator(_logFolder).AsSourceGenerator() }
         );
 
-        Verify(result.GeneratorExceptions.Count == 0);
+        result.GeneratorExceptions.Count.Should().Be(0);
 
         var failure = Single(result.GeneratorDiagnostics, d => d.Id == "DM0001");
-        Verify(failure.GetMessage().Contains("hintName"));
+        failure.GetMessage().Should().Contain("hintName");
 
-        Verify(result.GeneratedSources.ContainsKey("GoodModule.Module.g.cs"));
+        result.GeneratedSources.ContainsKey("GoodModule.Module.g.cs").Should().BeTrue();
 
         var log = Directory.GetFiles(_logFolder, "DependencyModuleWriter.*.txt");
-        Verify(log.Any(file => File.ReadAllText(file).Contains("Bad\"Module")));
+        log.Any(file => File.ReadAllText(file).Contains("Bad\"Module")).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -47,13 +47,14 @@ public partial class GeneratorFailureTests : IDisposable
             generators: new[] { new ThrowingReportGenerator().AsSourceGenerator() }
         );
 
-        Verify(result.GeneratorExceptions.Count == 0);
-        Verify(
-            result.GeneratorDiagnostics.Any(d =>
+        result.GeneratorExceptions.Count.Should().Be(0);
+        result
+            .GeneratorDiagnostics.Any(d =>
                 d.Id == "DM0001" && d.GetMessage().Contains("the report failed")
             )
-        );
-        Verify(result.GeneratedSources.ContainsKey("Kept.g.cs"));
+            .Should()
+            .BeTrue();
+        result.GeneratedSources.ContainsKey("Kept.g.cs").Should().BeTrue();
     }
 
     /// <summary>
@@ -95,8 +96,8 @@ public partial class GeneratorFailureTests : IDisposable
             )
         );
 
-        Verify(log.Contains("Configuration:"));
-        Verify(log.Contains("Clock -> IClock"));
+        log.Should().Contain("Configuration:");
+        log.Should().Contain("Clock -> IClock");
         Single(names, name => name!.StartsWith("ServiceSourceGenerator.Diagnostics."));
     }
 
