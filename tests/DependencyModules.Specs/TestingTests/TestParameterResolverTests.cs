@@ -45,7 +45,7 @@ public partial class TestParameterResolverTests
             services => services.AddSingleton<IThing, Thing>()
         );
 
-        Verify(Single(arguments)?.GetType() == typeof(Thing));
+        (Single(arguments)?.GetType()).Should().Be(typeof(Thing));
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public partial class TestParameterResolverTests
 
         var arguments = await resolver.ResolveArgumentsAsync(provider, []);
 
-        Verify(ReferenceEquals(provider, Single(arguments)));
+        Single(arguments).Should().BeSameAs(provider);
     }
 
     /// <summary>
@@ -75,9 +75,9 @@ public partial class TestParameterResolverTests
 
         var arguments = await resolver.ResolveArgumentsAsync(provider, [42]);
 
-        Verify(arguments.Length == 2);
-        Verify(Equals(arguments[0], 42));
-        Verify(arguments[1]?.GetType() == typeof(Thing));
+        arguments.Length.Should().Be(2);
+        arguments[0].Should().Be(42);
+        (arguments[1]?.GetType()).Should().Be(typeof(Thing));
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public partial class TestParameterResolverTests
             services => services.AddSingleton<IThing, Thing>()
         );
 
-        Verify(Single(arguments)?.GetType() == typeof(Other));
+        (Single(arguments)?.GetType()).Should().Be(typeof(Other));
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public partial class TestParameterResolverTests
             services => services.AddSingleton<IThing, Thing>()
         );
 
-        Verify(Single(arguments)?.GetType() == typeof(Other));
+        (Single(arguments)?.GetType()).Should().Be(typeof(Other));
     }
 
     [VerifyTest]
@@ -123,7 +123,7 @@ public partial class TestParameterResolverTests
             }
         );
 
-        Verify(Single(arguments)?.GetType() == typeof(Other));
+        (Single(arguments)?.GetType()).Should().Be(typeof(Other));
     }
 
     /// <summary>
@@ -140,8 +140,8 @@ public partial class TestParameterResolverTests
 
         var value = Is<NeedsAValue>(Single(arguments));
 
-        Verify(value.Thing.GetType() == typeof(Thing));
-        Verify(value.Text == "supplied");
+        value.Thing.GetType().Should().Be(typeof(Thing));
+        value.Text.Should().Be("supplied");
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public partial class TestParameterResolverTests
             resolver.ResolveArgumentsAsync(provider, [])
         );
 
-        Verify(exception.Message.Contains(nameof(TestParameterResolver.SetupServiceCollection)));
+        exception.Message.Should().Contain(nameof(TestParameterResolver.SetupServiceCollection));
     }
 
     /// <summary>
@@ -177,8 +177,8 @@ public partial class TestParameterResolverTests
 
         var arguments = await resolver.ResolveArgumentsAsync(provider, []);
 
-        Verify(Single(arguments)?.GetType() == typeof(Other));
-        Verify(provider.GetRequiredKeyedService<IThing>("primary").GetType() == typeof(Other));
+        (Single(arguments)?.GetType()).Should().Be(typeof(Other));
+        provider.GetRequiredKeyedService<IThing>("primary").GetType().Should().Be(typeof(Other));
     }
 
     /// <summary>
@@ -192,7 +192,7 @@ public partial class TestParameterResolverTests
             services => services.AddKeyedSingleton<IThing, Thing>("primary")
         );
 
-        Verify(provider.GetService<IThing>() is null);
+        provider.GetService<IThing>().Should().BeNull();
     }
 
     /// <summary>
@@ -211,7 +211,7 @@ public partial class TestParameterResolverTests
             }
         );
 
-        Verify(provider.GetRequiredKeyedService<IThing>("secondary").GetType() == typeof(Thing));
+        provider.GetRequiredKeyedService<IThing>("secondary").GetType().Should().Be(typeof(Thing));
     }
 
     /// <summary>Control: an unkeyed mock still replaces the unkeyed registration.</summary>
@@ -223,7 +223,7 @@ public partial class TestParameterResolverTests
             services => services.AddSingleton<IThing, Thing>()
         );
 
-        Verify(Single(arguments)?.GetType() == typeof(Other));
+        (Single(arguments)?.GetType()).Should().Be(typeof(Other));
     }
 
     /// <summary>
@@ -250,7 +250,7 @@ public partial class TestParameterResolverTests
 
         var arguments = await resolver.ResolveArgumentsAsync(services.BuildServiceProvider(), []);
 
-        Verify(Single(arguments)?.GetType() == typeof(Other));
+        (Single(arguments)?.GetType()).Should().Be(typeof(Other));
     }
 
     /// <summary>
@@ -266,9 +266,12 @@ public partial class TestParameterResolverTests
         services.AddSingleton<IThing, Other2>();
         resolver.SetupServiceCollection(services);
 
-        Verify(
-            services.BuildServiceProvider().GetRequiredService<IThing>().GetType() == typeof(Other)
-        );
+        services
+            .BuildServiceProvider()
+            .GetRequiredService<IThing>()
+            .GetType()
+            .Should()
+            .Be(typeof(Other));
     }
 
     [VerifyTest]
@@ -280,7 +283,7 @@ public partial class TestParameterResolverTests
             ContextFor(nameof(Samples.TwoRegisteringAttributes))
         ).SetupServiceCollection(services);
 
-        Verify(services.Count == 2);
+        services.Count.Should().Be(2);
     }
 
     // ---- harness -------------------------------------------------------------------------------

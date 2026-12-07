@@ -79,33 +79,33 @@ public partial class SharedRegistrationsTests
     [VerifyTest]
     public void AnUnmarkedParameterIsPinned()
     {
-        Verify(Collect(nameof(Plain)).SequenceEqual([typeof(IThing)]));
+        Collect(nameof(Plain)).Should().Equal([typeof(IThing)]);
     }
 
     [VerifyTest]
     public void EveryParameterIsPinned()
     {
-        Verify(Collect(nameof(Bare)).SequenceEqual([typeof(IThing), typeof(IOther)]));
+        Collect(nameof(Bare)).Should().Equal([typeof(IThing), typeof(IOther)]);
     }
 
     /// <summary>A mock needs no attribute to be pinned, which is what makes the rule general.</summary>
     [VerifyTest]
     public void AMockIsPinnedLikeAnythingElse()
     {
-        Verify(Collect(nameof(Mocked)).SequenceEqual([typeof(IThing)]));
+        Collect(nameof(Mocked)).Should().Equal([typeof(IThing)]);
     }
 
     /// <summary>Redundant now, and still allowed: it is how a driving parameter asks for reuse.</summary>
     [VerifyTest]
     public void SharedOnAValueParameterChangesNothing()
     {
-        Verify(Collect(nameof(Marked)).SequenceEqual(Collect(nameof(Plain))));
+        Collect(nameof(Marked)).Should().Equal(Collect(nameof(Plain)));
     }
 
     [VerifyTest]
     public void ATestWithNoParametersPinsNothing()
     {
-        Verify(Collect(nameof(None)).Count == 0);
+        Collect(nameof(None)).Should().BeEmpty();
     }
 
     // ---------------------------------------------------------------- the exceptions
@@ -118,7 +118,7 @@ public partial class SharedRegistrationsTests
     {
         var pinned = Collect(nameof(Driving), new DrivenByAttribute());
 
-        Verify(pinned.SequenceEqual([typeof(IThing)]));
+        pinned.Should().Equal([typeof(IThing)]);
     }
 
     /// <summary>
@@ -128,20 +128,20 @@ public partial class SharedRegistrationsTests
     [VerifyTest]
     public void IsolatedWinsOverAnExplicitShared()
     {
-        Verify(Collect(nameof(DrivingAndMarked), new DrivenByAttribute()).Count == 0);
+        Collect(nameof(DrivingAndMarked), new DrivenByAttribute()).Should().BeEmpty();
     }
 
     [VerifyTest]
     public void AnAttributeDecliningUnpinsItsParameter()
     {
-        Verify(Collect(nameof(Declined)).Count == 0);
+        Collect(nameof(Declined)).Should().BeEmpty();
     }
 
     /// <summary>The container itself is the one question pinning cannot answer.</summary>
     [VerifyTest]
     public void TheServiceProviderIsNeverPinned()
     {
-        Verify(Collect(nameof(Container)).SequenceEqual([typeof(IThing)]));
+        Collect(nameof(Container)).Should().Equal([typeof(IThing)]);
     }
 
     // ---------------------------------------------------------------- what no parameter holds
@@ -158,7 +158,7 @@ public partial class SharedRegistrationsTests
             Shared = true,
         };
 
-        Verify(Collect(nameof(Plain), shared).SequenceEqual([typeof(IThing), typeof(IOther)]));
+        Collect(nameof(Plain), shared).Should().Equal([typeof(IThing), typeof(IOther)]);
     }
 
     /// <summary>An export nothing holds stays per container until it asks.</summary>
@@ -167,7 +167,7 @@ public partial class SharedRegistrationsTests
     {
         var isolated = new TestExportAttribute(typeof(IOther)) { Implementation = typeof(Thing) };
 
-        Verify(Collect(nameof(Plain), isolated).SequenceEqual([typeof(IThing)]));
+        Collect(nameof(Plain), isolated).Should().Equal([typeof(IThing)]);
     }
 
     /// <summary>
@@ -179,6 +179,6 @@ public partial class SharedRegistrationsTests
     {
         var isolated = new TestExportAttribute(typeof(IThing)) { Implementation = typeof(Thing) };
 
-        Verify(Collect(nameof(Plain), isolated).SequenceEqual([typeof(IThing)]));
+        Collect(nameof(Plain), isolated).Should().Equal([typeof(IThing)]);
     }
 }
