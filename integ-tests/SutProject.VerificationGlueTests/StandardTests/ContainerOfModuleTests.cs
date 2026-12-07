@@ -8,7 +8,7 @@ public partial class ContainerOfModuleTests
     [VerifyTest]
     public void TheNamedModuleRegistersItsServices(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne is DependencyOne);
+        dependencyOne.Should().BeAssignableTo<DependencyOne>();
     }
 
     [VerifyTest]
@@ -18,7 +18,7 @@ public partial class ContainerOfModuleTests
         SomeRuntimeDependency dependency
     )
     {
-        Verify(dependencyOne is DependencyOne);
-        Verify(dependency.SomeDependency == "method-string");
+        dependencyOne.Should().BeAssignableTo<DependencyOne>();
+        dependency.SomeDependency.Should().Be("method-string");
     }
 }

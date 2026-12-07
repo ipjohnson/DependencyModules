@@ -23,7 +23,7 @@ public partial class NoNamespaceTests
     [NoNamespaceTestModule]
     public void NoNamespaceTest(IDependencyOne dependency)
     {
-        Verify(dependency is not null);
-        Verify(dependency!.GetType() == typeof(SomeDependency));
+        dependency.Should().NotBeNull();
+        dependency.Should().BeOfType<SomeDependency>();
     }
 }

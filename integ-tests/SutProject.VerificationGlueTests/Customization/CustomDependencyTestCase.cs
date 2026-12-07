@@ -7,6 +7,6 @@ public partial class CustomDependencyTestCase
     [CustomServiceProvider]
     public void TestCase(ICustomTestDependency dependency)
     {
-        Verify(dependency is CustomTestDependency);
+        dependency.Should().BeAssignableTo<CustomTestDependency>();
     }
 }

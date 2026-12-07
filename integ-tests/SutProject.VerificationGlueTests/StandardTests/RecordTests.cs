@@ -6,15 +6,15 @@ public partial class RecordServiceTests
     [SutModule]
     public void ResolveRecordService(IRecordService recordService)
     {
-        Verify(recordService is not null);
-        Verify(recordService!.GetName() == "RecordService");
+        recordService.Should().NotBeNull();
+        recordService!.GetName().Should().Be("RecordService");
     }
 
     [VerifyTest]
     [SutModule]
     public void RecordServiceIsSingleton(IRecordService first, IRecordService second)
     {
-        Verify(ReferenceEquals(first, second));
+        first.Should().BeSameAs(second);
     }
 }
 
@@ -24,7 +24,7 @@ public partial class RecordModuleTests
     [RecordModule]
     public void ResolveServiceFromRecordModule(IRecordModuleService service)
     {
-        Verify(service is not null);
-        Verify(service!.Value == "FromRecordModule");
+        service.Should().NotBeNull();
+        service!.Value.Should().Be("FromRecordModule");
     }
 }

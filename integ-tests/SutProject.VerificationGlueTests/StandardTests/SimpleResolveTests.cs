@@ -8,9 +8,9 @@ public partial class SimpleResolveTests
     [VerifyTest]
     public void SimpleTest(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne is DependencyOne);
-        Verify(dependencyOne.SingletonService is SingletonService);
-        Verify(dependencyOne.ScopedService is ScopedService);
+        dependencyOne.Should().BeAssignableTo<DependencyOne>();
+        dependencyOne.SingletonService.Should().BeAssignableTo<SingletonService>();
+        dependencyOne.ScopedService.Should().BeAssignableTo<ScopedService>();
     }
 
     [VerifyTest]
@@ -19,8 +19,8 @@ public partial class SimpleResolveTests
         IServiceProvider serviceProvider
     )
     {
-        Verify(serviceProvider.GetService(typeof(IDependencyOne)) is DependencyOne);
-        Verify(dependencyOne is DependencyOne);
+        serviceProvider.GetService(typeof(IDependencyOne)).Should().BeAssignableTo<DependencyOne>();
+        dependencyOne.Should().BeAssignableTo<DependencyOne>();
     }
 }
 
@@ -30,6 +30,6 @@ public partial class SecondarySutProjectTests
     [SecondarySutModule]
     public void OverrideDependency(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne is BetterDependencyOne);
+        dependencyOne.Should().BeAssignableTo<BetterDependencyOne>();
     }
 }

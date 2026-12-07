@@ -9,8 +9,8 @@ public partial class SingletonTests
         ISingletonService otherSingletonService
     )
     {
-        Verify(singletonService is not null);
-        Verify(otherSingletonService is not null);
-        Verify(ReferenceEquals(singletonService, otherSingletonService));
+        singletonService.Should().NotBeNull();
+        otherSingletonService.Should().NotBeNull();
+        singletonService.Should().BeSameAs(otherSingletonService);
     }
 }

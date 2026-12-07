@@ -11,6 +11,6 @@ public partial class FirstDuplicateNameTests
     [SutModule]
     public void SharedMethodName(IDependencyOne dependency)
     {
-        Verify(dependency is not null);
+        dependency.Should().NotBeNull();
     }
 }

@@ -10,33 +10,33 @@ public partial class CurrentTestTests
     [VerifyTest]
     public void KeyIsTheTestContextOfTheRunningTest(TestContext context)
     {
-        Verify(ReferenceEquals(CurrentTest.Key, context));
+        CurrentTest.Key.Should().BeSameAs(context);
     }
 
     [VerifyTest]
     public void DisplayNameIsTheDisplayNameOfTheTest(TestContext context)
     {
-        Verify(CurrentTest.DisplayName == context.DisplayName);
+        CurrentTest.DisplayName.Should().Be(context.DisplayName);
     }
 
     [VerifyTest]
     public void AssemblyIsTheAssemblyOfTheTestClass()
     {
-        Verify(CurrentTest.Assembly == typeof(CurrentTestTests).Assembly);
+        CurrentTest.Assembly.Should().Be(typeof(CurrentTestTests).Assembly);
     }
 
     [VerifyTest]
     public void ALineIsWrittenToTheOutputOfTheTest()
     {
-        Verify(CurrentTest.TryWriteLine("written through CurrentTest"));
+        CurrentTest.TryWriteLine("written through CurrentTest").Should().BeTrue();
     }
 
     [VerifyTest]
     [RecordCurrentTestAtStartup]
     public void AStartupAttributeSeesTheRunningTest(StartupRecord record, TestContext context)
     {
-        Verify(ReferenceEquals(record.Key, context));
-        Verify(record.DisplayName == context.DisplayName);
+        record.Key.Should().BeSameAs(context);
+        record.DisplayName.Should().Be(context.DisplayName);
     }
 }
 

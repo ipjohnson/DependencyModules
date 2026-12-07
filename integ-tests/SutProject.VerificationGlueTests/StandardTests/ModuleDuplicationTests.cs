@@ -11,7 +11,7 @@ public partial class ModuleDuplicationTests
     [SutModule]
     public void AModuleOnTheClassAndTheMethodRegistersOnce(IEnumerable<IDependencyOne> dependencies)
     {
-        Verify(dependencies.Count() == 1);
+        dependencies.Should().HaveCount(1);
     }
 
     [VerifyTest]
@@ -20,7 +20,7 @@ public partial class ModuleDuplicationTests
         IEnumerable<IDependencyOne> dependencies
     )
     {
-        Verify(dependencies.Count() == 1);
+        dependencies.Should().HaveCount(1);
     }
 
     [VerifyTest]
@@ -29,7 +29,7 @@ public partial class ModuleDuplicationTests
         IEnumerable<ISingletonService> singletons
     )
     {
-        Verify(singletons.Count() == 1);
+        singletons.Should().HaveCount(1);
     }
 }
 
@@ -39,7 +39,7 @@ public partial class DuplicateModuleTests
     [DuplicateModule]
     public void DuplicateModuleTest(IEnumerable<IDependencyOne> dependencies)
     {
-        Verify(dependencies.Count() == 1);
+        dependencies.Should().HaveCount(1);
     }
 
     [VerifyTest]
@@ -47,7 +47,7 @@ public partial class DuplicateModuleTests
     [DuplicateModule]
     public void CombinedAndDuplicateModuleTest(IEnumerable<IDependencyOne> dependencies)
     {
-        Verify(dependencies.Count() == 1);
+        dependencies.Should().HaveCount(1);
     }
 
     [VerifyTest]
@@ -61,7 +61,7 @@ public partial class DuplicateModuleTests
 
         var dependencies = serviceProvider.GetServices<IDependencyOne>();
 
-        Verify(dependencies.Count() == 1);
+        dependencies.Should().HaveCount(1);
     }
 
     [VerifyTest]
@@ -75,6 +75,6 @@ public partial class DuplicateModuleTests
 
         var dependencies = serviceProvider.GetServices<IDependencyOne>();
 
-        Verify(dependencies.Count() == 1);
+        dependencies.Should().HaveCount(1);
     }
 }
