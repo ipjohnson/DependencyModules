@@ -39,10 +39,14 @@ public partial class AutoModuleDelegationTests
 
         result.AssertNoErrors();
 
-        Verify(result.GeneratedSources.Keys.Any(key => key.Contains("TestModule.Dependencies")));
-        Verify(
-            !result.GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Dependencies"))
-        );
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("TestModule.Dependencies"))
+            .Should()
+            .BeTrue();
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Dependencies"))
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -66,11 +70,10 @@ public partial class AutoModuleDelegationTests
         );
 
         result.AssertNoErrors();
-        Verify(
-            result
-                .SourceContaining("ApplicationModule.Module")
-                .Contains("new global::TestNamespace.TestModule()")
-        );
+        result
+            .SourceContaining("ApplicationModule.Module")
+            .Should()
+            .Contain("new global::TestNamespace.TestModule()");
     }
 
     /// <summary>
@@ -99,10 +102,14 @@ public partial class AutoModuleDelegationTests
 
         result.AssertNoErrors();
 
-        Verify(result.GeneratedSources.Keys.Any(key => key.Contains("TestModule.Decorators")));
-        Verify(
-            !result.GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Decorators"))
-        );
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("TestModule.Decorators"))
+            .Should()
+            .BeTrue();
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Decorators"))
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -123,9 +130,10 @@ public partial class AutoModuleDelegationTests
         );
 
         result.AssertNoErrors();
-        Verify(
-            result.GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Dependencies"))
-        );
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Dependencies"))
+            .Should()
+            .BeTrue();
     }
 
     /// <summary>
@@ -150,9 +158,10 @@ public partial class AutoModuleDelegationTests
         );
 
         result.AssertNoErrors();
-        Verify(
-            result.GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Dependencies"))
-        );
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule.Dependencies"))
+            .Should()
+            .BeTrue();
     }
 
     /// <summary>
@@ -180,9 +189,9 @@ public partial class AutoModuleDelegationTests
 
         var thing = assembly.GetType("TestNamespace.IThing")!;
 
-        Verify(Describe(viaApplicationModule, thing) == Describe(viaDeclaredModule, thing));
+        Describe(viaApplicationModule, thing).Should().Be(Describe(viaDeclaredModule, thing));
 
-        Verify(viaApplicationModule.BuildServiceProvider().GetService(thing) is not null);
+        viaApplicationModule.BuildServiceProvider().GetService(thing).Should().NotBeNull();
     }
 
     /// <summary>
@@ -263,17 +272,18 @@ public partial class AutoModuleDelegationTests
         using var stream = new MemoryStream();
         var emitted = result.Compilation.Emit(stream);
 
-        Verify(
-            emitted.Success,
-            string.Join(
-                Environment.NewLine,
-                emitted
-                    .Diagnostics.Where(diagnostic =>
-                        diagnostic.Severity == DiagnosticSeverity.Error
-                    )
-                    .Select(diagnostic => $"  {diagnostic.Id} {diagnostic.GetMessage()}")
-            )
-        );
+        emitted
+            .Success.Should()
+            .BeTrue(
+                string.Join(
+                    Environment.NewLine,
+                    emitted
+                        .Diagnostics.Where(diagnostic =>
+                            diagnostic.Severity == DiagnosticSeverity.Error
+                        )
+                        .Select(diagnostic => $"  {diagnostic.Id} {diagnostic.GetMessage()}")
+                )
+            );
 
         return Assembly.Load(stream.ToArray());
     }

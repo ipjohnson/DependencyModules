@@ -17,7 +17,7 @@ public partial class ConfigurationTests
         var result = GeneratorTestHarness.Run(ModuleWithService);
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("ExcludeFromCodeCoverage"));
+        result.SourceContaining("Dependencies").Should().Contain("ExcludeFromCodeCoverage");
     }
 
     [VerifyTest]
@@ -29,7 +29,7 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.SourceContaining("Dependencies").Contains("ExcludeFromCodeCoverage"));
+        result.SourceContaining("Dependencies").Should().NotContain("ExcludeFromCodeCoverage");
     }
 
     [VerifyTest]
@@ -41,7 +41,7 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.SourceContaining("Dependencies").Contains("ExcludeFromCodeCoverage"));
+        result.SourceContaining("Dependencies").Should().NotContain("ExcludeFromCodeCoverage");
     }
 
     /// <summary>
@@ -73,9 +73,10 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(
-            result.SourceContaining("ApplicationModule.Module").Contains("namespace ConfiguredRoot")
-        );
+        result
+            .SourceContaining("ApplicationModule.Module")
+            .Should()
+            .Contain("namespace ConfiguredRoot");
     }
 
     [VerifyTest]
@@ -106,7 +107,10 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule")));
+        result
+            .GeneratedSources.Keys.Any(key => key.Contains("ApplicationModule"))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -122,7 +126,7 @@ public partial class ConfigurationTests
         RegistrationType expected
     )
     {
-        Verify(BaseSourceGenerator.GetRegistrationType(input) == expected);
+        BaseSourceGenerator.GetRegistrationType(input).Should().Be(expected);
     }
 
     [VerifyTest]
@@ -134,7 +138,7 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("TryAdd"));
+        result.SourceContaining("Dependencies").Should().Contain("TryAdd");
     }
 
     [VerifyTest]
@@ -143,7 +147,7 @@ public partial class ConfigurationTests
         var result = GeneratorTestHarness.Run(ModuleWithService);
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("services)\n        {"));
+        result.SourceContaining("Dependencies").Should().Contain("services)\n        {");
     }
 
     [VerifyTest]
@@ -155,10 +159,11 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("services) {"));
-        Verify(
-            result.SourceContaining("Dependencies").Contains("public partial class TestModule {")
-        );
+        result.SourceContaining("Dependencies").Should().Contain("services) {");
+        result
+            .SourceContaining("Dependencies")
+            .Should()
+            .Contain("public partial class TestModule {");
     }
 
     [VerifyTest]
@@ -170,7 +175,7 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("services) {"));
+        result.SourceContaining("Dependencies").Should().Contain("services) {");
     }
 
     /// <summary>
@@ -186,7 +191,7 @@ public partial class ConfigurationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("services)\n        {"));
+        result.SourceContaining("Dependencies").Should().Contain("services)\n        {");
     }
 
     private const string ModuleWithService = """

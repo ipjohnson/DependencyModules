@@ -60,14 +60,11 @@ public partial class ConstantArgumentTests
             """
         );
 
-        Verify(
-            assembly
-                .Descriptors("IRule")
-                .Select(d => d.ImplementationType!.Name)
-                .SequenceEqual(
-                    new[] { "LiteralOrderRule", "SeparatorOrderRule", "ConstantOrderRule" }
-                )
-        );
+        assembly
+            .Descriptors("IRule")
+            .Select(d => d.ImplementationType!.Name)
+            .Should()
+            .Equal(["LiteralOrderRule", "SeparatorOrderRule", "ConstantOrderRule"]);
     }
 
     [VerifyTest]
@@ -115,9 +112,9 @@ public partial class ConstantArgumentTests
 
         var registrations = result.SourceContaining("Dependencies");
 
-        Verify(registrations.Contains("services.TryAddSingleton("));
-        Verify(!registrations.Contains("services.AddSingleton("));
-        Verify(registrations.Contains("new global::TestNamespace.FirstClock()"));
+        registrations.Should().Contain("services.TryAddSingleton(");
+        registrations.Should().NotContain("services.AddSingleton(");
+        registrations.Should().Contain("new global::TestNamespace.FirstClock()");
     }
 
     [VerifyTest]
@@ -135,8 +132,8 @@ public partial class ConstantArgumentTests
             """
         );
 
-        Verify(assembly.Descriptor("Store").Lifetime == ServiceLifetime.Scoped);
-        Verify(assembly.Descriptor("IReader").Lifetime == ServiceLifetime.Scoped);
+        assembly.Descriptor("Store").Lifetime.Should().Be(ServiceLifetime.Scoped);
+        assembly.Descriptor("IReader").Lifetime.Should().Be(ServiceLifetime.Scoped);
     }
 
     [VerifyTest]
@@ -174,12 +171,12 @@ public partial class ConstantArgumentTests
 
         var greeter = assembly.ResolveRequired("IGreeter");
 
-        Verify(
-            Equals(
-                greeter.GetType().GetMethod("Greet")!.Invoke(greeter, null),
-                "outer(inner(hello))"
-            )
-        );
+        greeter
+            .GetType()
+            .GetMethod("Greet")!
+            .Invoke(greeter, null)
+            .Should()
+            .Be("outer(inner(hello))");
     }
 
     [VerifyTest]
@@ -232,19 +229,19 @@ public partial class ConstantArgumentTests
             """
         );
 
-        Verify(assembly.Descriptor("CountingInterceptor").Lifetime == ServiceLifetime.Scoped);
+        assembly.Descriptor("CountingInterceptor").Lifetime.Should().Be(ServiceLifetime.Scoped);
 
         using var scope = assembly.BuildProvider().CreateScope();
         var greeterType = assembly.Type("IGreeter");
         var greeter = scope.ServiceProvider.GetRequiredService(greeterType);
 
         // Order 2000 puts the interception outside the decorator at 1000.
-        Verify(greeter.GetType().Name == "Greeter_Intercepted");
+        greeter.GetType().Name.Should().Be("Greeter_Intercepted");
 
         greeterType.GetMethod("Hello")!.Invoke(greeter, null);
         greeterType.GetProperty("Name")!.GetValue(greeter);
 
-        Verify(Equals(assembly.Type("CountingInterceptor").GetField("Calls")!.GetValue(null), 1));
+        assembly.Type("CountingInterceptor").GetField("Calls")!.GetValue(null).Should().Be(1);
     }
 
     [VerifyTest]
@@ -269,9 +266,10 @@ public partial class ConstantArgumentTests
 
         result.AssertNoErrors();
 
-        Verify(
-            result.SourceContaining("ConventionDependencies").Contains("services.TryAddSingleton(")
-        );
+        result
+            .SourceContaining("ConventionDependencies")
+            .Should()
+            .Contain("services.TryAddSingleton(");
     }
 
     [VerifyTest]
@@ -305,7 +303,7 @@ public partial class ConstantArgumentTests
         );
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0009");
-        Verify(diagnostic.GetMessage().Contains(named));
+        diagnostic.GetMessage().Should().Contain(named);
     }
 
     [VerifyTest]
@@ -335,7 +333,7 @@ public partial class ConstantArgumentTests
 
         result.AssertNoErrors();
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0009"));
-        Verify(result.SourceContaining("ConventionDependencies").Contains("\"FEATURE_X\""));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0009").Should().BeFalse();
+        result.SourceContaining("ConventionDependencies").Should().Contain("\"FEATURE_X\"");
     }
 }

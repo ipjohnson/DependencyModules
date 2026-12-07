@@ -32,7 +32,7 @@ public partial class ApplicationModuleCollisionTests
     {
         var result = Run(DeclaredModule("ConfiguredRoot"));
 
-        Verify(result.DuplicateHintNames.Count == 0);
+        result.DuplicateHintNames.Count.Should().Be(0);
         result.AssertNoErrors();
     }
 
@@ -45,11 +45,11 @@ public partial class ApplicationModuleCollisionTests
     {
         var result = Run(DeclaredModule("ConfiguredRoot"));
 
-        Verify(
-            !result
-                .CompilationDiagnostics.Concat(result.GeneratorDiagnostics)
-                .Any(diagnostic => diagnostic.Id == "CS8785")
-        );
+        result
+            .CompilationDiagnostics.Concat(result.GeneratorDiagnostics)
+            .Any(diagnostic => diagnostic.Id == "CS8785")
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ public partial class ApplicationModuleCollisionTests
 
         var module = result.SourceContaining("ApplicationModule.Module");
 
-        Verify(module.Contains("namespace ConfiguredRoot"));
+        module.Should().Contain("namespace ConfiguredRoot");
     }
 
     /// <summary>
@@ -76,7 +76,7 @@ public partial class ApplicationModuleCollisionTests
     {
         var result = Run(DeclaredModule("ConfiguredRoot"));
 
-        Verify(result.SourceContaining("ApplicationModule.Dependencies").Contains("Thing"));
+        result.SourceContaining("ApplicationModule.Dependencies").Should().Contain("Thing");
     }
 
     /// <summary>
@@ -114,9 +114,9 @@ public partial class ApplicationModuleCollisionTests
     {
         var result = Run(declaration);
 
-        Verify(result.DuplicateHintNames.Count == 0);
+        result.DuplicateHintNames.Count.Should().Be(0);
         result.AssertNoErrors();
-        Verify(variant.Length != 0);
+        variant.Length.Should().NotBe(0);
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public partial class ApplicationModuleCollisionTests
             OutputKind.ConsoleApplication
         );
 
-        Verify(result.DuplicateHintNames.Count == 0);
+        result.DuplicateHintNames.Count.Should().Be(0);
         result.AssertNoErrors();
     }
 

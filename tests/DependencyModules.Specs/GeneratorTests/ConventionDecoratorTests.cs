@@ -88,7 +88,7 @@ public partial class ConventionDecoratorTests
             );
 
             // Every handler resolves as the decorator, not as the implementation.
-            Verify(service.GetType().Name == "LoggingHandler`2");
+            service.GetType().Name.Should().Be("LoggingHandler`2");
 
             service
                 .GetType()
@@ -96,7 +96,7 @@ public partial class ConventionDecoratorTests
                 .Invoke(service, new[] { Activator.CreateInstance(requestType) });
         }
 
-        Verify(lines.SequenceEqual(["handling CreateOrder", "handling RenameOrder"]));
+        lines.Should().Equal(["handling CreateOrder", "handling RenameOrder"]);
     }
 
     /// <summary>
@@ -118,9 +118,9 @@ public partial class ConventionDecoratorTests
 
         // Two handlers, two registrations. The decorator rewrote them in place rather than adding
         // a third, and never registered itself as an open generic.
-        Verify(assembly.Services.Count(d => d.ServiceType.Name == "IRequestHandler`2") == 2);
+        assembly.Services.Count(d => d.ServiceType.Name == "IRequestHandler`2").Should().Be(2);
 
-        Verify(!assembly.Services.Any(d => d.ServiceType.IsGenericTypeDefinition));
+        assembly.Services.Any(d => d.ServiceType.IsGenericTypeDefinition).Should().BeFalse();
     }
 
     /// <summary>
@@ -140,10 +140,16 @@ public partial class ConventionDecoratorTests
             """
         );
 
-        Verify(assembly.Services.Any(d => d.ServiceType == assembly.Type("CreateOrderHandler")));
-        Verify(assembly.Services.Any(d => d.ServiceType == assembly.Type("RenameOrderHandler")));
+        assembly
+            .Services.Any(d => d.ServiceType == assembly.Type("CreateOrderHandler"))
+            .Should()
+            .BeTrue();
+        assembly
+            .Services.Any(d => d.ServiceType == assembly.Type("RenameOrderHandler"))
+            .Should()
+            .BeTrue();
 
         // LoggingHandler ends in "Handler" and would otherwise match.
-        Verify(!assembly.Services.Any(d => d.ServiceType.Name == "LoggingHandler`2"));
+        assembly.Services.Any(d => d.ServiceType.Name == "LoggingHandler`2").Should().BeFalse();
     }
 }

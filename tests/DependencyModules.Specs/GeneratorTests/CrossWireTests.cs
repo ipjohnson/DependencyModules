@@ -45,18 +45,12 @@ public partial class CrossWireTests
         var provider = assembly.BuildProvider();
         var store = provider.GetRequiredKeyedService(assembly.Type("Store"), "store");
 
-        Verify(
-            ReferenceEquals(
-                store,
-                provider.GetRequiredKeyedService(assembly.Type("IReader"), "store")
-            )
-        );
-        Verify(
-            ReferenceEquals(
-                store,
-                provider.GetRequiredKeyedService(assembly.Type("IWriter"), "store")
-            )
-        );
+        store
+            .Should()
+            .BeSameAs(provider.GetRequiredKeyedService(assembly.Type("IReader"), "store"));
+        store
+            .Should()
+            .BeSameAs(provider.GetRequiredKeyedService(assembly.Type("IWriter"), "store"));
     }
 
     [VerifyTest]
@@ -79,12 +73,10 @@ public partial class CrossWireTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(
-            ReferenceEquals(
-                provider.GetRequiredKeyedService(assembly.Type("Store"), "rules"),
-                provider.GetRequiredKeyedService(assembly.Type("IReader"), "rules")
-            )
-        );
+        provider
+            .GetRequiredKeyedService(assembly.Type("Store"), "rules")
+            .Should()
+            .BeSameAs(provider.GetRequiredKeyedService(assembly.Type("IReader"), "rules"));
     }
 
     [VerifyTest]
@@ -112,8 +104,8 @@ public partial class CrossWireTests
         var provider = assembly.BuildProvider();
         var store = provider.GetRequiredService(assembly.Type("Store"));
 
-        Verify(ReferenceEquals(store, provider.GetRequiredService(assembly.Type("IReader"))));
-        Verify(ReferenceEquals(store, provider.GetRequiredService(assembly.Type("IWriter"))));
+        store.Should().BeSameAs(provider.GetRequiredService(assembly.Type("IReader")));
+        store.Should().BeSameAs(provider.GetRequiredService(assembly.Type("IWriter")));
         Single(assembly.Descriptors("Store"));
     }
 
@@ -134,9 +126,9 @@ public partial class CrossWireTests
 
         var registrations = result.SourceContaining("Dependencies");
 
-        Verify(registrations.Contains("services.TryAddSingleton("));
-        Verify(registrations.Contains("services.TryAdd(new"));
-        Verify(!registrations.Contains("services.Add(new"));
+        registrations.Should().Contain("services.TryAddSingleton(");
+        registrations.Should().Contain("services.TryAdd(new");
+        registrations.Should().NotContain("services.Add(new");
     }
 
     /// <summary>
@@ -177,7 +169,7 @@ public partial class CrossWireTests
             """
         );
 
-        Verify(assembly.ResolveRequired("IReader").GetType().Name == "Reader");
+        assembly.ResolveRequired("IReader").GetType().Name.Should().Be("Reader");
     }
 
     [VerifyTest]
@@ -209,10 +201,10 @@ public partial class CrossWireTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0014");
-        Verify(diagnostic.GetMessage().Contains("'Repository'"));
-        Verify(diagnostic.GetMessage().Contains("the convention registering"));
-        Verify(!result.SourceContaining("ConventionDependencies").Contains("Repository<>"));
-        Verify(result.SourceContaining("ConventionDependencies").Contains("Plain"));
+        diagnostic.GetMessage().Should().Contain("'Repository'");
+        diagnostic.GetMessage().Should().Contain("the convention registering");
+        result.SourceContaining("ConventionDependencies").Should().NotContain("Repository<>");
+        result.SourceContaining("ConventionDependencies").Should().Contain("Plain");
     }
 
     [VerifyTest]
@@ -233,12 +225,12 @@ public partial class CrossWireTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0024");
-        Verify(diagnostic.GetMessage().Contains("'Store'"));
+        diagnostic.GetMessage().Should().Contain("'Store'");
 
         var registrations = result.SourceContaining("Dependencies");
 
-        Verify(registrations.Contains("typeof(global::TestNamespace.Store)"));
-        Verify(!registrations.Contains("IReader"));
+        registrations.Should().Contain("typeof(global::TestNamespace.Store)");
+        registrations.Should().NotContain("IReader");
     }
 
     [VerifyTest]
@@ -254,7 +246,7 @@ public partial class CrossWireTests
             """
         );
 
-        Verify(assembly.ResolveRequired("Store").GetType().Name == "Store");
+        assembly.ResolveRequired("Store").GetType().Name.Should().Be("Store");
 
         var diagnostics = Run(
             """
@@ -266,7 +258,7 @@ public partial class CrossWireTests
             """
         ).GeneratorDiagnostics;
 
-        Verify(!diagnostics.Any(d => d.Id == "DM0024"));
+        diagnostics.Any(d => d.Id == "DM0024").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -286,12 +278,10 @@ public partial class CrossWireTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(
-            ReferenceEquals(
-                provider.GetRequiredService(assembly.Type("Store")),
-                provider.GetRequiredService(assembly.Type("IReader"))
-            )
-        );
+        provider
+            .GetRequiredService(assembly.Type("Store"))
+            .Should()
+            .BeSameAs(provider.GetRequiredService(assembly.Type("IReader")));
     }
 
     [VerifyTest]
@@ -320,9 +310,9 @@ public partial class CrossWireTests
         var provider = assembly.BuildProvider();
         var store = provider.GetRequiredService(assembly.Type("Store"));
 
-        Verify(ReferenceEquals(store, provider.GetRequiredService(assembly.Type("IReader"))));
-        Verify(ReferenceEquals(store, provider.GetRequiredService(assembly.Type("IWriter"))));
-        Verify(Equals(assembly.Type("Store").GetField("Created")!.GetValue(null), 1));
+        store.Should().BeSameAs(provider.GetRequiredService(assembly.Type("IReader")));
+        store.Should().BeSameAs(provider.GetRequiredService(assembly.Type("IWriter")));
+        assembly.Type("Store").GetField("Created")!.GetValue(null).Should().Be(1);
     }
 
     [VerifyTest]
@@ -343,6 +333,6 @@ public partial class CrossWireTests
             """
         );
 
-        Verify(assembly.ResolveRequired("IReader").GetType().Name == "Reader");
+        assembly.ResolveRequired("IReader").GetType().Name.Should().Be("Reader");
     }
 }

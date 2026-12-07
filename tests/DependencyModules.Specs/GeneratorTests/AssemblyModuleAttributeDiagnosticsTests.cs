@@ -27,8 +27,8 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0016");
 
-        Verify(diagnostic.GetMessage().Contains("MyApp.Composition"));
-        Verify(diagnostic.GetMessage().Contains("using MyApp.Composition;"));
+        diagnostic.GetMessage().Should().Contain("MyApp.Composition");
+        diagnostic.GetMessage().Should().Contain("using MyApp.Composition;");
     }
 
     /// <summary>The suffixed spelling names the same module.</summary>
@@ -51,7 +51,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0016").Should().BeFalse();
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
             }
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0016").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -78,7 +78,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
     {
         var result = Run("[assembly: MyApp.Composition.ApplicationModule]");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0016").Should().BeFalse();
     }
 
     /// <summary>An attribute this compilation declares no module for belongs to somebody else.</summary>
@@ -87,7 +87,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
     {
         var result = Run("[assembly: System.Reflection.AssemblyMetadata(\"key\", \"value\")]");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0016").Should().BeFalse();
     }
 
     /// <summary>A module in the global namespace has no namespace to import.</summary>
@@ -105,7 +105,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
             }
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0016").Should().BeFalse();
     }
 
     /// <summary>
@@ -146,8 +146,8 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0019");
 
-        Verify(diagnostic.GetMessage().Contains("ApplicationModule"));
-        Verify(diagnostic.GetMessage().Contains("Program.cs"));
+        diagnostic.GetMessage().Should().Contain("ApplicationModule");
+        diagnostic.GetMessage().Should().Contain("Program.cs");
     }
 
     /// <summary>
@@ -165,8 +165,8 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0019");
 
-        Verify(diagnostic.GetMessage().Contains("ApplicationModule"));
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        diagnostic.GetMessage().Should().Contain("ApplicationModule");
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0016").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -181,7 +181,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0019").Should().BeFalse();
     }
 
     /// <summary>A qualified attribute that names no module is somebody else's.</summary>
@@ -193,7 +193,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
             program: "System.Console.WriteLine();"
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0019").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -210,7 +210,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0019").Should().BeFalse();
     }
 
     /// <summary>
@@ -230,7 +230,7 @@ public partial class AssemblyModuleAttributeDiagnosticsTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0019").Should().BeFalse();
     }
 
     private static GeneratorResult Run(string bootstrap) =>

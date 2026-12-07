@@ -15,7 +15,7 @@ public partial class AttributeModelOutputTests
     [VerifyTest]
     public void GetArguments_WithNoArguments_ReturnsNothing()
     {
-        Verify(!Attribute().GetArguments().Any());
+        Attribute().GetArguments().Any().Should().BeFalse();
     }
 
     [VerifyTest]
@@ -25,7 +25,7 @@ public partial class AttributeModelOutputTests
             Attribute(arguments: [new AttributeArgumentValue("name", "hello")]).GetArguments()
         );
 
-        Verify(rendered.Contains("\"hello\""));
+        rendered.Should().Contain("\"hello\"");
     }
 
     [VerifyTest]
@@ -35,8 +35,8 @@ public partial class AttributeModelOutputTests
             Attribute(arguments: [new AttributeArgumentValue("type", SomeType)]).GetArguments()
         );
 
-        Verify(rendered.Contains("typeof("));
-        Verify(rendered.Contains("SomeType"));
+        rendered.Should().Contain("typeof(");
+        rendered.Should().Contain("SomeType");
     }
 
     [VerifyTest]
@@ -46,7 +46,7 @@ public partial class AttributeModelOutputTests
             Attribute(arguments: [new AttributeArgumentValue("count", 42)]).GetArguments()
         );
 
-        Verify(rendered.Contains("42"));
+        rendered.Should().Contain("42");
     }
 
     [VerifyTest]
@@ -56,17 +56,17 @@ public partial class AttributeModelOutputTests
             Attribute(arguments: [new AttributeArgumentValue("flag", true)]).GetArguments()
         );
 
-        Verify(rendered.Contains("True", StringComparison.OrdinalIgnoreCase));
+        rendered.Contains("True", StringComparison.OrdinalIgnoreCase).Should().BeTrue();
     }
 
     [VerifyTest]
     public void GetArguments_SkipsNullValues()
     {
-        Verify(
-            !Attribute(arguments: [new AttributeArgumentValue("nothing", null)])
-                .GetArguments()
-                .Any()
-        );
+        Attribute(arguments: [new AttributeArgumentValue("nothing", null)])
+            .GetArguments()
+            .Any()
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -77,11 +77,11 @@ public partial class AttributeModelOutputTests
                 .GetArguments()
         );
 
-        Verify(rendered.StartsWith("["));
-        Verify(rendered.EndsWith("]"));
-        Verify(rendered.Contains("\"a\""));
-        Verify(rendered.Contains("\"b\""));
-        Verify(rendered.Contains(","));
+        rendered.Should().StartWith("[");
+        rendered.Should().EndWith("]");
+        rendered.Should().Contain("\"a\"");
+        rendered.Should().Contain("\"b\"");
+        rendered.Should().Contain(",");
     }
 
     [VerifyTest]
@@ -93,7 +93,7 @@ public partial class AttributeModelOutputTests
             Attribute(arguments: [new AttributeArgumentValue("value", component)]).GetArguments()
         );
 
-        Verify(rendered.Contains("SomeExpression"));
+        rendered.Should().Contain("SomeExpression");
     }
 
     [VerifyTest]
@@ -110,17 +110,19 @@ public partial class AttributeModelOutputTests
                 .GetArguments()
         );
 
-        Verify(
-            rendered.IndexOf("one", StringComparison.Ordinal)
-                < rendered.IndexOf("two", StringComparison.Ordinal),
-            $"Arguments came out in the wrong order: {rendered}"
-        );
+        rendered
+            .IndexOf("one", StringComparison.Ordinal)
+            .Should()
+            .BeLessThan(
+                rendered.IndexOf("two", StringComparison.Ordinal),
+                $"Arguments came out in the wrong order: {rendered}"
+            );
     }
 
     [VerifyTest]
     public void PropertyValues_WithNoProperties_ReturnsNothing()
     {
-        Verify(!Attribute().PropertyValues().Any());
+        Attribute().PropertyValues().Any().Should().BeFalse();
     }
 
     [VerifyTest]
@@ -130,9 +132,9 @@ public partial class AttributeModelOutputTests
             Attribute(properties: [new AttributeArgumentValue("Name", "value")]).PropertyValues()
         );
 
-        Verify(rendered.Contains("Name"));
-        Verify(rendered.Contains("="));
-        Verify(rendered.Contains("\"value\""));
+        rendered.Should().Contain("Name");
+        rendered.Should().Contain("=");
+        rendered.Should().Contain("\"value\"");
     }
 
     /// <summary>
@@ -147,8 +149,8 @@ public partial class AttributeModelOutputTests
                 .PropertyValues()
         );
 
-        Verify(!rendered.Contains("\"\""));
-        Verify(rendered.Contains("\"value\""));
+        rendered.Should().NotContain("\"\"");
+        rendered.Should().Contain("\"value\"");
     }
 
     [VerifyTest]
@@ -158,23 +160,23 @@ public partial class AttributeModelOutputTests
             Attribute(properties: [new AttributeArgumentValue("As", SomeType)]).PropertyValues()
         );
 
-        Verify(rendered.Contains("typeof("));
+        rendered.Should().Contain("typeof(");
     }
 
     [VerifyTest]
     public void PropertyValues_SkipsNullValues()
     {
-        Verify(
-            !Attribute(properties: [new AttributeArgumentValue("Name", null)])
-                .PropertyValues()
-                .Any()
-        );
+        Attribute(properties: [new AttributeArgumentValue("Name", null)])
+            .PropertyValues()
+            .Any()
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void CollectionSyntax_WithNoItems_WritesEmptyBrackets()
     {
-        Verify(Render(new CollectionSyntaxDeclaration()) == "[]");
+        Render(new CollectionSyntaxDeclaration()).Should().Be("[]");
     }
 
     [VerifyTest]
@@ -183,7 +185,7 @@ public partial class AttributeModelOutputTests
         var collection = new CollectionSyntaxDeclaration();
         collection.Add("value");
 
-        Verify(Render(collection) == "[\"value\"]");
+        Render(collection).Should().Be("[\"value\"]");
     }
 
     [VerifyTest]
@@ -193,7 +195,7 @@ public partial class AttributeModelOutputTests
         collection.Add("one");
         collection.Add("two");
 
-        Verify(Render(collection) == "[\"one\", \"two\"]");
+        Render(collection).Should().Be("[\"one\", \"two\"]");
     }
 
     [VerifyTest]
@@ -203,7 +205,7 @@ public partial class AttributeModelOutputTests
         collection.Add(1);
         collection.Add(2);
 
-        Verify(Render(collection) == "[1, 2]");
+        Render(collection).Should().Be("[1, 2]");
     }
 
     [VerifyTest]
@@ -215,7 +217,7 @@ public partial class AttributeModelOutputTests
         var second = new CollectionSyntaxDeclaration();
         second.Add("a");
 
-        Verify(first.Equals(second));
+        first.Equals(second).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -227,7 +229,7 @@ public partial class AttributeModelOutputTests
         var second = new CollectionSyntaxDeclaration();
         second.Add("b");
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -236,13 +238,13 @@ public partial class AttributeModelOutputTests
         var first = new CollectionSyntaxDeclaration();
         first.Add("a");
 
-        Verify(!first.Equals(new CollectionSyntaxDeclaration()));
+        first.Equals(new CollectionSyntaxDeclaration()).Should().BeFalse();
     }
 
     [VerifyTest]
     public void CollectionSyntax_IsNotEqualToOtherTypes()
     {
-        Verify(!new CollectionSyntaxDeclaration().Equals("not a collection"));
+        new CollectionSyntaxDeclaration().Equals("not a collection").Should().BeFalse();
     }
 
     private static AttributeModel Attribute(
