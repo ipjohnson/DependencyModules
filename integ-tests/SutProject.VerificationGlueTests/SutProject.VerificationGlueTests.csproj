@@ -5,15 +5,13 @@
         module attributes and builds each test's container through DependencyModules.Testing's
         ModuleTestComposition, so no adapter package and no [ServiceCollection] are involved. It is a
         Microsoft.Testing.Platform executable, which scripts/test-verificationglue.sh runs with
-        `dotnet exec`. VerificationGlue.Tests targets net10.0 only.
+        `dotnet exec`. VerificationGlue.Tests targets net8.0 and net10.0.
     -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>False</IsPackable>
-        <!-- A failed Verify lists the value of each part of its condition. -->
-        <VerificationGlueRewrite>true</VerificationGlueRewrite>
     </PropertyGroup>
 
     <ItemGroup>
@@ -30,7 +28,10 @@
 
     <ItemGroup>
         <Using Include="VerificationGlue.Tests"/>
+        <Using Include="VerificationGlue.Fluent"/>
         <Using Include="VerificationGlue.VerifySyntax" Static="true"/>
+        <!-- Temporary, until the Verify calls are migrated to the fluent checks. -->
+        <Using Include="SutProject.VerificationGlueTests.VerifyShim" Static="true"/>
     </ItemGroup>
 
 </Project>
