@@ -57,7 +57,7 @@ public partial class InterceptionScopeTests
             .OrderBy(n => n)
             .ToArray();
 
-        Verify(resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }));
+        resolved.Should().Equal(new[] { "Loud_Intercepted", "Quiet" });
     }
 
     [VerifyTest]
@@ -91,7 +91,7 @@ public partial class InterceptionScopeTests
             .ToArray();
 
         // Each behind its own wrapper, rather than both behind whichever was emitted last.
-        Verify(resolved.SequenceEqual(new[] { "Loud_Intercepted", "Quiet_Intercepted" }));
+        resolved.Should().Equal(new[] { "Loud_Intercepted", "Quiet_Intercepted" });
     }
 
     /// <summary>
@@ -119,12 +119,12 @@ public partial class InterceptionScopeTests
 
         var resolved = generated.ResolveRequired("IGreeter");
 
-        Verify(resolved.GetType().Name == "Core_Intercepted");
+        resolved.GetType().Name.Should().Be("Core_Intercepted");
 
         // The decorator is still inside the interception wrapper, so both ran.
         var greet = (string)resolved.GetType().GetMethod("Greet")!.Invoke(resolved, null)!;
 
-        Verify(greet == "[core]");
+        greet.Should().Be("[core]");
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public partial class InterceptionScopeTests
             )
         );
 
-        Verify(Greeters(generated).SequenceEqual(new[] { "Loud_Intercepted", "Plain", "Quiet" }));
+        Greeters(generated).Should().Equal(new[] { "Loud_Intercepted", "Plain", "Quiet" });
     }
 
     /// <summary>
@@ -182,7 +182,7 @@ public partial class InterceptionScopeTests
             environment: new ModuleEnvironment("Development")
         );
 
-        Verify(Greeters(generated).SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }));
+        Greeters(generated).Should().Equal(new[] { "Loud_Intercepted", "Quiet" });
     }
 
     [VerifyTest]
@@ -200,7 +200,7 @@ public partial class InterceptionScopeTests
             )
         );
 
-        Verify(Greeters(generated, "k").SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }));
+        Greeters(generated, "k").Should().Equal(new[] { "Loud_Intercepted", "Quiet" });
     }
 
     [VerifyTest]
@@ -238,7 +238,7 @@ public partial class InterceptionScopeTests
             """
         );
 
-        Verify(Greeters(generated).SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }));
+        Greeters(generated).Should().Equal(new[] { "Loud_Intercepted", "Quiet" });
     }
 
     /// <summary>
@@ -267,7 +267,7 @@ public partial class InterceptionScopeTests
             )
         );
 
-        Verify(Greeters(generated).SequenceEqual(new[] { "Loud_Intercepted", "Quiet" }));
+        Greeters(generated).Should().Equal(new[] { "Loud_Intercepted", "Quiet" });
     }
 
     /// <summary>
@@ -286,7 +286,7 @@ public partial class InterceptionScopeTests
             )
         );
 
-        Verify(Greeters(generated).SequenceEqual(new[] { "Loud_Intercepted", "Loud_Intercepted" }));
+        Greeters(generated).Should().Equal(new[] { "Loud_Intercepted", "Loud_Intercepted" });
     }
 
     /// <summary>
@@ -306,7 +306,7 @@ public partial class InterceptionScopeTests
             )
         );
 
-        Verify(Greeters(generated).SequenceEqual(new[] { "Loud", "Loud_Intercepted" }));
+        Greeters(generated).Should().Equal(new[] { "Loud", "Loud_Intercepted" });
     }
 
     /// <summary>

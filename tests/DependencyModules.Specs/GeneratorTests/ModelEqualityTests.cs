@@ -20,14 +20,14 @@ public partial class ModelEqualityTests
         var first = Attribute(arguments: [new AttributeArgumentValue("key", "value")]);
         var second = Attribute(arguments: [new AttributeArgumentValue("key", "value")]);
 
-        Verify(first.Equals(second));
-        Verify(first.GetHashCode() == second.GetHashCode());
+        first.Equals(second).Should().BeTrue();
+        first.GetHashCode().Should().Be(second.GetHashCode());
     }
 
     [VerifyTest]
     public void AttributeModel_WithEmptyLists_IsEqual()
     {
-        Verify(Attribute().Equals(Attribute()));
+        Attribute().Equals(Attribute()).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class ModelEqualityTests
         var first = Attribute(arguments: [new AttributeArgumentValue("key", "one")]);
         var second = Attribute(arguments: [new AttributeArgumentValue("key", "two")]);
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -45,7 +45,7 @@ public partial class ModelEqualityTests
         var first = Attribute(arguments: [new AttributeArgumentValue("key", "one")]);
         var second = Attribute();
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -54,7 +54,7 @@ public partial class ModelEqualityTests
         var first = Attribute(properties: [new AttributeArgumentValue("P", 1)]);
         var second = Attribute(properties: [new AttributeArgumentValue("P", 2)]);
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -63,7 +63,7 @@ public partial class ModelEqualityTests
         var first = Attribute(interfaces: [SomeType]);
         var second = Attribute(interfaces: [OtherType]);
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -72,7 +72,7 @@ public partial class ModelEqualityTests
         var first = new AttributeModel(SomeType, [], [], []);
         var second = new AttributeModel(OtherType, [], [], []);
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -81,8 +81,8 @@ public partial class ModelEqualityTests
         var first = new AttributeArgumentValue("names", new[] { "a", "b" });
         var second = new AttributeArgumentValue("names", new[] { "a", "b" });
 
-        Verify(first.Equals(second));
-        Verify(first.GetHashCode() == second.GetHashCode());
+        first.Equals(second).Should().BeTrue();
+        first.GetHashCode().Should().Be(second.GetHashCode());
     }
 
     [VerifyTest]
@@ -91,7 +91,7 @@ public partial class ModelEqualityTests
         var first = new AttributeArgumentValue("names", new[] { "a", "b" });
         var second = new AttributeArgumentValue("names", new[] { "a", "c" });
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -100,35 +100,34 @@ public partial class ModelEqualityTests
         var first = new AttributeArgumentValue("names", new[] { "a" });
         var second = new AttributeArgumentValue("names", new[] { "a", "b" });
 
-        Verify(!first.Equals(second));
+        first.Equals(second).Should().BeFalse();
     }
 
     [VerifyTest]
     public void AttributeArgumentValue_WithDifferentNames_IsNotEqual()
     {
-        Verify(
-            !new AttributeArgumentValue("one", "value").Equals(
-                new AttributeArgumentValue("two", "value")
-            )
-        );
+        new AttributeArgumentValue("one", "value")
+            .Equals(new AttributeArgumentValue("two", "value"))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void AttributeArgumentValue_WithNullValues_IsEqual()
     {
-        Verify(
-            new AttributeArgumentValue("key", null).Equals(new AttributeArgumentValue("key", null))
-        );
+        new AttributeArgumentValue("key", null)
+            .Equals(new AttributeArgumentValue("key", null))
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
     public void AttributeArgumentValue_NullVersusValue_IsNotEqual()
     {
-        Verify(
-            !new AttributeArgumentValue("key", null).Equals(
-                new AttributeArgumentValue("key", "value")
-            )
-        );
+        new AttributeArgumentValue("key", null)
+            .Equals(new AttributeArgumentValue("key", "value"))
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -138,11 +137,10 @@ public partial class ModelEqualityTests
     [VerifyTest]
     public void AttributeArgumentValue_StringVersusCharArray_IsNotEqual()
     {
-        Verify(
-            !new AttributeArgumentValue("key", "ab").Equals(
-                new AttributeArgumentValue("key", new[] { 'a', 'b' })
-            )
-        );
+        new AttributeArgumentValue("key", "ab")
+            .Equals(new AttributeArgumentValue("key", new[] { 'a', 'b' }))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -151,38 +149,35 @@ public partial class ModelEqualityTests
         var first = new ParameterInfoModel("name", SomeType, null, [Attribute()]);
         var second = new ParameterInfoModel("name", SomeType, null, [Attribute()]);
 
-        Verify(first.Equals(second));
-        Verify(first.GetHashCode() == second.GetHashCode());
+        first.Equals(second).Should().BeTrue();
+        first.GetHashCode().Should().Be(second.GetHashCode());
     }
 
     [VerifyTest]
     public void ParameterInfoModel_WithDifferentNames_IsNotEqual()
     {
-        Verify(
-            !new ParameterInfoModel("one", SomeType, null, []).Equals(
-                new ParameterInfoModel("two", SomeType, null, [])
-            )
-        );
+        new ParameterInfoModel("one", SomeType, null, [])
+            .Equals(new ParameterInfoModel("two", SomeType, null, []))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void ParameterInfoModel_WithDifferentTypes_IsNotEqual()
     {
-        Verify(
-            !new ParameterInfoModel("name", SomeType, null, []).Equals(
-                new ParameterInfoModel("name", OtherType, null, [])
-            )
-        );
+        new ParameterInfoModel("name", SomeType, null, [])
+            .Equals(new ParameterInfoModel("name", OtherType, null, []))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void ParameterInfoModel_WithDifferentDefaultValues_IsNotEqual()
     {
-        Verify(
-            !new ParameterInfoModel("name", SomeType, 1, []).Equals(
-                new ParameterInfoModel("name", SomeType, 2, [])
-            )
-        );
+        new ParameterInfoModel("name", SomeType, 1, [])
+            .Equals(new ParameterInfoModel("name", SomeType, 2, []))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -191,18 +186,17 @@ public partial class ModelEqualityTests
         var first = new ConstructorInfoModel([new ParameterInfoModel("a", SomeType, null, [])]);
         var second = new ConstructorInfoModel([new ParameterInfoModel("a", SomeType, null, [])]);
 
-        Verify(first.Equals(second));
-        Verify(first.GetHashCode() == second.GetHashCode());
+        first.Equals(second).Should().BeTrue();
+        first.GetHashCode().Should().Be(second.GetHashCode());
     }
 
     [VerifyTest]
     public void ConstructorInfoModel_WithDifferentParameters_IsNotEqual()
     {
-        Verify(
-            !new ConstructorInfoModel([new ParameterInfoModel("a", SomeType, null, [])]).Equals(
-                new ConstructorInfoModel([new ParameterInfoModel("b", SomeType, null, [])])
-            )
-        );
+        new ConstructorInfoModel([new ParameterInfoModel("a", SomeType, null, [])])
+            .Equals(new ConstructorInfoModel([new ParameterInfoModel("b", SomeType, null, [])]))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -219,28 +213,26 @@ public partial class ModelEqualityTests
             [new ParameterInfoModel("a", SomeType, null, [])]
         );
 
-        Verify(first.Equals(second));
-        Verify(first.GetHashCode() == second.GetHashCode());
+        first.Equals(second).Should().BeTrue();
+        first.GetHashCode().Should().Be(second.GetHashCode());
     }
 
     [VerifyTest]
     public void ServiceFactoryModel_WithDifferentMethodNames_IsNotEqual()
     {
-        Verify(
-            !new ServiceFactoryModel(SomeType, "Create", []).Equals(
-                new ServiceFactoryModel(SomeType, "Build", [])
-            )
-        );
+        new ServiceFactoryModel(SomeType, "Create", [])
+            .Equals(new ServiceFactoryModel(SomeType, "Build", []))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void ServiceFactoryModel_WithDifferentDeclaringTypes_IsNotEqual()
     {
-        Verify(
-            !new ServiceFactoryModel(SomeType, "Create", []).Equals(
-                new ServiceFactoryModel(OtherType, "Create", [])
-            )
-        );
+        new ServiceFactoryModel(SomeType, "Create", [])
+            .Equals(new ServiceFactoryModel(OtherType, "Create", []))
+            .Should()
+            .BeFalse();
     }
 
     private static AttributeModel Attribute(

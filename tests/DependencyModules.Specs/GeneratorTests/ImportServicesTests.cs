@@ -147,8 +147,8 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(GreetingText(assembly) == "Hello World!");
-        Verify(MarkerCount(assembly) == 1);
+        GreetingText(assembly).Should().Be("Hello World!");
+        MarkerCount(assembly).Should().Be(1);
     }
 
     [VerifyTest]
@@ -167,7 +167,7 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(MarkerCount(assembly) == 1);
+        MarkerCount(assembly).Should().Be(1);
     }
 
     [VerifyTest]
@@ -191,7 +191,7 @@ public partial class ImportServicesTests
             (IDependencyModule)Activator.CreateInstance(assembly.Type("OtherModule"))!
         );
 
-        Verify(services.Count(d => d.ServiceType.FullName == "ImportLibrary.Marker") == 1);
+        services.Count(d => d.ServiceType.FullName == "ImportLibrary.Marker").Should().Be(1);
     }
 
     [VerifyTest]
@@ -205,8 +205,11 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(!result.Errors.Any());
-        Verify(result.GeneratedSources.Values.Any(s => s.Contains("ConfigureGreeting(services)")));
+        result.Errors.Any().Should().BeFalse();
+        result
+            .GeneratedSources.Values.Any(s => s.Contains("ConfigureGreeting(services)"))
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -220,13 +223,14 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(
-            !result.GeneratedSources.Values.Any(s =>
+        result
+            .GeneratedSources.Values.Any(s =>
                 s.Contains(
                     "new global::DependencyModules.Runtime.Attributes.ImportServicesAttribute"
                 )
             )
-        );
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -242,10 +246,10 @@ public partial class ImportServicesTests
 
         var module = assembly.Type("TestModule");
 
-        Verify(module.GetProperty("Name")?.PropertyType == typeof(string));
-        Verify(module.GetProperty("Repeat")?.PropertyType == typeof(int));
-        Verify(module.GetProperty("Decorate")?.PropertyType == typeof(Func<string, string>));
-        Verify(module.GetProperty("Name")?.CanWrite == true);
+        (module.GetProperty("Name")?.PropertyType).Should().Be(typeof(string));
+        (module.GetProperty("Repeat")?.PropertyType).Should().Be(typeof(int));
+        (module.GetProperty("Decorate")?.PropertyType).Should().Be(typeof(Func<string, string>));
+        (module.GetProperty("Name")?.CanWrite).Should().Be(true);
     }
 
     [VerifyTest]
@@ -263,7 +267,7 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(GreetingText(assembly) == "Hello AnnHello Ann");
+        GreetingText(assembly).Should().Be("Hello AnnHello Ann");
     }
 
     [VerifyTest]
@@ -279,8 +283,8 @@ public partial class ImportServicesTests
 
         var attribute = assembly.Type("TestModuleAttribute");
 
-        Verify(attribute.GetProperty("Decorate") == null);
-        Verify(attribute.GetProperty("Name") != null);
+        attribute.GetProperty("Decorate").Should().BeNull();
+        attribute.GetProperty("Name").Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -298,7 +302,7 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(GreetingText(assembly) == "Hello World!");
+        GreetingText(assembly).Should().Be("Hello World!");
     }
 
     [VerifyTest]
@@ -322,7 +326,9 @@ public partial class ImportServicesTests
         var greetingType = Library().Assembly.GetType("ImportLibrary.Greeting")!;
         var greeting = services.BuildServiceProvider().GetRequiredService(greetingType);
 
-        Verify((string)greetingType.GetProperty("Text")!.GetValue(greeting)! == "<Hello World!>");
+        ((string)greetingType.GetProperty("Text")!.GetValue(greeting)!)
+            .Should()
+            .Be("<Hello World!>");
     }
 
     [VerifyTest]
@@ -343,7 +349,7 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(GreetingText(assembly) == "Hello Bob!");
+        GreetingText(assembly).Should().Be("Hello Bob!");
     }
 
     [VerifyTest]
@@ -365,12 +371,13 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(!result.Errors.Any());
-        Verify(
-            result.GeneratedSources.Values.Any(s =>
+        result.Errors.Any().Should().BeFalse();
+        result
+            .GeneratedSources.Values.Any(s =>
                 s.Contains("AddConnection(services, this._connection)")
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -391,7 +398,9 @@ public partial class ImportServicesTests
         var connectionType = Library().Assembly.GetType("ImportLibrary.Connection")!;
         var connection = assembly.BuildProvider().GetRequiredService(connectionType);
 
-        Verify((string)connectionType.GetProperty("Value")!.GetValue(connection)! == "Server=.");
+        ((string)connectionType.GetProperty("Value")!.GetValue(connection)!)
+            .Should()
+            .Be("Server=.");
     }
 
     [VerifyTest]
@@ -410,8 +419,8 @@ public partial class ImportServicesTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0035");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(diagnostic.GetMessage().Contains("connection"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().Should().Contain("connection");
     }
 
     [VerifyTest]
@@ -428,9 +437,9 @@ public partial class ImportServicesTests
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0032");
         var message = diagnostic.GetMessage();
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(message.Contains("ConfigureThing(IServiceCollection)"));
-        Verify(message.Contains("Address(IServiceCollection)"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        message.Should().Contain("ConfigureThing(IServiceCollection)");
+        message.Should().Contain("Address(IServiceCollection)");
     }
 
     [VerifyTest]
@@ -446,9 +455,9 @@ public partial class ImportServicesTests
 
         var message = Single(result.GeneratorDiagnostics, d => d.Id == "DM0032").GetMessage();
 
-        Verify(message.Contains("more than one Add method"));
-        Verify(message.Contains("AddFirst"));
-        Verify(message.Contains("AddSecond"));
+        message.Should().Contain("more than one Add method");
+        message.Should().Contain("AddFirst");
+        message.Should().Contain("AddSecond");
     }
 
     [VerifyTest]
@@ -464,8 +473,8 @@ public partial class ImportServicesTests
 
         var message = Single(result.GeneratorDiagnostics, d => d.Id == "DM0033").GetMessage();
 
-        Verify(message.Contains("AddNothing"));
-        Verify(message.Contains("AddGreeting"));
+        message.Should().Contain("AddNothing");
+        message.Should().Contain("AddGreeting");
     }
 
     [VerifyTest]
@@ -481,8 +490,8 @@ public partial class ImportServicesTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0034");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(diagnostic.GetMessage().Contains("AddConcrete(ServiceCollection)"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().Should().Contain("AddConcrete(ServiceCollection)");
     }
 
     [VerifyTest]
@@ -499,8 +508,8 @@ public partial class ImportServicesTests
 
         var message = Single(result.GeneratorDiagnostics, d => d.Id == "DM0036").GetMessage();
 
-        Verify(message.Contains("'name'"));
-        Verify(message.Contains("string"));
+        message.Should().Contain("'name'");
+        message.Should().Contain("string");
     }
 
     [VerifyTest]
@@ -522,9 +531,9 @@ public partial class ImportServicesTests
         var labelType = Library().Assembly.GetType("ImportLibrary.Label")!;
         var label = assembly.BuildProvider().GetRequiredService(labelType);
 
-        Verify(GreetingText(assembly) == "Hello Ann!");
-        Verify((string)labelType.GetProperty("Value")!.GetValue(label)! == "Ann");
-        Verify(assembly.Type("GreetingModule").GetProperties().Count(p => p.Name == "Name") == 1);
+        GreetingText(assembly).Should().Be("Hello Ann!");
+        ((string)labelType.GetProperty("Value")!.GetValue(label)!).Should().Be("Ann");
+        assembly.Type("GreetingModule").GetProperties().Count(p => p.Name == "Name").Should().Be(1);
     }
 
     [VerifyTest]
@@ -538,7 +547,7 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
 
         var assembly = Load(
             """
@@ -557,9 +566,9 @@ public partial class ImportServicesTests
             return module;
         }
 
-        Verify(Create("A").Equals(Create("A")));
-        Verify(Create("A").GetHashCode() == Create("A").GetHashCode());
-        Verify(!Create("A").Equals(Create("B")));
+        Create("A").Equals(Create("A")).Should().BeTrue();
+        Create("A").GetHashCode().Should().Be(Create("A").GetHashCode());
+        Create("A").Equals(Create("B")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -574,8 +583,8 @@ public partial class ImportServicesTests
         var development = Load(source, new ModuleEnvironment("development"));
         var production = Load(source, new ModuleEnvironment("Production"));
 
-        Verify(MarkerCount(development) == 1);
-        Verify(MarkerCount(production) == 0);
+        MarkerCount(development).Should().Be(1);
+        MarkerCount(production).Should().Be(0);
     }
 
     [VerifyTest]
@@ -589,6 +598,6 @@ public partial class ImportServicesTests
             """
         );
 
-        Verify(MarkerCount(assembly) == 1);
+        MarkerCount(assembly).Should().Be(1);
     }
 }

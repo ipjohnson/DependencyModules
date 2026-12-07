@@ -42,8 +42,8 @@ public partial class ModuleDeclarationTests
 
         var module = result.SourceContaining("Module.g.cs");
 
-        Verify(!module.Contains("newModule.Label"));
-        Verify(module.Contains("newModule.Host"));
+        module.Should().NotContain("newModule.Label");
+        module.Should().Contain("newModule.Host");
     }
 
     [VerifyTest]
@@ -64,8 +64,8 @@ public partial class ModuleDeclarationTests
 
         result.AssertNoErrors();
 
-        Verify(!result.SourceContaining("Module.g.cs").Contains("newModule.Size"));
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.SourceContaining("Module.g.cs").Should().NotContain("newModule.Size");
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -99,7 +99,7 @@ public partial class ModuleDeclarationTests
 
         result.AssertNoErrors();
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -119,8 +119,8 @@ public partial class ModuleDeclarationTests
 
         var module = result.SourceContaining("Module.g.cs");
 
-        Verify(module.Contains("override bool Equals"));
-        Verify(!module.Contains("override int GetHashCode"));
+        module.Should().Contain("override bool Equals");
+        module.Should().NotContain("override int GetHashCode");
     }
 
     [VerifyTest]
@@ -152,7 +152,11 @@ public partial class ModuleDeclarationTests
                 }
                 """;
 
-        Verify(!GeneratorTestHarness.Run(source).GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        GeneratorTestHarness
+            .Run(source)
+            .GeneratorDiagnostics.Any(d => d.Id == "DM0018")
+            .Should()
+            .BeFalse();
 
         var assembly = GeneratedAssembly.Create(source);
 
@@ -167,7 +171,10 @@ public partial class ModuleDeclarationTests
 
         var services = new ServiceCollection().AddModules(Module(firstHost), Module(secondHost));
 
-        Verify(services.Count(d => d.ServiceType == assembly.Type("AuditMarker")) == expectedLoads);
+        services
+            .Count(d => d.ServiceType == assembly.Type("AuditMarker"))
+            .Should()
+            .Be(expectedLoads);
     }
 
     [VerifyTest]
@@ -185,8 +192,8 @@ public partial class ModuleDeclarationTests
             """
         );
 
-        Verify(Single(result.Errors).Id == "DM0003");
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("ShopModule")));
+        Single(result.Errors).Id.Should().Be("DM0003");
+        result.GeneratedSources.Keys.Any(key => key.Contains("ShopModule")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -228,7 +235,7 @@ public partial class ModuleDeclarationTests
             """
         );
 
-        Verify(Single(result.Errors).Id == "DM0017");
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("ShopModule")));
+        Single(result.Errors).Id.Should().Be("DM0017");
+        result.GeneratedSources.Keys.Any(key => key.Contains("ShopModule")).Should().BeFalse();
     }
 }

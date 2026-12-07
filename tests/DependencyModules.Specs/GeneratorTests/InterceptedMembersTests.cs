@@ -23,7 +23,7 @@ public partial class InterceptedMembersTests
     {
         var calls = Run("[Intercept(typeof(CountingInterceptor))]");
 
-        Verify(calls.SequenceEqual(["Handle", "get_Name"]));
+        calls.Should().Equal(["Handle", "get_Name"]);
     }
 
     [VerifyTest]
@@ -33,7 +33,7 @@ public partial class InterceptedMembersTests
             "[Intercept(typeof(CountingInterceptor), Members = InterceptedMembers.Methods)]"
         );
 
-        Verify(calls.SequenceEqual(["Handle"]));
+        calls.Should().Equal(["Handle"]);
     }
 
     [VerifyTest]
@@ -43,7 +43,7 @@ public partial class InterceptedMembersTests
             "[Intercept(typeof(CountingInterceptor), Members = InterceptedMembers.Properties)]"
         );
 
-        Verify(calls.SequenceEqual(["get_Name"]));
+        calls.Should().Equal(["get_Name"]);
     }
 
     [VerifyTest]
@@ -54,7 +54,7 @@ public partial class InterceptedMembersTests
                 + "Members = InterceptedMembers.Methods | InterceptedMembers.Properties)]"
         );
 
-        Verify(calls.SequenceEqual(["Handle", "get_Name"]));
+        calls.Should().Equal(["Handle", "get_Name"]);
     }
 
     /// <summary>
@@ -70,8 +70,8 @@ public partial class InterceptedMembersTests
 
         var service = generated.BuildProvider().GetService(generated.Type("IHandler"))!;
 
-        Verify(service.GetType().Name == "Handler_Intercepted");
-        Verify(Equals(service.GetType().GetProperty("Name")!.GetValue(service), "named"));
+        service.GetType().Name.Should().Be("Handler_Intercepted");
+        service.GetType().GetProperty("Name")!.GetValue(service).Should().Be("named");
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ public partial class InterceptedMembersTests
             )
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0015"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0015").Should().BeFalse();
     }
 
     private static string[] Run(string attribute)

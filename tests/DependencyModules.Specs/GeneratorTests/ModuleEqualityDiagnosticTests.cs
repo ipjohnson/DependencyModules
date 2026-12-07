@@ -20,7 +20,7 @@ public partial class ModuleEqualityDiagnosticTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0018");
 
-        Verify(diagnostic.GetMessage().Contains("TestModule"));
+        diagnostic.GetMessage().Should().Contain("TestModule");
     }
 
     /// <summary>
@@ -33,7 +33,7 @@ public partial class ModuleEqualityDiagnosticTests
     {
         var result = Run("""public string Value => "A";""");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -41,7 +41,7 @@ public partial class ModuleEqualityDiagnosticTests
     {
         var result = Run("public string Value { get; } = \"A\";");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -49,7 +49,7 @@ public partial class ModuleEqualityDiagnosticTests
     {
         var result = Run("public static int Shared { get; set; }");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -57,7 +57,7 @@ public partial class ModuleEqualityDiagnosticTests
     {
         var result = Run("");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public partial class ModuleEqualityDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     /// <summary>A record gets its equality from the language, so it never faces the question.</summary>
@@ -98,7 +98,7 @@ public partial class ModuleEqualityDiagnosticTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0018"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0018").Should().BeFalse();
     }
 
     private static GeneratorResult Run(string body) =>

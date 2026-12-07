@@ -63,13 +63,12 @@ public partial class IgnoredDecoratorTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0025");
-        Verify(diagnostic.GetMessage().Contains("'LoggingClock'"));
-        Verify(diagnostic.GetMessage().Contains("no constructor that generated code can call"));
-        Verify(
-            !result.GeneratedSources.Values.Any(s =>
-                s.Contains("new global::TestNamespace.LoggingClock")
-            )
-        );
+        diagnostic.GetMessage().Should().Contain("'LoggingClock'");
+        diagnostic.GetMessage().Should().Contain("no constructor that generated code can call");
+        result
+            .GeneratedSources.Values.Any(s => s.Contains("new global::TestNamespace.LoggingClock"))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -92,7 +91,7 @@ public partial class IgnoredDecoratorTests
                 """
         );
 
-        Verify(Now(assembly) == "logged(now)");
+        Now(assembly).Should().Be("logged(now)");
     }
 
     [VerifyTest]
@@ -114,7 +113,7 @@ public partial class IgnoredDecoratorTests
                 """
         );
 
-        Verify(Now(assembly) == "NOW");
+        Now(assembly).Should().Be("NOW");
     }
 
     [VerifyTest]
@@ -133,7 +132,7 @@ public partial class IgnoredDecoratorTests
                 """
         );
 
-        Verify(Now(assembly) == "logged(now)");
+        Now(assembly).Should().Be("logged(now)");
     }
 
     [VerifyTest]
@@ -152,8 +151,8 @@ public partial class IgnoredDecoratorTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0025");
-        Verify(diagnostic.GetMessage().Contains("'Stopwatch'"));
-        Verify(diagnostic.GetMessage().Contains("no service to decorate"));
+        diagnostic.GetMessage().Should().Contain("'Stopwatch'");
+        diagnostic.GetMessage().Should().Contain("no service to decorate");
     }
 
     [VerifyTest]
@@ -177,8 +176,8 @@ public partial class IgnoredDecoratorTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0025");
-        Verify(diagnostic.GetMessage().Contains("'TimerClock'"));
-        Verify(diagnostic.GetMessage().Contains("'IClock'"));
+        diagnostic.GetMessage().Should().Contain("'TimerClock'");
+        diagnostic.GetMessage().Should().Contain("'IClock'");
     }
 
     [VerifyTest]
@@ -215,8 +214,8 @@ public partial class IgnoredDecoratorTests
         result.AssertNoErrors();
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0025");
-        Verify(diagnostic.GetMessage().Contains("'Swapped'"));
-        Verify(diagnostic.GetMessage().Contains("type parameters"));
+        diagnostic.GetMessage().Should().Contain("'Swapped'");
+        diagnostic.GetMessage().Should().Contain("type parameters");
     }
 
     [VerifyTest]
@@ -233,6 +232,6 @@ public partial class IgnoredDecoratorTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0025"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0025").Should().BeFalse();
     }
 }

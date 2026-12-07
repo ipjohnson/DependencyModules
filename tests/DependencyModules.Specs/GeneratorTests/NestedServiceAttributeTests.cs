@@ -36,17 +36,15 @@ public partial class NestedServiceAttributeTests
 
         var cache = assembly.Descriptor("ICache");
 
-        Verify(cache.Lifetime == ServiceLifetime.Singleton);
-        Verify(assembly.Descriptor("IEntry").Lifetime == ServiceLifetime.Transient);
+        cache.Lifetime.Should().Be(ServiceLifetime.Singleton);
+        assembly.Descriptor("IEntry").Lifetime.Should().Be(ServiceLifetime.Transient);
 
         var provider = assembly.BuildProvider();
 
-        Verify(
-            ReferenceEquals(
-                provider.GetRequiredService(assembly.Type("ICache")),
-                provider.GetRequiredService(assembly.Type("ICache"))
-            )
-        );
+        provider
+            .GetRequiredService(assembly.Type("ICache"))
+            .Should()
+            .BeSameAs(provider.GetRequiredService(assembly.Type("ICache")));
     }
 
     [VerifyTest]
@@ -76,7 +74,7 @@ public partial class NestedServiceAttributeTests
             """
         );
 
-        Verify(assembly.Descriptor("IStore").Lifetime == ServiceLifetime.Singleton);
-        Verify(assembly.Descriptor("IClock").Lifetime == ServiceLifetime.Scoped);
+        assembly.Descriptor("IStore").Lifetime.Should().Be(ServiceLifetime.Singleton);
+        assembly.Descriptor("IClock").Lifetime.Should().Be(ServiceLifetime.Scoped);
     }
 }

@@ -32,7 +32,7 @@ public partial class InterceptAttributeSpellingTests
     {
         var result = Run(attribute).AssertNoErrors();
 
-        Verify(string.Join(", ", result.GeneratedSources.Keys).Contains("Thing_Intercepted"));
+        string.Join(", ", result.GeneratedSources.Keys).Should().Contain("Thing_Intercepted");
     }
 
     [VerifyTest]
@@ -46,7 +46,7 @@ public partial class InterceptAttributeSpellingTests
     {
         var interceptors = Run(attribute).SourceContaining("Interceptors");
 
-        Verify(interceptors.Contains("Thing_Intercepted"));
+        interceptors.Should().Contain("Thing_Intercepted");
     }
 
     private static GeneratorResult Run(string attribute) =>
