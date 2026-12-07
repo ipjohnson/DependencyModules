@@ -19,19 +19,19 @@ public partial class TestExportAttributeTests
     [VerifyTest]
     public void DefaultsToTransient()
     {
-        Verify(new TestExportAttribute(typeof(IThing)).Lifetime == ServiceLifetime.Transient);
+        new TestExportAttribute(typeof(IThing)).Lifetime.Should().Be(ServiceLifetime.Transient);
     }
 
     [VerifyTest]
     public void DefaultsToNoSeparateImplementation()
     {
-        Verify(new TestExportAttribute(typeof(IThing)).Implementation is null);
+        new TestExportAttribute(typeof(IThing)).Implementation.Should().BeNull();
     }
 
     [VerifyTest]
     public void ExposesTheServiceItWasGiven()
     {
-        Verify(new TestExportAttribute(typeof(IThing)).Service == typeof(IThing));
+        new TestExportAttribute(typeof(IThing)).Service.Should().Be(typeof(IThing));
     }
 
     [VerifyTest]
@@ -49,9 +49,9 @@ public partial class TestExportAttributeTests
         var collection = Setup(attribute);
 
         var descriptor = Single(collection);
-        Verify(descriptor.Lifetime == lifetime);
-        Verify(descriptor.ServiceType == typeof(IThing));
-        Verify(descriptor.ImplementationType == typeof(Thing));
+        descriptor.Lifetime.Should().Be(lifetime);
+        descriptor.ServiceType.Should().Be(typeof(IThing));
+        descriptor.ImplementationType.Should().Be(typeof(Thing));
     }
 
     [VerifyTest]
@@ -60,8 +60,8 @@ public partial class TestExportAttributeTests
         var collection = Setup(new TestExportAttribute(typeof(Thing)));
 
         var descriptor = Single(collection);
-        Verify(descriptor.ServiceType == typeof(Thing));
-        Verify(descriptor.ImplementationType == typeof(Thing));
+        descriptor.ServiceType.Should().Be(typeof(Thing));
+        descriptor.ImplementationType.Should().Be(typeof(Thing));
     }
 
     [VerifyTest]
@@ -77,7 +77,7 @@ public partial class TestExportAttributeTests
 
         var provider = collection.BuildServiceProvider();
 
-        Verify(provider.GetService<IThing>()?.GetType() == typeof(OtherThing));
+        (provider.GetService<IThing>()?.GetType()).Should().Be(typeof(OtherThing));
     }
 
     /// <summary>
@@ -90,8 +90,8 @@ public partial class TestExportAttributeTests
     {
         object attribute = new TestExportAttribute(typeof(IThing));
 
-        Verify(attribute is ITestServiceSetupAttribute);
-        Verify(attribute is not ITestStartupAttribute);
+        attribute.Should().BeAssignableTo<ITestServiceSetupAttribute>();
+        (attribute is not ITestStartupAttribute).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -102,10 +102,10 @@ public partial class TestExportAttributeTests
             .Cast<AttributeUsageAttribute>()
             .Single();
 
-        Verify(usage.ValidOn.HasFlag(AttributeTargets.Assembly));
-        Verify(usage.ValidOn.HasFlag(AttributeTargets.Class));
-        Verify(usage.ValidOn.HasFlag(AttributeTargets.Method));
-        Verify(usage.AllowMultiple);
+        usage.ValidOn.HasFlag(AttributeTargets.Assembly).Should().BeTrue();
+        usage.ValidOn.HasFlag(AttributeTargets.Class).Should().BeTrue();
+        usage.ValidOn.HasFlag(AttributeTargets.Method).Should().BeTrue();
+        usage.AllowMultiple.Should().BeTrue();
     }
 
     /// <summary>

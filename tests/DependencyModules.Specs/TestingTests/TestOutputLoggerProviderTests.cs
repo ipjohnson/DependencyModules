@@ -49,7 +49,7 @@ public partial class TestOutputLoggerProviderTests
             .CreateLogger("Shop.OrderService")
             .LogInformation(new EventId(7), "Order {Id} accepted", 42);
 
-        Verify(test.Lines.SequenceEqual(["info: Shop.OrderService[7] Order 42 accepted"]));
+        test.Lines.Should().Equal(["info: Shop.OrderService[7] Order 42 accepted"]);
     }
 
     [VerifyTest]
@@ -65,7 +65,7 @@ public partial class TestOutputLoggerProviderTests
 
         new TestOutputLoggerProvider(test).CreateLogger("Category").Log(level, "message");
 
-        Verify(test.Lines.SequenceEqual([$"{name}: Category[0] message"]));
+        test.Lines.Should().Equal([$"{name}: Category[0] message"]);
     }
 
     [VerifyTest]
@@ -76,9 +76,7 @@ public partial class TestOutputLoggerProviderTests
 
         new TestOutputLoggerProvider(test).CreateLogger("Category").LogError(exception, "failed");
 
-        Verify(
-            test.Lines.SequenceEqual(["fail: Category[0] failed" + Environment.NewLine + exception])
-        );
+        test.Lines.Should().Equal(["fail: Category[0] failed" + Environment.NewLine + exception]);
     }
 
     [VerifyTest]
@@ -89,8 +87,8 @@ public partial class TestOutputLoggerProviderTests
 
         logger.Log(LogLevel.None, "message");
 
-        Verify(!logger.IsEnabled(LogLevel.None));
-        Verify(test.Lines.Count == 0);
+        logger.IsEnabled(LogLevel.None).Should().BeFalse();
+        test.Lines.Should().BeEmpty();
     }
 
     [VerifyTest]
@@ -100,7 +98,7 @@ public partial class TestOutputLoggerProviderTests
 
         new TestOutputLoggerProvider(test).CreateLogger("Category").LogInformation("");
 
-        Verify(test.Lines.Count == 0);
+        test.Lines.Should().BeEmpty();
     }
 
     /// <summary>
@@ -114,7 +112,7 @@ public partial class TestOutputLoggerProviderTests
 
         new TestOutputLoggerProvider(test).CreateLogger("Category").LogInformation("message");
 
-        Verify(test.Lines.Count == 0);
+        test.Lines.Should().BeEmpty();
     }
 
     [VerifyTest]
@@ -128,6 +126,6 @@ public partial class TestOutputLoggerProviderTests
             logger.LogInformation("message");
         }
 
-        Verify(test.Lines.SequenceEqual(["info: Category[0] message"]));
+        test.Lines.Should().Equal(["info: Category[0] message"]);
     }
 }

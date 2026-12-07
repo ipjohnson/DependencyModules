@@ -41,7 +41,7 @@ public partial class AttributeUtilityTests
         var attribute = Method(nameof(WithClassAttribute.MethodWithItsOwn))
             .GetTestAttribute<MarkerAttribute>();
 
-        Verify(attribute?.Source == "method");
+        (attribute?.Source).Should().Be("method");
     }
 
     [VerifyTest]
@@ -50,16 +50,16 @@ public partial class AttributeUtilityTests
         var attribute = Method(nameof(WithClassAttribute.MethodWithout))
             .GetTestAttribute<MarkerAttribute>();
 
-        Verify(attribute?.Source == "class");
+        (attribute?.Source).Should().Be("class");
     }
 
     [VerifyTest]
     public void GetTestAttribute_ReturnsNullWhenNothingMatches()
     {
-        Verify(
-            Method(nameof(WithClassAttribute.MethodWithout)).GetTestAttribute<UnusedAttribute>()
-                == null
-        );
+        Method(nameof(WithClassAttribute.MethodWithout))
+            .GetTestAttribute<UnusedAttribute>()
+            .Should()
+            .BeNull();
     }
 
     [VerifyTest]
@@ -68,7 +68,7 @@ public partial class AttributeUtilityTests
         var attribute = Parameter(nameof(WithClassAttribute.MethodWithParameterAttribute))
             .GetTestAttribute<MarkerAttribute>();
 
-        Verify(attribute?.Source == "parameter");
+        (attribute?.Source).Should().Be("parameter");
     }
 
     [VerifyTest]
@@ -77,7 +77,7 @@ public partial class AttributeUtilityTests
         var attribute = Parameter(nameof(WithClassAttribute.MethodWithItsOwn))
             .GetTestAttribute<MarkerAttribute>();
 
-        Verify(attribute?.Source == "method");
+        (attribute?.Source).Should().Be("method");
     }
 
     [VerifyTest]
@@ -86,16 +86,16 @@ public partial class AttributeUtilityTests
         var attribute = Parameter(nameof(WithClassAttribute.MethodWithout))
             .GetTestAttribute<MarkerAttribute>();
 
-        Verify(attribute?.Source == "class");
+        (attribute?.Source).Should().Be("class");
     }
 
     [VerifyTest]
     public void GetTestAttribute_OnAParameter_ReturnsNullWhenNothingMatches()
     {
-        Verify(
-            Parameter(nameof(WithClassAttribute.MethodWithout)).GetTestAttribute<UnusedAttribute>()
-                == null
-        );
+        Parameter(nameof(WithClassAttribute.MethodWithout))
+            .GetTestAttribute<UnusedAttribute>()
+            .Should()
+            .BeNull();
     }
 
     [VerifyTest]
@@ -106,7 +106,7 @@ public partial class AttributeUtilityTests
             .Select(attribute => attribute.Source)
             .ToArray();
 
-        Verify(sources.SequenceEqual(["class", "method"]));
+        sources.Should().Equal(["class", "method"]);
     }
 
     [VerifyTest]
@@ -117,17 +117,16 @@ public partial class AttributeUtilityTests
             .Select(attribute => attribute.Source)
             .ToArray();
 
-        Verify(sources.SequenceEqual(["class"]));
+        sources.Should().Equal(["class"]);
     }
 
     [VerifyTest]
     public void GetTestAttributes_ReturnsEmptyWhenNothingMatches()
     {
-        Verify(
-            !Method(nameof(WithClassAttribute.MethodWithout))
-                .GetTestAttributes<UnusedAttribute>()
-                .Any()
-        );
+        Method(nameof(WithClassAttribute.MethodWithout))
+            .GetTestAttributes<UnusedAttribute>()
+            .Should()
+            .BeEmpty();
     }
 
     [VerifyTest]
@@ -138,16 +137,15 @@ public partial class AttributeUtilityTests
             .Select(attribute => attribute.Source)
             .ToArray();
 
-        Verify(sources.SequenceEqual(["class", "parameter"]));
+        sources.Should().Equal(["class", "parameter"]);
     }
 
     [VerifyTest]
     public void GetTestAttributes_OnAParameter_ReturnsEmptyWhenNothingMatches()
     {
-        Verify(
-            !Parameter(nameof(WithClassAttribute.MethodWithout))
-                .GetTestAttributes<UnusedAttribute>()
-                .Any()
-        );
+        Parameter(nameof(WithClassAttribute.MethodWithout))
+            .GetTestAttributes<UnusedAttribute>()
+            .Should()
+            .BeEmpty();
     }
 }

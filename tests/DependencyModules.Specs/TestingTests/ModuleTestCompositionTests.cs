@@ -59,13 +59,14 @@ public partial class ModuleTestCompositionTests
         var parameter = registered.IndexOf(typeof(ParameterMarker));
         var overridden = registered.LastIndexOf(typeof(IThing));
 
-        Verify(source >= 0 && source < current);
-        Verify(current < environment);
-        Verify(environment < module);
-        Verify(module < mock);
-        Verify(mock < setup);
-        Verify(setup < parameter);
-        Verify(parameter < overridden);
+        source.Should().BeGreaterThanOrEqualTo(0);
+        source.Should().BeLessThan(current);
+        current.Should().BeLessThan(environment);
+        environment.Should().BeLessThan(module);
+        module.Should().BeLessThan(mock);
+        mock.Should().BeLessThan(setup);
+        setup.Should().BeLessThan(parameter);
+        parameter.Should().BeLessThan(overridden);
     }
 
     /// <summary>
@@ -82,8 +83,10 @@ public partial class ModuleTestCompositionTests
             modules: [thing, other]
         );
 
-        Verify(container.Services.GetService<IThing>()?.GetType() == LoadedWinner(other, thing));
-        Verify(LoadedWinner(other, thing) != LoadedWinner(thing, other));
+        (container.Services.GetService<IThing>()?.GetType())
+            .Should()
+            .Be(LoadedWinner(other, thing));
+        LoadedWinner(other, thing).Should().NotBe(LoadedWinner(thing, other));
     }
 
     [VerifyTest]
@@ -102,8 +105,10 @@ public partial class ModuleTestCompositionTests
             modules: [module]
         );
 
-        Verify(module.Observed?.EnvironmentName == "Narrow");
-        Verify(container.Services.GetService<IModuleEnvironment>()?.EnvironmentName == "Narrow");
+        (module.Observed?.EnvironmentName).Should().Be("Narrow");
+        (container.Services.GetService<IModuleEnvironment>()?.EnvironmentName)
+            .Should()
+            .Be("Narrow");
     }
 
     [VerifyTest]
@@ -116,7 +121,11 @@ public partial class ModuleTestCompositionTests
             services: services
         );
 
-        Verify(services.All(d => d.ServiceType != typeof(IModuleEnvironment)));
+        services
+            .Select(d => d.ServiceType)
+            .ToList()
+            .Should()
+            .NotContain(typeof(IModuleEnvironment));
     }
 
     [VerifyTest]
@@ -130,7 +139,7 @@ public partial class ModuleTestCompositionTests
             modules: [new ServiceModule(s => s.AddSingleton<IThing, Other>())]
         );
 
-        Verify(container.Services.GetService<IThing>() is Thing);
+        container.Services.GetService<IThing>().Should().BeAssignableTo<Thing>();
     }
 
     /// <summary>
@@ -147,7 +156,7 @@ public partial class ModuleTestCompositionTests
             )
         );
 
-        Verify(container.Services.GetService<IThing>() is Thing);
+        container.Services.GetService<IThing>().Should().BeAssignableTo<Thing>();
     }
 
     [VerifyTest]
@@ -163,7 +172,7 @@ public partial class ModuleTestCompositionTests
             overrides: [new TestServiceOverride(typeof(IThing), instance, null)]
         );
 
-        Verify(ReferenceEquals(container.Services.GetService<IThing>(), instance));
+        container.Services.GetService<IThing>().Should().BeSameAs(instance);
     }
 
     [VerifyTest]
@@ -176,8 +185,8 @@ public partial class ModuleTestCompositionTests
             overrides: [new TestServiceOverride(typeof(IThing), instance, "k")]
         );
 
-        Verify(container.Services.GetService<IThing>() is null);
-        Verify(ReferenceEquals(container.Resolve(typeof(IThing), "k"), instance));
+        container.Services.GetService<IThing>().Should().BeNull();
+        container.Resolve(typeof(IThing), "k").Should().BeSameAs(instance);
     }
 
     /// <summary>
@@ -197,9 +206,9 @@ public partial class ModuleTestCompositionTests
         var arguments = await container.ResolveArgumentsAsync([]);
         var parameter = MethodOf(nameof(Samples.Mocked)).GetParameters()[0];
 
-        Verify(ReferenceEquals(Single(arguments), instance));
-        Verify(await container.GetParameterValueAsync(parameter) is null);
-        Verify(ReferenceEquals(container.Resolve(parameter), instance));
+        Single(arguments).Should().BeSameAs(instance);
+        (await container.GetParameterValueAsync(parameter)).Should().BeNull();
+        container.Resolve(parameter).Should().BeSameAs(instance);
     }
 
     [VerifyTest]
@@ -212,7 +221,7 @@ public partial class ModuleTestCompositionTests
             overrides: [new TestServiceOverride(typeof(IThing), instance, "k")]
         );
 
-        Verify(ReferenceEquals(Single(await container.ResolveArgumentsAsync([])), instance));
+        Single(await container.ResolveArgumentsAsync([])).Should().BeSameAs(instance);
 
         var exception = await ThrowsAsync<Exception>(async () =>
             await Build(
@@ -221,7 +230,7 @@ public partial class ModuleTestCompositionTests
             )
         );
 
-        Verify(exception.Message.Contains("Mock library not found"));
+        exception.Message.Should().Contain("Mock library not found");
     }
 
     [VerifyTest]
@@ -237,9 +246,9 @@ public partial class ModuleTestCompositionTests
 
         var parameter = MethodOf(nameof(Samples.Supplied)).GetParameters()[0];
 
-        Verify((string?)Single(await container.ResolveArgumentsAsync([])) == "supplied");
-        Verify((string?)await container.GetParameterValueAsync(parameter) == "supplied");
-        Verify(services.Any(d => d.ServiceType == typeof(ParameterMarker)));
+        ((string?)Single(await container.ResolveArgumentsAsync([]))).Should().Be("supplied");
+        ((string?)await container.GetParameterValueAsync(parameter)).Should().Be("supplied");
+        services.Select(d => d.ServiceType).ToList().Should().Contain(typeof(ParameterMarker));
     }
 
     [VerifyTest]
@@ -255,8 +264,8 @@ public partial class ModuleTestCompositionTests
             )
         );
 
-        Verify(exception.ParamName == "overrides");
-        Verify(services.Count == 0);
+        exception.ParamName.Should().Be("overrides");
+        services.Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -270,8 +279,8 @@ public partial class ModuleTestCompositionTests
             currentTest: currentTest
         );
 
-        Verify(ReferenceEquals(container.Services.GetService<ICurrentTestProvider>(), currentTest));
-        Verify(ReferenceEquals(CurrentTest.Provider, before));
+        container.Services.GetService<ICurrentTestProvider>().Should().BeSameAs(currentTest);
+        CurrentTest.Provider.Should().BeSameAs(before);
     }
 
     [VerifyTest]
@@ -279,7 +288,7 @@ public partial class ModuleTestCompositionTests
     {
         await using var container = await Build(Context(nameof(Samples.NoParameters)));
 
-        Verify(container.Services.GetService<ICurrentTestProvider>() is null);
+        container.Services.GetService<ICurrentTestProvider>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -317,7 +326,7 @@ public partial class ModuleTestCompositionTests
             )
         );
 
-        Verify(ReferenceEquals(started, container.Services));
+        started.Should().BeSameAs(container.Services);
     }
 
     /// <summary>
@@ -343,12 +352,12 @@ public partial class ModuleTestCompositionTests
         var second = built.GetRequiredService<Tracked>();
 
         VerifyEquivalent(log.ToArray(), ["build", "startup", "build", "startup"]);
-        Verify(!ReferenceEquals(first, second));
+        first.Should().NotBeSameAs(second);
 
         await container.DisposeAsync();
 
-        Verify(first.Disposed);
-        Verify(second.Disposed);
+        first.Disposed.Should().BeTrue();
+        second.Disposed.Should().BeTrue();
     }
 
     /// <summary>
@@ -366,12 +375,10 @@ public partial class ModuleTestCompositionTests
             .Services.GetRequiredService<ITestContainerSource>()
             .CreateAsync();
 
-        Verify(
-            ReferenceEquals(
-                built.GetRequiredService<Store>(),
-                container.Services.GetRequiredService<Store>()
-            )
-        );
+        built
+            .GetRequiredService<Store>()
+            .Should()
+            .BeSameAs(container.Services.GetRequiredService<Store>());
     }
 
     [VerifyTest]
@@ -396,8 +403,8 @@ public partial class ModuleTestCompositionTests
             )
         );
 
-        Verify(exception.Message == "startup");
-        Verify(tracked is { Disposed: true });
+        exception.Message.Should().Be("startup");
+        (tracked is { Disposed: true }).Should().BeTrue();
     }
 
     /// <summary>
@@ -419,7 +426,7 @@ public partial class ModuleTestCompositionTests
             )
         );
 
-        Verify(exception.Message == "startup");
+        exception.Message.Should().Be("startup");
     }
 
     [VerifyTest]
@@ -438,7 +445,7 @@ public partial class ModuleTestCompositionTests
             )
         );
 
-        Verify(exception.Message == "setup");
+        exception.Message.Should().Be("setup");
     }
 
     [VerifyTest]
@@ -456,9 +463,9 @@ public partial class ModuleTestCompositionTests
             await container.DisposeAsync()
         );
 
-        Verify(exception.InnerExceptions.Count == 2);
-        Verify(((ThrowingDisposalProvider)built).DisposeCalled);
-        Verify(((ThrowingDisposalProvider)container.Services).DisposeCalled);
+        exception.InnerExceptions.Count.Should().Be(2);
+        ((ThrowingDisposalProvider)built).DisposeCalled.Should().BeTrue();
+        ((ThrowingDisposalProvider)container.Services).DisposeCalled.Should().BeTrue();
 
         // Everything was disposed once. A second call has nothing left to dispose.
         await container.DisposeAsync();
@@ -475,7 +482,7 @@ public partial class ModuleTestCompositionTests
             await container.DisposeAsync()
         );
 
-        Verify(exception.Message == "dispose");
+        exception.Message.Should().Be("dispose");
     }
 
     [VerifyTest]
@@ -488,10 +495,10 @@ public partial class ModuleTestCompositionTests
 
         var arguments = await container.ResolveArgumentsAsync([7]);
 
-        Verify(arguments.Length == 3);
-        Verify((int?)arguments[0] == 7);
-        Verify(arguments[1] is Thing);
-        Verify(ReferenceEquals(arguments[2], container.Services));
+        arguments.Length.Should().Be(3);
+        ((int?)arguments[0]).Should().Be(7);
+        arguments[1].Should().BeAssignableTo<Thing>();
+        arguments[2].Should().BeSameAs(container.Services);
     }
 
     [VerifyTest]
@@ -513,20 +520,20 @@ public partial class ModuleTestCompositionTests
 
         var parameters = MethodOf(nameof(Samples.Resolvable)).GetParameters();
 
-        Verify(ReferenceEquals(container.Resolve(parameters[0]), container.Services));
-        Verify(container.Resolve(parameters[1]) is Thing);
-        Verify(ReferenceEquals(container.Resolve(parameters[2]), keyed));
+        container.Resolve(parameters[0]).Should().BeSameAs(container.Services);
+        container.Resolve(parameters[1]).Should().BeAssignableTo<Thing>();
+        container.Resolve(parameters[2]).Should().BeSameAs(keyed);
         var constructed = (NeedsAValue)container.Resolve(parameters[3])!;
 
-        Verify(constructed.Text == "text");
-        Verify(constructed.Thing is Thing);
-        Verify(container.Resolve(parameters[4]) is null);
-        Verify(container.Resolve(parameters[5]) is null);
+        constructed.Text.Should().Be("text");
+        constructed.Thing.Should().BeAssignableTo<Thing>();
+        container.Resolve(parameters[4]).Should().BeNull();
+        container.Resolve(parameters[5]).Should().BeNull();
 
-        Verify(container.Resolve(typeof(IThing), null) is Thing);
-        Verify(ReferenceEquals(container.Resolve(typeof(IThing), "k"), keyed));
-        Verify(container.Resolve(typeof(IThing), "missing") is null);
-        Verify(container.Resolve(typeof(IOther), null) is null);
+        container.Resolve(typeof(IThing), null).Should().BeAssignableTo<Thing>();
+        container.Resolve(typeof(IThing), "k").Should().BeSameAs(keyed);
+        container.Resolve(typeof(IThing), "missing").Should().BeNull();
+        container.Resolve(typeof(IOther), null).Should().BeNull();
     }
 
     [VerifyTest]
@@ -553,9 +560,9 @@ public partial class ModuleTestCompositionTests
             ]
         );
 
-        Verify(scope.Services.GetService<IThing>() is Other);
-        Verify(scope.Services.GetService<Store>() is not null);
-        Verify(scope.Services.GetService<ITestContainerSource>() is null);
+        scope.Services.GetService<IThing>().Should().BeAssignableTo<Other>();
+        scope.Services.GetService<Store>().Should().NotBeNull();
+        scope.Services.GetService<ITestContainerSource>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -570,7 +577,7 @@ public partial class ModuleTestCompositionTests
             []
         );
 
-        Verify(scope.Services.GetService<IThing>()?.GetType() == LoadedWinner(other, thing));
+        (scope.Services.GetService<IThing>()?.GetType()).Should().Be(LoadedWinner(other, thing));
     }
 
     [VerifyTest]
@@ -590,7 +597,7 @@ public partial class ModuleTestCompositionTests
         await ThrowsAsync<InvalidOperationException>(async () =>
             await scope.GetParameterValueAsync(parameter)
         );
-        Verify(scope.Resolve(parameter) is null);
+        scope.Resolve(parameter).Should().BeNull();
     }
 
     /// <summary>
@@ -631,11 +638,11 @@ public partial class ModuleTestCompositionTests
             secondThing = (IThing)arguments[1]!;
         }
 
-        Verify(ReferenceEquals(first, second));
-        Verify(!ReferenceEquals(firstThing, secondThing));
+        first.Should().BeSameAs(second);
+        firstThing.Should().NotBeSameAs(secondThing);
 
         // The children registered the instance, so they did not dispose it.
-        Verify(!first.Disposed);
+        first.Disposed.Should().BeFalse();
     }
 
     [VerifyTest]
@@ -662,15 +669,10 @@ public partial class ModuleTestCompositionTests
         await using var second = await Build(Context(nameof(Samples.NoParameters)), parent: parent);
 
         // The export is transient, so the parent itself returns a new instance on each call.
-        Verify(child.Services.GetService<IThing>() is Thing);
-        Verify(
-            ReferenceEquals(
-                child.Services.GetService<IThing>(),
-                second.Services.GetService<IThing>()
-            )
-        );
-        Verify(parent.Services.GetService<IOther>() is null);
-        Verify(child.Services.GetService<IOther>() is Other);
+        child.Services.GetService<IThing>().Should().BeAssignableTo<Thing>();
+        child.Services.GetService<IThing>().Should().BeSameAs(second.Services.GetService<IThing>());
+        parent.Services.GetService<IOther>().Should().BeNull();
+        child.Services.GetService<IOther>().Should().BeAssignableTo<Other>();
     }
 
     [VerifyTest]
@@ -693,9 +695,9 @@ public partial class ModuleTestCompositionTests
 
         var store = Single(await first.ResolveArgumentsAsync([]));
 
-        Verify(store is Store);
-        Verify(ReferenceEquals(store, Single(await second.ResolveArgumentsAsync([]))));
-        Verify(first.Services.GetService<Store>() is null);
+        store.Should().BeAssignableTo<Store>();
+        Single(await second.ResolveArgumentsAsync([])).Should().BeSameAs(store);
+        first.Services.GetService<Store>().Should().BeNull();
     }
 
     [VerifyTest]
@@ -713,12 +715,10 @@ public partial class ModuleTestCompositionTests
             parent: parent
         );
 
-        Verify(
-            !ReferenceEquals(
-                child.Services.GetService<Store>(),
-                parent.Services.GetService<Store>()
-            )
-        );
+        child
+            .Services.GetService<Store>()
+            .Should()
+            .NotBeSameAs(parent.Services.GetService<Store>());
     }
 
     [VerifyTest]
@@ -738,7 +738,7 @@ public partial class ModuleTestCompositionTests
             parent: parent
         );
 
-        Verify(ReferenceEquals(child.Services.GetService<Store>(), instance));
+        child.Services.GetService<Store>().Should().BeSameAs(instance);
     }
 
     [VerifyTest]
@@ -756,7 +756,7 @@ public partial class ModuleTestCompositionTests
             parent: parent
         );
 
-        Verify(child.Services.GetService<Store>() is not null);
+        child.Services.GetService<Store>().Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -767,8 +767,8 @@ public partial class ModuleTestCompositionTests
 
         var context = new TestMethodContext(method, attributes);
 
-        Verify(ReferenceEquals(context.Method, method));
-        Verify(ReferenceEquals(context.Attributes, attributes));
+        context.Method.Should().BeSameAs(method);
+        ReferenceEquals(context.Attributes, attributes).Should().BeTrue();
         Throws<ArgumentNullException>(() => new TestMethodContext(null!, attributes));
         Throws<ArgumentNullException>(() => new TestMethodContext(method, null!));
     }

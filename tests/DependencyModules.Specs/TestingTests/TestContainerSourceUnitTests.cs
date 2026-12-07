@@ -72,7 +72,7 @@ public partial class TestContainerSourceUnitTests
         var first = await harness.Source.CreateAsync();
         var second = await harness.Source.CreateAsync();
 
-        Verify(harness.Tracked.SequenceEqual([first, second]));
+        harness.Tracked.Should().Equal([first, second]);
     }
 
     /// <summary>
@@ -86,7 +86,7 @@ public partial class TestContainerSourceUnitTests
         var first = await harness.Source.CreateAsync();
         var second = await harness.Source.CreateAsync();
 
-        Verify(harness.Started.SequenceEqual([first, second]));
+        harness.Started.Should().Equal([first, second]);
     }
 
     /// <summary>
@@ -103,13 +103,13 @@ public partial class TestContainerSourceUnitTests
         var first = await harness.Source.CreateAsync();
         var second = await harness.Source.CreateAsync();
 
-        Verify(ReferenceEquals(tracked, first.GetRequiredService<Tracked>()));
-        Verify(ReferenceEquals(tracked, second.GetRequiredService<Tracked>()));
+        first.GetRequiredService<Tracked>().Should().BeSameAs(tracked);
+        second.GetRequiredService<Tracked>().Should().BeSameAs(tracked);
 
         ((IDisposable)first).Dispose();
         ((IDisposable)second).Dispose();
 
-        Verify(tracked.Disposals == 0);
+        tracked.Disposals.Should().Be(0);
     }
 
     /// <summary>
@@ -130,8 +130,8 @@ public partial class TestContainerSourceUnitTests
 
         var built = await harness.Source.CreateAsync();
 
-        Verify(built.GetServices<IThing>().Count() == 2);
-        Verify(built.GetServices<IThing>().SequenceEqual(harness.Pin.GetServices<IThing>()));
+        built.GetServices<IThing>().Should().HaveCount(2);
+        built.GetServices<IThing>().Should().Equal(harness.Pin.GetServices<IThing>());
     }
 
     /// <summary>
@@ -153,14 +153,12 @@ public partial class TestContainerSourceUnitTests
 
         var built = await harness.Source.CreateAsync();
 
-        Verify(
-            ReferenceEquals(
-                harness.Pin.GetRequiredService<IThing>(),
-                built.GetRequiredService<IThing>()
-            )
-        );
-        Verify(built.GetRequiredKeyedService<IThing>("before") is not null);
-        Verify(built.GetRequiredKeyedService<IThing>("after") is not null);
+        built
+            .GetRequiredService<IThing>()
+            .Should()
+            .BeSameAs(harness.Pin.GetRequiredService<IThing>());
+        built.GetRequiredKeyedService<IThing>("before").Should().NotBeNull();
+        built.GetRequiredKeyedService<IThing>("after").Should().NotBeNull();
     }
 
     /// <summary>
@@ -183,9 +181,9 @@ public partial class TestContainerSourceUnitTests
             await harness.Source.CreateAsync()
         );
 
-        Verify(refused.Message.Contains(typeof(IThing).FullName!));
-        Verify(refused.Message.Contains("cannot build it"));
-        Verify(refused.InnerException?.Message == "cannot build it");
+        refused.Message.Should().Contain(typeof(IThing).FullName!);
+        refused.Message.Should().Contain("cannot build it");
+        (refused.InnerException?.Message).Should().Be("cannot build it");
     }
 
     /// <summary>
@@ -196,8 +194,8 @@ public partial class TestContainerSourceUnitTests
     {
         var harness = new Harness(services => services.AddSingleton<IThing, Thing>());
 
-        Verify(harness.Tracked.Count == 0);
-        Verify(harness.Started.Count == 0);
+        harness.Tracked.Should().BeEmpty();
+        harness.Started.Should().BeEmpty();
     }
 
     /// <summary>
@@ -213,7 +211,7 @@ public partial class TestContainerSourceUnitTests
             await source.CreateAsync()
         );
 
-        Verify(refused.Message.Contains("never initialized"));
+        refused.Message.Should().Contain("never initialized");
     }
 
     /// <summary>
@@ -243,13 +241,13 @@ public partial class TestContainerSourceUnitTests
 
         var built = await harness.Source.CreateAsync();
 
-        Verify(built.GetRequiredService<IThing>() is not null);
+        built.GetRequiredService<IThing>().Should().NotBeNull();
 
         var refused = ThrowsExactly<InvalidOperationException>(() =>
             built.GetRequiredService<string>()
         );
 
-        Verify(refused.Message == "name the fix");
+        refused.Message.Should().Be("name the fix");
     }
 
     /// <summary>
@@ -268,7 +266,7 @@ public partial class TestContainerSourceUnitTests
 
         var built = await harness.Source.CreateAsync();
 
-        Verify(built.GetRequiredService<IThing>() is not null);
-        Verify(built.GetService<Uri>() is null);
+        built.GetRequiredService<IThing>().Should().NotBeNull();
+        built.GetService<Uri>().Should().BeNull();
     }
 }
