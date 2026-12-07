@@ -205,7 +205,7 @@ public partial class ImportServicesTests
             """
         );
 
-        result.Errors.Any().Should().BeFalse();
+        result.Errors.Should().BeEmpty();
         result
             .GeneratedSources.Values.Any(s => s.Contains("ConfigureGreeting(services)"))
             .Should()
@@ -371,7 +371,7 @@ public partial class ImportServicesTests
             """
         );
 
-        result.Errors.Any().Should().BeFalse();
+        result.Errors.Should().BeEmpty();
         result
             .GeneratedSources.Values.Any(s =>
                 s.Contains("AddConnection(services, this._connection)")

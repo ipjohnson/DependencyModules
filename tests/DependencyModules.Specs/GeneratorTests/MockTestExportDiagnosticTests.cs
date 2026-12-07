@@ -210,7 +210,7 @@ public partial class MockTestExportDiagnosticTests
             d => d.Id == "DM0021"
         );
 
-        verificationGlueResult.Errors.Any().Should().BeFalse();
+        verificationGlueResult.Errors.Should().BeEmpty();
         var reportedText = verificationGlue
             .Location.SourceTree!.GetText()
             .ToString(verificationGlue.Location.SourceSpan);
@@ -234,7 +234,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        result.Errors.Any().Should().BeFalse();
+        result.Errors.Should().BeEmpty();
         Single(result.GeneratorDiagnostics, d => d.Id == "DM0021");
     }
 
@@ -248,7 +248,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        result.Errors.Any().Should().BeFalse();
+        result.Errors.Should().BeEmpty();
         result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
@@ -262,7 +262,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        result.Errors.Any().Should().BeFalse();
+        result.Errors.Should().BeEmpty();
         result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
@@ -283,7 +283,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        result.Errors.Any().Should().BeFalse();
+        result.Errors.Should().BeEmpty();
         result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
@@ -317,7 +317,7 @@ public partial class MockTestExportDiagnosticTests
             """
         );
 
-        result.Errors.Any().Should().BeFalse();
+        result.Errors.Should().BeEmpty();
         result.GeneratorDiagnostics.Any(d => d.Id == "DM0021").Should().BeFalse();
     }
 
