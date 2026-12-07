@@ -28,9 +28,9 @@ public partial class DependencyRegistryTests
         var collection = new ServiceCollection();
         DependencyRegistry<OrderMarker>.ApplyServices(collection);
 
-        Verify(collection.Count == 2);
-        Verify(collection[0].ImplementationType == typeof(Thing));
-        Verify(collection[1].ImplementationType == typeof(OtherThing));
+        collection.Count.Should().Be(2);
+        collection[0].ImplementationType.Should().Be(typeof(Thing));
+        collection[1].ImplementationType.Should().Be(typeof(OtherThing));
     }
 
     private class OrderMarker;
@@ -45,7 +45,7 @@ public partial class DependencyRegistryTests
         var collection = new ServiceCollection();
         DependencyRegistry<IsolationMarkerB>.ApplyServices(collection);
 
-        Verify(collection.Count == 0);
+        collection.Count.Should().Be(0);
     }
 
     private class IsolationMarkerA;
@@ -61,9 +61,9 @@ public partial class DependencyRegistryTests
         DependencyRegistry<FactoryMarker>.ApplyServices(collection);
 
         var descriptor = Single(collection);
-        Verify(descriptor.Lifetime == ServiceLifetime.Scoped);
-        Verify(descriptor.ServiceType == typeof(Thing));
-        Verify(descriptor.ImplementationFactory is not null);
+        descriptor.Lifetime.Should().Be(ServiceLifetime.Scoped);
+        descriptor.ServiceType.Should().Be(typeof(Thing));
+        descriptor.ImplementationFactory.Should().NotBeNull();
     }
 
     private class FactoryMarker;
@@ -81,10 +81,10 @@ public partial class DependencyRegistryTests
         DependencyRegistry<KeyedMarker>.ApplyServices(collection);
 
         var descriptor = Single(collection);
-        Verify(descriptor.IsKeyedService);
-        Verify(Equals(descriptor.ServiceKey, "the-key"));
-        Verify(descriptor.Lifetime == ServiceLifetime.Singleton);
-        Verify(descriptor.KeyedImplementationType == typeof(Thing));
+        descriptor.IsKeyedService.Should().BeTrue();
+        Equals(descriptor.ServiceKey, "the-key").Should().BeTrue();
+        descriptor.Lifetime.Should().Be(ServiceLifetime.Singleton);
+        descriptor.KeyedImplementationType.Should().Be(typeof(Thing));
     }
 
     private class KeyedMarker;
@@ -105,7 +105,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<OrderedDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        Verify(applied.SequenceEqual(["first", "second", "third"]));
+        applied.SequenceEqual(["first", "second", "third"]).Should().BeTrue();
     }
 
     private class OrderedDecoratorMarker;
@@ -120,7 +120,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<UnorderedDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        Verify(applied.SequenceEqual(["first", "second"]));
+        applied.SequenceEqual(["first", "second"]).Should().BeTrue();
     }
 
     private class UnorderedDecoratorMarker;
@@ -140,7 +140,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<StableDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        Verify(applied.SequenceEqual(["first", "second", "third"]));
+        applied.SequenceEqual(["first", "second", "third"]).Should().BeTrue();
     }
 
     private class StableDecoratorMarker;
@@ -160,7 +160,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<MixedDecoratorMarker>.ApplyDecorators(new ServiceCollection());
 
-        Verify(applied.SequenceEqual(["innermost", "default", "application"]));
+        applied.SequenceEqual(["innermost", "default", "application"]).Should().BeTrue();
     }
 
     private class MixedDecoratorMarker;
@@ -175,12 +175,12 @@ public partial class DependencyRegistryTests
 
         var servicesOnly = new ServiceCollection();
         DependencyRegistry<DecoratorMarker>.ApplyServices(servicesOnly);
-        Verify(servicesOnly.Count == 1);
+        servicesOnly.Count.Should().Be(1);
 
         var decoratorsOnly = new ServiceCollection();
         DependencyRegistry<DecoratorMarker>.ApplyDecorators(decoratorsOnly);
         var descriptor = Single(decoratorsOnly);
-        Verify(descriptor.ImplementationType == typeof(OtherThing));
+        descriptor.ImplementationType.Should().Be(typeof(OtherThing));
     }
 
     private class DecoratorMarker;
@@ -193,7 +193,7 @@ public partial class DependencyRegistryTests
         var result = DependencyRegistry<GetModulesMarker>.GetModules(module);
 
         var only = Single(result);
-        Verify(ReferenceEquals(only, module));
+        ReferenceEquals(only, module).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -205,9 +205,9 @@ public partial class DependencyRegistryTests
 
         var result = DependencyRegistry<GetModulesConcatMarker>.GetModules(supplied).ToArray();
 
-        Verify(result.Length == 2);
-        Verify(ReferenceEquals(result[0], registered));
-        Verify(ReferenceEquals(result[1], supplied));
+        result.Length.Should().Be(2);
+        ReferenceEquals(result[0], registered).Should().BeTrue();
+        ReferenceEquals(result[1], supplied).Should().BeTrue();
     }
 
     private class GetModulesMarker;
@@ -280,14 +280,14 @@ public partial class DependencyRegistryTests
         foreach (var thread in writers.Concat(readers))
         {
             var finished = thread.Join(TimeSpan.FromSeconds(30));
-            Verify(finished, "A registry thread did not finish in time.");
+            finished.Should().BeTrue("A registry thread did not finish in time.");
         }
 
-        Verify(failures.IsEmpty);
+        failures.IsEmpty.Should().BeTrue();
 
         var collection = new ServiceCollection();
         DependencyRegistry<ConcurrencyMarker>.ApplyServices(collection);
-        Verify(collection.Count == writerCount * perWriter);
+        collection.Count.Should().Be(writerCount * perWriter);
     }
 
     private class ConcurrencyMarker;
@@ -330,14 +330,15 @@ public partial class DependencyRegistryTests
         foreach (var thread in threads)
         {
             var finished = thread.Join(TimeSpan.FromSeconds(30));
-            Verify(finished, "A registry thread did not finish in time.");
+            finished.Should().BeTrue("A registry thread did not finish in time.");
         }
 
-        Verify(failures.IsEmpty);
-        Verify(
-            DependencyRegistry<ModuleConcurrencyMarker>.GetModules().Count()
-                == writerCount * perWriter
-        );
+        failures.IsEmpty.Should().BeTrue();
+        DependencyRegistry<ModuleConcurrencyMarker>
+            .GetModules()
+            .Count()
+            .Should()
+            .Be(writerCount * perWriter);
     }
 
     private class ModuleConcurrencyMarker;
@@ -371,7 +372,10 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<SuppliedEnvironmentMarker>.ApplyServices(collection);
 
-        Verify(collection.Any(descriptor => descriptor.ImplementationType == typeof(OtherThing)));
+        collection
+            .Any(descriptor => descriptor.ImplementationType == typeof(OtherThing))
+            .Should()
+            .BeTrue();
     }
 
     private class SuppliedEnvironmentMarker;
@@ -390,7 +394,7 @@ public partial class DependencyRegistryTests
 
         DependencyRegistry<SuppliedDecoratorEnvironmentMarker>.ApplyDecorators(collection);
 
-        Verify(seen == "Staging");
+        seen.Should().Be("Staging");
     }
 
     private class SuppliedDecoratorEnvironmentMarker;

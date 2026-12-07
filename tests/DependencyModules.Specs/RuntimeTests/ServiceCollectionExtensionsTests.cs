@@ -20,7 +20,7 @@ public partial class ServiceCollectionExtensionsTests
 
         collection.AddModule<RegisteringModule>();
 
-        Verify(collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)));
+        collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -30,7 +30,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModule<RegisteringModule>();
 
-        Verify(ReferenceEquals(returned, collection));
+        ReferenceEquals(returned, collection).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -40,7 +40,7 @@ public partial class ServiceCollectionExtensionsTests
 
         collection.AddModule(new RegisteringModule());
 
-        Verify(collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)));
+        collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -51,7 +51,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModule(module);
 
-        Verify(ReferenceEquals(returned, collection));
+        ReferenceEquals(returned, collection).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -63,8 +63,8 @@ public partial class ServiceCollectionExtensionsTests
         var collection = new ServiceCollection();
         collection.AddModules(first, second);
 
-        Verify(collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)));
-        Verify(collection.Any(descriptor => descriptor.ServiceType == typeof(IOther)));
+        collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)).Should().BeTrue();
+        collection.Any(descriptor => descriptor.ServiceType == typeof(IOther)).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -74,7 +74,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModules(new RegisteringModule());
 
-        Verify(ReferenceEquals(returned, collection));
+        ReferenceEquals(returned, collection).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -84,7 +84,7 @@ public partial class ServiceCollectionExtensionsTests
 
         collection.AddModules();
 
-        Verify(collection.Count == 0);
+        collection.Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -94,7 +94,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModules(new StubEnvironment(), new RegisteringModule());
 
-        Verify(ReferenceEquals(returned, collection));
+        ReferenceEquals(returned, collection).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -105,7 +105,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var provider = collection.BuildServiceProvider();
 
-        Verify(provider.GetService<IThing>()?.GetType() == typeof(Thing));
+        (provider.GetService<IThing>()?.GetType()).Should().Be(typeof(Thing));
     }
 
     private interface IOther;

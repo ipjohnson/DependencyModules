@@ -24,7 +24,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, module, module);
 
-        Verify(module.ApplyCount == 1);
+        module.ApplyCount.Should().Be(1);
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, first, second);
 
-        Verify(first.ApplyCount + second.ApplyCount == 1);
+        (first.ApplyCount + second.ApplyCount).Should().Be(1);
     }
 
     [VerifyTest]
@@ -48,8 +48,8 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, first, second);
 
-        Verify(first.ApplyCount == 1);
-        Verify(second.ApplyCount == 1);
+        first.ApplyCount.Should().Be(1);
+        second.ApplyCount.Should().Be(1);
     }
 
     [VerifyTest]
@@ -60,7 +60,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, module);
 
-        Verify(module.ApplyCount == 0);
+        module.ApplyCount.Should().Be(0);
     }
 
     [VerifyTest]
@@ -72,8 +72,8 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, parent);
 
-        Verify(parent.ApplyCount == 1);
-        Verify(child.ApplyCount == 1);
+        parent.ApplyCount.Should().Be(1);
+        child.ApplyCount.Should().Be(1);
     }
 
     [VerifyTest]
@@ -86,8 +86,8 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, first);
 
-        Verify(first.ApplyCount == 1);
-        Verify(second.ApplyCount == 1);
+        first.ApplyCount.Should().Be(1);
+        second.ApplyCount.Should().Be(1);
     }
 
     [VerifyTest]
@@ -98,7 +98,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, module);
 
-        Verify(collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)));
+        collection.Any(descriptor => descriptor.ServiceType == typeof(IThing)).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -109,8 +109,8 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, module);
 
-        Verify(module.FeatureApplied);
-        Verify(module.FeatureAppliedBeforeConfigure);
+        module.FeatureApplied.Should().BeTrue();
+        module.FeatureAppliedBeforeConfigure.Should().BeTrue();
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public partial class ModuleLoadingTests
 
         DependencyRegistry<object>.LoadModules(new ServiceCollection(), module);
 
-        Verify(module.ConfigureDecoratorsCalled);
+        module.ConfigureDecoratorsCalled.Should().BeTrue();
     }
 
     /// <summary>
@@ -140,8 +140,8 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, decorating, registering);
 
-        Verify(decorating.ConfigureDecoratorsCalled);
-        Verify(decorating.ServicesVisibleWhenDecorating!.Contains(typeof(IThing)));
+        decorating.ConfigureDecoratorsCalled.Should().BeTrue();
+        decorating.ServicesVisibleWhenDecorating!.Should().Contain(typeof(IThing));
     }
 
     [VerifyTest]
@@ -157,7 +157,7 @@ public partial class ModuleLoadingTests
         var provider = collection.BuildServiceProvider();
 
         var thing = provider.GetService<IThing>();
-        Verify(thing?.GetType() == typeof(DecoratedThing));
+        (thing?.GetType()).Should().Be(typeof(DecoratedThing));
     }
 
     [VerifyTest]
@@ -168,7 +168,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         DependencyRegistry<object>.LoadModules(collection, module);
 
-        Verify(module.AppliedOrders.SequenceEqual([1, 5, 10]));
+        module.AppliedOrders.SequenceEqual([1, 5, 10]).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -180,7 +180,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         collection.AddModules(environment, module);
 
-        Verify(ReferenceEquals(module.ObservedEnvironment, environment));
+        ReferenceEquals(module.ObservedEnvironment, environment).Should().BeTrue();
     }
 
     /// <summary>
@@ -207,12 +207,13 @@ public partial class ModuleLoadingTests
             descriptor => descriptor.ServiceType == typeof(IModuleEnvironment)
         );
 
-        Verify(ReferenceEquals(module.ObservedEnvironment, registered.ImplementationInstance));
-        Verify(
-            module.ObservedEnvironment!.EnvironmentName
-                == ModuleEnvironment.CreateDefault().EnvironmentName
-        );
-        Verify(module.ConfigureCalled);
+        ReferenceEquals(module.ObservedEnvironment, registered.ImplementationInstance)
+            .Should()
+            .BeTrue();
+        module
+            .ObservedEnvironment!.EnvironmentName.Should()
+            .Be(ModuleEnvironment.CreateDefault().EnvironmentName);
+        module.ConfigureCalled.Should().BeTrue();
     }
 
     [VerifyTest]
@@ -223,7 +224,7 @@ public partial class ModuleLoadingTests
         var collection = new ServiceCollection();
         collection.AddModules(ModuleEnvironment.None, module);
 
-        Verify(ReferenceEquals(module.ObservedEnvironment, ModuleEnvironment.None));
+        ReferenceEquals(module.ObservedEnvironment, ModuleEnvironment.None).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -235,7 +236,7 @@ public partial class ModuleLoadingTests
         collection.AddModules(environment, new CountingModule());
 
         var provider = collection.BuildServiceProvider();
-        Verify(ReferenceEquals(provider.GetService<IModuleEnvironment>(), environment));
+        ReferenceEquals(provider.GetService<IModuleEnvironment>(), environment).Should().BeTrue();
     }
 
     private class CountingModule : IDependencyModule

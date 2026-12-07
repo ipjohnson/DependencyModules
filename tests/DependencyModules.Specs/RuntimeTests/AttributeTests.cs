@@ -15,19 +15,19 @@ public partial class AttributeTests
     [VerifyTest]
     public void SingletonService_ReportsSingletonLifetime()
     {
-        Verify(LifetimeOf(new SingletonServiceAttribute()) == ServiceLifetime.Singleton);
+        LifetimeOf(new SingletonServiceAttribute()).Should().Be(ServiceLifetime.Singleton);
     }
 
     [VerifyTest]
     public void ScopedService_ReportsScopedLifetime()
     {
-        Verify(LifetimeOf(new ScopedServiceAttribute()) == ServiceLifetime.Scoped);
+        LifetimeOf(new ScopedServiceAttribute()).Should().Be(ServiceLifetime.Scoped);
     }
 
     [VerifyTest]
     public void TransientService_ReportsTransientLifetime()
     {
-        Verify(LifetimeOf(new TransientServiceAttribute()) == ServiceLifetime.Transient);
+        LifetimeOf(new TransientServiceAttribute()).Should().Be(ServiceLifetime.Transient);
     }
 
     [VerifyTest]
@@ -37,13 +37,13 @@ public partial class AttributeTests
 
         var exception = ThrowsExactly<Exception>(() => attribute.Lifetime = ServiceLifetime.Scoped);
 
-        Verify(exception.Message.Contains("not supported"));
+        exception.Message.Should().Contain("not supported");
     }
 
     [VerifyTest]
     public void ServiceAttribute_DefaultsToAddRegistration()
     {
-        Verify(new SingletonServiceAttribute().Using == RegistrationType.Add);
+        new SingletonServiceAttribute().Using.Should().Be(RegistrationType.Add);
     }
 
     [VerifyTest]
@@ -57,10 +57,10 @@ public partial class AttributeTests
             Realm = typeof(AttributeTests),
         };
 
-        Verify(Equals(attribute.Key, "the-key"));
-        Verify(attribute.As == typeof(IThing));
-        Verify(attribute.Using == RegistrationType.Try);
-        Verify(attribute.Realm == typeof(AttributeTests));
+        Equals(attribute.Key, "the-key").Should().BeTrue();
+        attribute.As.Should().Be(typeof(IThing));
+        attribute.Using.Should().Be(RegistrationType.Try);
+        attribute.Realm.Should().Be(typeof(AttributeTests));
     }
 
     [VerifyTest]
@@ -68,9 +68,9 @@ public partial class AttributeTests
     {
         var attribute = new TransientServiceAttribute();
 
-        Verify(attribute.Key is null);
-        Verify(attribute.As is null);
-        Verify(attribute.Realm is null);
+        attribute.Key.Should().BeNull();
+        attribute.As.Should().BeNull();
+        attribute.Realm.Should().BeNull();
     }
 
     [VerifyTest]
@@ -78,12 +78,12 @@ public partial class AttributeTests
     {
         var attribute = new DependencyModuleAttribute();
 
-        Verify(!attribute.OnlyRealm);
-        Verify(attribute.Using == RegistrationType.Add);
-        Verify(attribute.GenerateAttribute);
-        Verify(!attribute.RegisterJsonSerializers);
-        Verify(!attribute.GenerateFactories);
-        Verify(attribute.GenerateUseMethod is null);
+        attribute.OnlyRealm.Should().BeFalse();
+        attribute.Using.Should().Be(RegistrationType.Add);
+        attribute.GenerateAttribute.Should().BeTrue();
+        attribute.RegisterJsonSerializers.Should().BeFalse();
+        attribute.GenerateFactories.Should().BeFalse();
+        attribute.GenerateUseMethod.Should().BeNull();
     }
 
     [VerifyTest]
@@ -99,12 +99,12 @@ public partial class AttributeTests
             GenerateUseMethod = "UseThing",
         };
 
-        Verify(attribute.OnlyRealm);
-        Verify(attribute.Using == RegistrationType.Replace);
-        Verify(!attribute.GenerateAttribute);
-        Verify(attribute.RegisterJsonSerializers);
-        Verify(attribute.GenerateFactories);
-        Verify(attribute.GenerateUseMethod == "UseThing");
+        attribute.OnlyRealm.Should().BeTrue();
+        attribute.Using.Should().Be(RegistrationType.Replace);
+        attribute.GenerateAttribute.Should().BeFalse();
+        attribute.RegisterJsonSerializers.Should().BeTrue();
+        attribute.GenerateFactories.Should().BeTrue();
+        attribute.GenerateUseMethod.Should().Be("UseThing");
     }
 
     [VerifyTest]
@@ -119,10 +119,10 @@ public partial class AttributeTests
             .Cast<AttributeUsageAttribute>()
             .Single();
 
-        Verify(usage.ValidOn.HasFlag(AttributeTargets.Class));
-        Verify(usage.ValidOn.HasFlag(AttributeTargets.Method));
-        Verify(usage.AllowMultiple);
-        Verify(!usage.Inherited);
+        usage.ValidOn.HasFlag(AttributeTargets.Class).Should().BeTrue();
+        usage.ValidOn.HasFlag(AttributeTargets.Method).Should().BeTrue();
+        usage.AllowMultiple.Should().BeTrue();
+        usage.Inherited.Should().BeFalse();
     }
 
     [VerifyTest]
@@ -133,9 +133,9 @@ public partial class AttributeTests
             .Cast<AttributeUsageAttribute>()
             .Single();
 
-        Verify(usage.ValidOn.HasFlag(AttributeTargets.Class));
-        Verify(usage.ValidOn.HasFlag(AttributeTargets.Assembly));
-        Verify(!usage.Inherited);
+        usage.ValidOn.HasFlag(AttributeTargets.Class).Should().BeTrue();
+        usage.ValidOn.HasFlag(AttributeTargets.Assembly).Should().BeTrue();
+        usage.Inherited.Should().BeFalse();
     }
 
     private static ServiceLifetime LifetimeOf(IServiceRegistrationAttribute attribute) =>

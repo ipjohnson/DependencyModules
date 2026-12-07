@@ -36,8 +36,8 @@ public partial class InvocationPipelineTests
 
         var result = fixture.Service.Double(21, "label");
 
-        Verify(result == 42);
-        Verify(fixture.Implementation.Calls.SequenceEqual(new[] { "Double(21, label)" }));
+        result.Should().Be(42);
+        fixture.Implementation.Calls.SequenceEqual(new[] { "Double(21, label)" }).Should().BeTrue();
     }
 
     /// <summary>
@@ -50,8 +50,8 @@ public partial class InvocationPipelineTests
 
         fixture.Service.Double(1, "label");
 
-        Verify(
-            fixture.Log.SequenceEqual(
+        fixture
+            .Log.SequenceEqual(
                 new[]
                 {
                     "first enter IWork.Double",
@@ -60,7 +60,8 @@ public partial class InvocationPipelineTests
                     "first exit IWork.Double",
                 }
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -70,8 +71,8 @@ public partial class InvocationPipelineTests
 
         fixture.Service.Record("entry");
 
-        Verify(fixture.Implementation.Calls.SequenceEqual(new[] { "Record(entry)" }));
-        Verify(default(NoResult).ToString() == "void");
+        fixture.Implementation.Calls.SequenceEqual(new[] { "Record(entry)" }).Should().BeTrue();
+        default(NoResult).ToString().Should().Be("void");
     }
 
     /// <summary>
@@ -86,8 +87,8 @@ public partial class InvocationPipelineTests
 
         var result = fixture.Service.Double(21, "label");
 
-        Verify(result == 10);
-        Verify(fixture.Implementation.Calls.SequenceEqual(new[] { "Double(5, label)" }));
+        result.Should().Be(10);
+        fixture.Implementation.Calls.SequenceEqual(new[] { "Double(5, label)" }).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -106,7 +107,7 @@ public partial class InvocationPipelineTests
 
         fixture.Service.Double(21, "label");
 
-        Verify(seen.SequenceEqual(new[] { "value=21", "label=label" }));
+        seen.SequenceEqual(new[] { "value=21", "label=label" }).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -119,8 +120,8 @@ public partial class InvocationPipelineTests
 
         fixture.Service.Double(1, "label");
 
-        Verify(caller.ServiceType == typeof(IWork));
-        Verify(caller.MemberName == "Double");
+        caller.ServiceType.Should().Be(typeof(IWork));
+        caller.MemberName.Should().Be("Double");
     }
 
     /// <summary>
@@ -135,13 +136,12 @@ public partial class InvocationPipelineTests
 
         var result = fixture.Service.Double(21, "label");
 
-        Verify(result == 42);
-        Verify(
-            fixture.Implementation.Calls.SequenceEqual(
-                new[] { "Double(21, label)", "Double(21, label)" }
-            )
-        );
-        Verify(fixture.Log.Count(entry => entry == "second enter IWork.Double") == 2);
+        result.Should().Be(42);
+        fixture
+            .Implementation.Calls.SequenceEqual(new[] { "Double(21, label)", "Double(21, label)" })
+            .Should()
+            .BeTrue();
+        fixture.Log.Count(entry => entry == "second enter IWork.Double").Should().Be(2);
     }
 
     [VerifyTest]
@@ -152,9 +152,9 @@ public partial class InvocationPipelineTests
 
         var result = fixture.Service.Double(21, "label");
 
-        Verify(result == 7);
-        Verify(fixture.Implementation.Calls.Count == 0);
-        Verify(!fixture.Log.Contains("second enter IWork.Double"));
+        result.Should().Be(7);
+        fixture.Implementation.Calls.Count.Should().Be(0);
+        fixture.Log.Should().NotContain("second enter IWork.Double");
     }
 
     [VerifyTest]
@@ -165,11 +165,11 @@ public partial class InvocationPipelineTests
 
         ThrowsExactly<InvalidOperationException>(() => fixture.Service.Double(1, "label"));
 
-        Verify(
-            fixture
-                .Log.Where(entry => entry.Contains("exit"))
-                .SequenceEqual(new[] { "second exit IWork.Double", "first exit IWork.Double" })
-        );
+        fixture
+            .Log.Where(entry => entry.Contains("exit"))
+            .SequenceEqual(new[] { "second exit IWork.Double", "first exit IWork.Double" })
+            .Should()
+            .BeTrue();
     }
 
     /// <summary>
@@ -187,15 +187,15 @@ public partial class InvocationPipelineTests
         var task = fixture.Service.ComputeAsync(21);
 
         // The work is suspended at a gate nothing has released, so this cannot have happened yet.
-        Verify(!fixture.Log.Any(entry => entry.Contains("exit")));
+        fixture.Log.Any(entry => entry.Contains("exit")).Should().BeFalse();
 
         gate.SetResult();
 
         var result = await task;
 
-        Verify(result == 42);
-        Verify(
-            fixture.Log.SequenceEqual(
+        result.Should().Be(42);
+        fixture
+            .Log.SequenceEqual(
                 new[]
                 {
                     "first enter IWork.ComputeAsync",
@@ -204,7 +204,8 @@ public partial class InvocationPipelineTests
                     "first exit IWork.ComputeAsync",
                 }
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     /// <summary>
@@ -223,9 +224,9 @@ public partial class InvocationPipelineTests
             items.Add(item);
         }
 
-        Verify(items.SequenceEqual(new[] { 0, 1, 2 }));
-        Verify(
-            fixture.Log.SequenceEqual(
+        items.SequenceEqual(new[] { 0, 1, 2 }).Should().BeTrue();
+        fixture
+            .Log.SequenceEqual(
                 new[]
                 {
                     "first enter IWork.Stream",
@@ -240,7 +241,8 @@ public partial class InvocationPipelineTests
                     "first exit IWork.Stream",
                 }
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     private sealed class Fixture
