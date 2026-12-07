@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace SutProject.VerificationGlueTests.TestFramework;
 
 [SutModule]
-public partial class CurrentTestTests
+public class CurrentTestTests
 {
     [VerifyTest]
     public void KeyIsTheTestContextOfTheRunningTest(TestContext context)

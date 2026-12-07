@@ -3,7 +3,7 @@ using VerificationGlue.Mocks;
 namespace SutProject.VerificationGlueTests.Mocks;
 
 [SutModule]
-public partial class MockTests
+public class MockTests
 {
     [VerifyTest]
     public void TheServiceReceivesTheMock(

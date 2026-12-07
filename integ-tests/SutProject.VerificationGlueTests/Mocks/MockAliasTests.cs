@@ -6,7 +6,7 @@ namespace SutProject.VerificationGlueTests.Mocks;
 // Both imported namespaces declare MockAttribute. [Mock] compiles because VerificationGlue.Tests
 // adds a global MockAttribute alias to VerificationGlue.Mocks.MockAttribute.
 [SutModule]
-public partial class MockAliasTests
+public class MockAliasTests
 {
     [VerifyTest]
     public void MockBindsThroughTheAlias(

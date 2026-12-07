@@ -12,11 +12,11 @@ parameter replaces the matching service. No adapter attribute and no adapter pac
 ```csharp
 using Shop;
 using VerificationGlue.Mocks;
+using VerificationGlue.Fluent;
 using VerificationGlue.Tests;
-using static VerificationGlue.VerifySyntax;
 
 [SutModule]
-public partial class OrderServiceTests
+public class OrderServiceTests
 {
     [VerifyTest]
     public void Create_stamps_the_order_with_the_clock([Mock] IClock clock, OrderService sut, IOrderStore store)
@@ -25,8 +25,8 @@ public partial class OrderServiceTests
 
         var order = sut.Create(quantity: 2, price: 10);
 
-        Verify(order.Created == new DateTime(2026, 11, 17));
-        Verify(store.Orders.Count == 1);
+        order.Created.Should().Be(new DateTime(2026, 11, 17));
+        store.Orders.Should().HaveCount(1);
     }
 }
 ```

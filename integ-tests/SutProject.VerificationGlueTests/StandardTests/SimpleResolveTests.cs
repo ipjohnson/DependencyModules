@@ -3,7 +3,7 @@ using SecondarySutProject;
 namespace SutProject.VerificationGlueTests.StandardTests;
 
 [SutModule]
-public partial class SimpleResolveTests
+public class SimpleResolveTests
 {
     [VerifyTest]
     public void SimpleTest(IDependencyOne dependencyOne)

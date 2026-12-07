@@ -5,7 +5,7 @@ using SecondarySutProject;
 namespace SutProject.VerificationGlueTests.StandardTests;
 
 [SutModule]
-public partial class ModuleDuplicationTests
+public class ModuleDuplicationTests
 {
     [VerifyTest]
     [SutModule]

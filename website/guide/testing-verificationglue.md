@@ -15,7 +15,7 @@ Reference `VerificationGlue.Tests`, `DependencyModules.Runtime`, and `Dependency
 
 <ItemGroup>
   <ProjectReference Include="../Shop/Shop.csproj" />
-  <PackageReference Include="VerificationGlue.Tests" Version="0.6.0-preview.1" />
+  <PackageReference Include="VerificationGlue.Tests" Version="0.9.0-preview.1" />
   <PackageReference Include="DependencyModules.Runtime" Version="1.8.0" />
   <PackageReference Include="DependencyModules.SourceGenerator" Version="1.8.0" PrivateAssets="all" />
   <PackageReference Include="DependencyModules.Testing" Version="1.8.0" />
@@ -23,33 +23,35 @@ Reference `VerificationGlue.Tests`, `DependencyModules.Runtime`, and `Dependency
 
 <ItemGroup>
   <Using Include="VerificationGlue.Tests" />
-  <Using Include="VerificationGlue.VerifySyntax" Static="true" />
+  <Using Include="VerificationGlue.Fluent" />
 </ItemGroup>
 ```
 
-`VerificationGlue.Tests` targets `net10.0` only. Do not add `xunit.v3`, `DependencyModules.xUnit`, or a mock package to the same project. A `VerificationGlue.Tests` project is a Microsoft.Testing.Platform application. `dotnet test` needs `"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`. This repository keeps the VSTest runner for its other test projects, so `scripts/test-verificationglue.sh` runs the built application with `dotnet exec`.
+`VerificationGlue.Tests` 0.9.0-preview.1 targets `net8.0` and `net10.0`. The VerificationGlue test projects of this repository target `net10.0`. Do not add `xunit.v3`, `DependencyModules.xUnit`, or a mock package to the same project. A `VerificationGlue.Tests` project is a Microsoft.Testing.Platform application. `dotnet test` needs `"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`. This repository keeps the VSTest runner for its other test projects, so `scripts/test-verificationglue.sh` runs the built application with `dotnet exec`.
 
-VerificationGlue.Tests 0.6.0-preview.1 uses a preview of Microsoft.Testing.Platform 3. This repository restores that preview from the `test-tools` feed in `NuGet.config`.
+VerificationGlue.Tests 0.9.0-preview.1 uses a preview of Microsoft.Testing.Platform 3. This repository restores that preview from the `test-tools` feed in `NuGet.config`.
 
 ## Give a test the services of a module
 
 Put the attribute of a module on the test class. Each test gets a new container with the services of the module, and its parameters come from that container. `[ServiceCollection]` and `[Container<T>]` are not necessary.
 
 ```csharp
+using VerificationGlue.Fluent;
+
 [SutModule]
-public partial class SimpleResolveTests
+public class SimpleResolveTests
 {
     [VerifyTest]
     public void SimpleTest(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne is DependencyOne);
-        Verify(dependencyOne.SingletonService is SingletonService);
-        Verify(dependencyOne.ScopedService is ScopedService);
+        dependencyOne.Should().BeAssignableTo<DependencyOne>();
+        dependencyOne.SingletonService.Should().BeAssignableTo<SingletonService>();
+        dependencyOne.ScopedService.Should().BeAssignableTo<ScopedService>();
     }
 }
 ```
 
-The test class is `partial`, because VerificationGlue's generator adds to it. A module attribute can be on the assembly, the class, or the method. The modules are applied from the assembly to the class to the method, as with `[ModuleTest]`.
+The checks are the fluent checks of `VerificationGlue.Fluent`, such as `value.Should().Be(expected)`. A failed check shows the actual value and the expected value. The `Using` item in the project file imports `VerificationGlue.Fluent` in each file, so the `using` line is not necessary with it. The test class does not have to be `partial`. A module attribute can be on the assembly, the class, or the method. The modules are applied from the assembly to the class to the method, as with `[ModuleTest]`.
 
 A module that the test project declares operates the same way:
 
@@ -64,12 +66,12 @@ public class Greeter : IGreeter
 public partial class LocalModule;
 
 [LocalModule]
-public partial class LocalModuleTests
+public class LocalModuleTests
 {
     [VerifyTest]
     public void AModuleOfTheTestProjectRegistersItsServices(IGreeter greeter)
     {
-        Verify(greeter.Greet("World") == "Hello World");
+        greeter.Greet("World").Should().Be("Hello World");
     }
 }
 ```
@@ -85,9 +87,9 @@ public void ConstructorArgumentsAndNamedPropertiesReachTheModule(
     SomeRuntimeDependency someRuntimeDependency
 )
 {
-    Verify(someRuntimeDependency.SomeDependency == "local-string");
-    Verify(someRuntimeDependency.IntDependency == 20);
-    Verify(someRuntimeDependency.CValue == "CValue");
+    someRuntimeDependency.SomeDependency.Should().Be("local-string");
+    someRuntimeDependency.IntDependency.Should().Be(20);
+    someRuntimeDependency.CValue.Should().Be("CValue");
 }
 ```
 
@@ -95,13 +97,13 @@ An `OnlyRealm` module registers only the services of its realm. Modules that use
 
 ```csharp
 [SutModule]
-public partial class ModuleDuplicationTests
+public class ModuleDuplicationTests
 {
     [VerifyTest]
     [SutModule]
     public void AModuleOnTheClassAndTheMethodRegistersOnce(IEnumerable<IDependencyOne> dependencies)
     {
-        Verify(dependencies.Count() == 1);
+        dependencies.Should().HaveCount(1);
     }
 }
 ```
@@ -114,12 +116,12 @@ On one class or one method, `DependencyModules.xUnit` and `DependencyModules.NUn
 
 ```csharp
 [Container<SutModule>]
-public partial class ContainerOfModuleTests
+public class ContainerOfModuleTests
 {
     [VerifyTest]
     public void TheNamedModuleRegistersItsServices(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne is DependencyOne);
+        dependencyOne.Should().BeAssignableTo<DependencyOne>();
     }
 
     [VerifyTest]
@@ -129,8 +131,8 @@ public partial class ContainerOfModuleTests
         SomeRuntimeDependency dependency
     )
     {
-        Verify(dependencyOne is DependencyOne);
-        Verify(dependency.SomeDependency == "method-string");
+        dependencyOne.Should().BeAssignableTo<DependencyOne>();
+        dependency.SomeDependency.Should().Be("method-string");
     }
 }
 ```
@@ -143,7 +145,7 @@ A `[Mock]` parameter gets a VerificationGlue mock. The mock replaces the registr
 using VerificationGlue.Mocks;
 
 [SutModule]
-public partial class MockTests
+public class MockTests
 {
     [VerifyTest]
     public void TheServiceReceivesTheMock(
@@ -151,15 +153,15 @@ public partial class MockTests
         [Mock] IScopedService scopedService
     )
     {
-        Verify(ReferenceEquals(dependencyOne.ScopedService, scopedService));
-        Verify(scopedService is not ScopedService);
+        dependencyOne.ScopedService.Should().BeSameAs(scopedService);
+        (scopedService is not ScopedService).Should().BeTrue();
     }
 
     [VerifyTest]
     public void ATestWithoutTheMockGetsTheRealService(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne.ScopedService is ScopedService);
-        Verify(dependencyOne.SingletonService is SingletonService);
+        dependencyOne.ScopedService.Should().BeAssignableTo<ScopedService>();
+        dependencyOne.SingletonService.Should().BeAssignableTo<SingletonService>();
     }
 }
 ```
@@ -170,7 +172,7 @@ A keyed `[Mock]` replaces the registration of its key only:
 
 ```csharp
 [KeyedModule]
-public partial class KeyedMockTests
+public class KeyedMockTests
 {
     [VerifyTest]
     public void AKeyedMockReachesTheServiceThatInjectsTheKey(
@@ -180,8 +182,8 @@ public partial class KeyedMockTests
     {
         registration.Key.Returns("mocked");
 
-        Verify(ReferenceEquals(dependency.Registration, registration));
-        Verify(dependency.Registration.Key == "mocked");
+        dependency.Registration.Should().BeSameAs(registration);
+        dependency.Registration.Key.Should().Be("mocked");
     }
 }
 ```
@@ -193,7 +195,7 @@ using DependencyModules.Testing.Attributes;
 using VerificationGlue.Mocks;
 
 [SutModule]
-public partial class MockAliasTests
+public class MockAliasTests
 {
     [VerifyTest]
     public void MockBindsThroughTheAlias(
@@ -201,7 +203,7 @@ public partial class MockAliasTests
         [Mock] IScopedService scopedService
     )
     {
-        Verify(ReferenceEquals(dependencyOne.ScopedService, scopedService));
+        dependencyOne.ScopedService.Should().BeSameAs(scopedService);
     }
 }
 ```
@@ -214,19 +216,19 @@ VerificationGlue's generators also read `[DependencyModules.Testing.Attributes.M
 
 ```csharp
 [SutModule]
-public partial class TestExportTests
+public class TestExportTests
 {
     [VerifyTest]
     [TestExport(typeof(ISingletonService), Implementation = typeof(ExportedSingletonService))]
     public void OverridesARegistrationForOneTest(ISingletonService singletonService)
     {
-        Verify(singletonService is ExportedSingletonService);
+        singletonService.Should().BeAssignableTo<ExportedSingletonService>();
     }
 
     [VerifyTest]
     public void TheOverrideDoesNotLeakIntoTheNextTest(ISingletonService singletonService)
     {
-        Verify(singletonService is SingletonService);
+        singletonService.Should().BeAssignableTo<SingletonService>();
     }
 }
 ```
@@ -236,7 +238,7 @@ A `[Mock]` parameter is registered after `[TestExport]`, so the mock replaces th
 ```csharp
 [SutModule]
 [TestExport(typeof(ISingletonService), Implementation = typeof(ExportedSingletonService))]
-public partial class MockBeatsTestExportTests
+public class MockBeatsTestExportTests
 {
     [VerifyTest]
     public void AMockBeatsTheExport(
@@ -246,8 +248,8 @@ public partial class MockBeatsTestExportTests
     {
         singletonService.GetName().Returns("mocked");
 
-        Verify(ReferenceEquals(dependencyOne.SingletonService, singletonService));
-        Verify(dependencyOne.SingletonService.GetName() == "mocked");
+        dependencyOne.SingletonService.Should().BeSameAs(singletonService);
+        dependencyOne.SingletonService.GetName().Should().Be("mocked");
     }
 }
 ```
@@ -262,13 +264,13 @@ DM0021 reports a `[Mock]` parameter and a `[TestExport]` on the same method for 
 public record InjectModel(IDependencyOne DependencyOne, string StringValue);
 
 [SutModule]
-public partial class InjectValueTests
+public class InjectValueTests
 {
     [VerifyTest]
     public void InjectTestValue([InjectValues("Hello World!")] InjectModel injectModel)
     {
-        Verify(injectModel.DependencyOne is DependencyOne);
-        Verify(injectModel.StringValue == "Hello World!");
+        injectModel.DependencyOne.Should().BeAssignableTo<DependencyOne>();
+        injectModel.StringValue.Should().Be("Hello World!");
     }
 }
 ```
@@ -294,12 +296,15 @@ public partial class SeededEnvironmentModule;
 
 [SeededEnvironmentModule]
 [SeededEnvironment("seeded-environment")]
-public partial class EnvironmentSeedingPrecedenceTests
+public class EnvironmentSeedingPrecedenceTests
 {
     [VerifyTest]
     public void AClassLevelSeedApplies(IServiceProvider provider)
     {
-        Verify(provider.GetService(typeof(IGatedByEnvironment)) is GatedByEnvironment);
+        provider
+            .GetService(typeof(IGatedByEnvironment))
+            .Should()
+            .BeAssignableTo<GatedByEnvironment>();
     }
 
     [VerifyTest]
@@ -309,8 +314,8 @@ public partial class EnvironmentSeedingPrecedenceTests
         IModuleEnvironment environment
     )
     {
-        Verify(provider.GetService(typeof(IGatedByEnvironment)) is null);
-        Verify(environment.EnvironmentName == "inner-environment");
+        provider.GetService(typeof(IGatedByEnvironment)).Should().BeNull();
+        environment.EnvironmentName.Should().Be("inner-environment");
     }
 }
 ```
@@ -323,7 +328,7 @@ For more information, refer to [Environments](./environments.md).
 
 ```csharp
 [Container<SutModule>(Scope = ContainerScope.Class)]
-public partial class SharedTests
+public class SharedTests
 {
     private static readonly ConcurrentBag<ISingletonService> SharedInstances = [];
 
@@ -339,9 +344,9 @@ public partial class SharedTests
         SharedInstances.Add(shared);
         Mocks.Add(scopedService);
 
-        Verify(SharedInstances.All(seen => ReferenceEquals(seen, shared)));
-        Verify(Mocks.Count(seen => ReferenceEquals(seen, scopedService)) == 1);
-        Verify(ReferenceEquals(dependencyOne.ScopedService, scopedService));
+        SharedInstances.Where(seen => !ReferenceEquals(seen, shared)).Should().BeEmpty();
+        Mocks.Count(seen => ReferenceEquals(seen, scopedService)).Should().Be(1);
+        dependencyOne.ScopedService.Should().BeSameAs(scopedService);
     }
 }
 ```
@@ -356,18 +361,18 @@ A container that is shared with `Scope` uses the default environment. Verificati
 
 ```csharp
 [SutModule]
-public partial class CurrentTestTests
+public class CurrentTestTests
 {
     [VerifyTest]
     public void KeyIsTheTestContextOfTheRunningTest(TestContext context)
     {
-        Verify(ReferenceEquals(CurrentTest.Key, context));
+        CurrentTest.Key.Should().BeSameAs(context);
     }
 
     [VerifyTest]
     public void ALineIsWrittenToTheOutputOfTheTest()
     {
-        Verify(CurrentTest.TryWriteLine("written through CurrentTest"));
+        CurrentTest.TryWriteLine("written through CurrentTest").Should().BeTrue();
     }
 }
 ```

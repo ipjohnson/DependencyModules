@@ -35,9 +35,9 @@ The `restore` step needs the `test-tools` feed in `NuGet.config`, which has the 
 | `integ-tests/web/WebApiApp.Tests` | xUnit | `net8.0`, `net10.0` | An ASP.NET Core application with assembly-level `[NSubstituteSupport]`, through DependencyModules.xUnit |
 | `integ-tests/SutProject.NUnitTests` | NUnit | `net8.0`, `net10.0` | DependencyModules.NUnit (`[ModuleTestCase]` rows, `[Repeat]` and `[Retry]`, `CurrentTest`, module loading), and DependencyModules.NSubstitute, DependencyModules.Moq, and DependencyModules.FakeItEasy |
 
-Put a new unit test in `tests/DependencyModules.Specs`. Its tests use `[VerifyTest]` and `Verify(...)`. When a check fails, the message shows the expression and the value of each part of it. The project has the test harness in `Infrastructure` and the snapshots in `Snapshots`.
+Put a new unit test in `tests/DependencyModules.Specs`. Its tests use `[VerifyTest]` and the fluent checks of VerificationGlue.Tests 0.9.0-preview.1 from `VerificationGlue.Fluent`, such as `value.Should().Be(expected)`. When a check fails, the message shows the actual value and the expected value. The project has the test harness in `Infrastructure` and the snapshots in `Snapshots`.
 
-Put a new integration test of a DependencyModules feature in `integ-tests/SutProject.VerificationGlueTests`. Write it as a `[VerifyTest]` test in a `partial` class, give it a container with a module attribute such as `[SutModule]`, and check it with `Verify(...)`. A feature of the runtime, the source generator, or DependencyModules.Testing goes there, also when you can write the test with `[ModuleTest]`.
+Put a new integration test of a DependencyModules feature in `integ-tests/SutProject.VerificationGlueTests`. Write it as a `[VerifyTest]` test, give it a container with a module attribute such as `[SutModule]`, and check it with a fluent check such as `value.Should().Be(expected)`. The test class does not have to be `partial`. A feature of the runtime, the source generator, or DependencyModules.Testing goes there, also when you can write the test with `[ModuleTest]`.
 
 Put a test in an xUnit or NUnit project only when it tests one of these:
 
