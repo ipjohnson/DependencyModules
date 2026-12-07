@@ -29,7 +29,7 @@ public partial class RealmIsolationTests
     [FirstRealmModule]
     public void OverrideDependencyWithRealm(IDependencyOne dependencyOne)
     {
-        Verify(dependencyOne is RealmDependencyOne);
+        dependencyOne.Should().BeAssignableTo<RealmDependencyOne>();
     }
 
     [VerifyTest]
@@ -39,7 +39,7 @@ public partial class RealmIsolationTests
         IServiceProvider serviceProvider
     )
     {
-        Verify(realmService is TestRealmService);
-        Verify(serviceProvider.GetService(typeof(IDependencyOne)) is null);
+        realmService.Should().BeAssignableTo<TestRealmService>();
+        serviceProvider.GetService(typeof(IDependencyOne)).Should().BeNull();
     }
 }

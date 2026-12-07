@@ -10,14 +10,14 @@ public partial class ImportServicesTests
     [GreetingImportModule]
     public void TheImportedMethodRegistersItsServices(ImportedGreeting greeting)
     {
-        Verify(greeting.Text == "Hello World");
+        greeting.Text.Should().Be("Hello World");
     }
 
     [VerifyTest]
     [GreetingImportModule(Name = "Ann", Count = 2)]
     public void TheModuleAttributeSetsTheParameters(ImportedGreeting greeting)
     {
-        Verify(greeting.Text == "Hello Ann Hello Ann");
+        greeting.Text.Should().Be("Hello Ann Hello Ann");
     }
 
     [VerifyTest]
@@ -25,7 +25,7 @@ public partial class ImportServicesTests
     [SecondGreetingImportModule]
     public void TwoImportingModulesRunTheMethodOnce(IEnumerable<ImportedGreetingMarker> markers)
     {
-        Verify(markers.Count() == 1);
+        markers.Count().Should().Be(1);
     }
 
     [VerifyTest]
@@ -40,7 +40,7 @@ public partial class ImportServicesTests
 
         var provider = services.BuildServiceProvider();
 
-        Verify(provider.GetRequiredService<ImportedGreeting>().Text == "HELLO WORLD");
-        Verify(provider.GetServices<ImportedGreetingMarker>().Count() == 1);
+        provider.GetRequiredService<ImportedGreeting>().Text.Should().Be("HELLO WORLD");
+        provider.GetServices<ImportedGreetingMarker>().Count().Should().Be(1);
     }
 }

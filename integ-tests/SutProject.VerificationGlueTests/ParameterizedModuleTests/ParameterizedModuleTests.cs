@@ -10,9 +10,9 @@ public partial class ParameterizedModuleTests
         SomeRuntimeDependency someRuntimeDependency
     )
     {
-        Verify(someRuntimeDependency.SomeDependency == "local-string");
-        Verify(someRuntimeDependency.IntDependency == 20);
-        Verify(someRuntimeDependency.CValue == "CValue");
+        someRuntimeDependency.SomeDependency.Should().Be("local-string");
+        someRuntimeDependency.IntDependency.Should().Be(20);
+        someRuntimeDependency.CValue.Should().Be("CValue");
     }
 
     [VerifyTest]
@@ -21,7 +21,7 @@ public partial class ParameterizedModuleTests
         SomeRuntimeDependency someRuntimeDependency
     )
     {
-        Verify(someRuntimeDependency.SomeDependency == "test-string");
-        Verify(someRuntimeDependency.IntDependency == 10);
+        someRuntimeDependency.SomeDependency.Should().Be("test-string");
+        someRuntimeDependency.IntDependency.Should().Be(10);
     }
 }

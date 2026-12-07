@@ -34,9 +34,9 @@ public partial class CrossWireTests
         IInterface2 interface2
     )
     {
-        Verify(interface1 is not null);
-        Verify(interface2 is not null);
-        Verify(ReferenceEquals(interface1, interface2));
+        interface1.Should().NotBeNull();
+        interface2.Should().NotBeNull();
+        interface1.Should<object>().BeSameAs(interface2);
     }
 
     [VerifyTest]
@@ -46,8 +46,8 @@ public partial class CrossWireTests
         CrossWireService implementation
     )
     {
-        Verify(implementation is not null);
-        Verify(ReferenceEquals(interface1, implementation));
+        implementation.Should().NotBeNull();
+        interface1.Should().BeSameAs(implementation);
     }
 
     [VerifyTest]
@@ -57,12 +57,10 @@ public partial class CrossWireTests
         using var first = provider.CreateScope();
         using var second = provider.CreateScope();
 
-        Verify(
-            ReferenceEquals(
-                first.ServiceProvider.GetService<IInterface1>(),
-                second.ServiceProvider.GetService<IInterface1>()
-            )
-        );
+        first
+            .ServiceProvider.GetService<IInterface1>()
+            .Should()
+            .BeSameAs(second.ServiceProvider.GetService<IInterface1>());
     }
 
     [VerifyTest]
@@ -74,8 +72,8 @@ public partial class CrossWireTests
         var asInterface1 = scope.ServiceProvider.GetService<IInterface1>();
         var asInterface2 = scope.ServiceProvider.GetService<IInterface2>();
 
-        Verify(asInterface1 is not null);
-        Verify(ReferenceEquals(asInterface1, asInterface2));
+        asInterface1.Should().NotBeNull();
+        asInterface1.Should<object?>().BeSameAs(asInterface2);
     }
 
     /// <summary>
@@ -88,11 +86,9 @@ public partial class CrossWireTests
         using var first = provider.CreateScope();
         using var second = provider.CreateScope();
 
-        Verify(
-            !ReferenceEquals(
-                first.ServiceProvider.GetService<IInterface1>(),
-                second.ServiceProvider.GetService<IInterface1>()
-            )
-        );
+        first
+            .ServiceProvider.GetService<IInterface1>()
+            .Should()
+            .NotBeSameAs(second.ServiceProvider.GetService<IInterface1>());
     }
 }

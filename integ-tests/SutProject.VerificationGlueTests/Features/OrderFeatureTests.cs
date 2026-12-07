@@ -10,9 +10,9 @@ public partial class OrderFeatureTests
     {
         var valuesList = values as List<DependencyValue> ?? values.ToList();
 
-        Verify(valuesList.Count == 3);
-        Verify(valuesList[0].Value == "1");
-        Verify(valuesList[1].Value == "2");
-        Verify(valuesList[2].Value == "3");
+        valuesList.Count.Should().Be(3);
+        valuesList[0].Value.Should().Be("1");
+        valuesList[1].Value.Should().Be("2");
+        valuesList[2].Value.Should().Be("3");
     }
 }

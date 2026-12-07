@@ -19,15 +19,15 @@ public partial class ResolveGenericTypeTests
     [VerifyTest]
     public void ResolveGenericType(IGenericInterface<IDependencyOne> genericInterface)
     {
-        Verify(genericInterface is not null);
-        Verify(genericInterface!.Value is not null);
+        genericInterface.Should().NotBeNull();
+        genericInterface!.Value.Should().NotBeNull();
     }
 
     [VerifyTest]
     public void ResolveClosedGeneric(IGenericInterface<string> genericInterface)
     {
-        Verify(genericInterface is not null);
-        Verify(genericInterface!.GetType() == typeof(StringGeneric));
+        genericInterface.Should().NotBeNull();
+        genericInterface!.GetType().Should().Be(typeof(StringGeneric));
     }
 
     [VerifyTest]
@@ -35,6 +35,6 @@ public partial class ResolveGenericTypeTests
     [GenericListModule]
     public void ResolveList(IReadOnlyList<IDependencyOne> genericList)
     {
-        Verify(genericList is not null);
+        genericList.Should().NotBeNull();
     }
 }

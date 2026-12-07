@@ -10,18 +10,18 @@ public partial class GlueTests
     [SutModule]
     public void OneModule_GivesItsItems(GlueConsumer consumer, IServiceProvider provider)
     {
-        Verify(consumer.Steps.Select(step => step.Name).SequenceEqual(["first"]));
-        Verify(consumer.StepsByName.Keys.SequenceEqual(["first"]));
-        Verify(!provider.GetServices<IGlueStep>().Any());
+        consumer.Steps.Select(step => step.Name).Should().Equal(["first"]);
+        consumer.StepsByName.Keys.Should().Equal(["first"]);
+        provider.GetServices<IGlueStep>().Should().BeEmpty();
     }
 
     [VerifyTest]
     [SecondarySutModule]
     public void ModulesOfTwoAssemblies_GiveOneCollection(GlueConsumer consumer)
     {
-        Verify(consumer.Steps.Select(step => step.Name).SequenceEqual(["second", "first"]));
-        Verify(consumer.StepsByName.Keys.SequenceEqual(["first", "second"]));
-        Verify(consumer.StepsByName["first"].GetType() == typeof(FirstGlueStep));
+        consumer.Steps.Select(step => step.Name).Should().Equal(["second", "first"]);
+        consumer.StepsByName.Keys.Should().Equal(["first", "second"]);
+        consumer.StepsByName["first"].GetType().Should().Be(typeof(FirstGlueStep));
     }
 
     [VerifyTest]
@@ -33,8 +33,8 @@ public partial class GlueTests
     {
         var job = consumer.CreateJob(12);
 
-        Verify(job.Id == 12);
-        Verify(ReferenceEquals(singletonService, job.SingletonService));
-        Verify(!ReferenceEquals(job, consumer.CreateJob(12)));
+        job.Id.Should().Be(12);
+        job.SingletonService.Should().BeSameAs(singletonService);
+        consumer.CreateJob(12).Should().NotBeSameAs(job);
     }
 }

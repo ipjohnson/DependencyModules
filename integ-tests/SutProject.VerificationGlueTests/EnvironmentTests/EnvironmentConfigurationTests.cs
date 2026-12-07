@@ -78,7 +78,7 @@ public partial class EnvironmentConfigurationTests
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var dependency = serviceProvider.GetRequiredService<IEnvironmentDependency>();
 
-        Verify(dependency.EnvironmentName == "Production");
+        dependency.EnvironmentName.Should().Be("Production");
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public partial class EnvironmentConfigurationTests
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var dependency = serviceProvider.GetRequiredService<IEnvironmentDependency>();
 
-        Verify(dependency.EnvironmentName == ModuleEnvironment.CreateDefault().EnvironmentName);
+        dependency.EnvironmentName.Should().Be(ModuleEnvironment.CreateDefault().EnvironmentName);
     }
 
     /// <summary>
@@ -111,7 +111,7 @@ public partial class EnvironmentConfigurationTests
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var dependency = serviceProvider.GetRequiredService<IEnvironmentDependency>();
 
-        Verify(dependency.EnvironmentName == "");
+        dependency.EnvironmentName.Should().Be("");
     }
 
     [VerifyTest]
@@ -125,7 +125,7 @@ public partial class EnvironmentConfigurationTests
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var resolved = serviceProvider.GetRequiredService<IModuleEnvironment>();
 
-        Verify(ReferenceEquals(environment, resolved));
+        resolved.Should().BeSameAs(environment);
     }
 
     [VerifyTest]
@@ -144,9 +144,9 @@ public partial class EnvironmentConfigurationTests
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var resolved = serviceProvider.GetRequiredService<IModuleEnvironment>();
 
-        Verify(resolved.Value("Region") == "us-east-1");
-        Verify(resolved.Value("Feature.NewUI") == "true");
-        Verify(resolved.Value("NonExistent") is null);
+        resolved.Value("Region").Should().Be("us-east-1");
+        resolved.Value("Feature.NewUI").Should().Be("true");
+        resolved.Value("NonExistent").Should().BeNull();
     }
 
     [VerifyTest]
@@ -161,8 +161,8 @@ public partial class EnvironmentConfigurationTests
         var envDep = serviceProvider.GetRequiredService<IEnvironmentDependency>();
         var marker = serviceProvider.GetRequiredService<StringMarker>();
 
-        Verify(envDep.EnvironmentName == "Test");
-        Verify(marker.Value == "from-configure");
+        envDep.EnvironmentName.Should().Be("Test");
+        marker.Value.Should().Be("from-configure");
     }
 
     /// <summary>
@@ -182,21 +182,18 @@ public partial class EnvironmentConfigurationTests
         var registrations = serviceCollection
             .Where(descriptor => descriptor.ServiceType == typeof(IModuleEnvironment))
             .ToList();
-        Verify(registrations.Count == 1);
+        registrations.Count.Should().Be(1);
         var registered = registrations[0];
 
         var serviceProvider = serviceCollection.BuildServiceProvider();
 
-        Verify(
-            ReferenceEquals(
-                registered.ImplementationInstance,
-                serviceProvider.GetRequiredService<IModuleEnvironment>()
-            )
-        );
-        Verify(
-            serviceProvider.GetRequiredService<IModuleEnvironment>().EnvironmentName
-                == ModuleEnvironment.CreateDefault().EnvironmentName
-        );
+        registered
+            .ImplementationInstance.Should()
+            .BeSameAs(serviceProvider.GetRequiredService<IModuleEnvironment>());
+        serviceProvider
+            .GetRequiredService<IModuleEnvironment>()
+            .EnvironmentName.Should()
+            .Be(ModuleEnvironment.CreateDefault().EnvironmentName);
     }
 
     /// <summary>
@@ -212,9 +209,7 @@ public partial class EnvironmentConfigurationTests
 
         var serviceProvider = serviceCollection.BuildServiceProvider();
 
-        Verify(
-            ReferenceEquals(environment, serviceProvider.GetRequiredService<IModuleEnvironment>())
-        );
-        Verify(serviceCollection.Count(d => d.ServiceType == typeof(IModuleEnvironment)) == 1);
+        serviceProvider.GetRequiredService<IModuleEnvironment>().Should().BeSameAs(environment);
+        serviceCollection.Count(d => d.ServiceType == typeof(IModuleEnvironment)).Should().Be(1);
     }
 }

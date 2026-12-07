@@ -27,7 +27,7 @@ public partial class ReplaceTests
     public void ReplaceTest(IEnumerable<IDependencyOne> dependencies)
     {
         var dependenciesList = dependencies.ToList();
-        Verify(dependenciesList.Count == 1);
-        Verify(dependenciesList[0].GetType() == typeof(ReplaceDependency));
+        dependenciesList.Count.Should().Be(1);
+        dependenciesList[0].GetType().Should().Be(typeof(ReplaceDependency));
     }
 }

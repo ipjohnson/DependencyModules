@@ -11,9 +11,9 @@ public partial class FeatureTests
     {
         var valuesArray = values.ToArray();
 
-        Verify(valuesArray.Length == 3);
-        Verify(valuesArray.Count(v => v.Value == "A") == 1);
-        Verify(valuesArray.Count(v => v.Value == "B") == 1);
-        Verify(valuesArray.Count(v => v.Value == "C") == 1);
+        valuesArray.Length.Should().Be(3);
+        valuesArray.Count(v => v.Value == "A").Should().Be(1);
+        valuesArray.Count(v => v.Value == "B").Should().Be(1);
+        valuesArray.Count(v => v.Value == "C").Should().Be(1);
     }
 }

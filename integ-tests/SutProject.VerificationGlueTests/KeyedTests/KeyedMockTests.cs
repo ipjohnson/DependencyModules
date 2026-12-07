@@ -14,8 +14,8 @@ public partial class KeyedMockTests
     {
         registration.Key.Returns("mocked");
 
-        Verify(ReferenceEquals(dependency.Registration, registration));
-        Verify(dependency.Registration.Key == "mocked");
+        dependency.Registration.Should().BeSameAs(registration);
+        dependency.Registration.Key.Should().Be("mocked");
     }
 
     [VerifyTest]
@@ -24,13 +24,13 @@ public partial class KeyedMockTests
         [FromKeyedServices("A")] IKeyedRegistration aRegistration
     )
     {
-        Verify(aRegistration is AKeyedRegistration);
-        Verify(registration is not CKeyedRegistration);
+        aRegistration.Should().BeAssignableTo<AKeyedRegistration>();
+        (registration is not CKeyedRegistration).Should().BeTrue();
     }
 
     [VerifyTest]
     public void WithoutTheMockTheKeyedServiceIsReal(CKeyedDependency dependency)
     {
-        Verify(dependency.Registration is CKeyedRegistration);
+        dependency.Registration.Should().BeAssignableTo<CKeyedRegistration>();
     }
 }

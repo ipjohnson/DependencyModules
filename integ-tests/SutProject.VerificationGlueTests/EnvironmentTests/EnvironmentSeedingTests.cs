@@ -31,15 +31,18 @@ public partial class EnvironmentSeedingTests
         IModuleEnvironment environment
     )
     {
-        Verify(provider.GetService(typeof(IGatedByEnvironment)) is GatedByEnvironment);
-        Verify(environment.EnvironmentName == "seeded-environment");
+        provider
+            .GetService(typeof(IGatedByEnvironment))
+            .Should()
+            .BeAssignableTo<GatedByEnvironment>();
+        environment.EnvironmentName.Should().Be("seeded-environment");
     }
 
     [VerifyTest]
     [SeededEnvironment("other-environment")]
     public void TheSameRegistrationIsAbsentUnderAnotherEnvironment(IServiceProvider provider)
     {
-        Verify(provider.GetService(typeof(IGatedByEnvironment)) is null);
+        provider.GetService(typeof(IGatedByEnvironment)).Should().BeNull();
     }
 
     /// <summary>
@@ -49,7 +52,7 @@ public partial class EnvironmentSeedingTests
     [VerifyTest]
     public void TheSameRegistrationIsAbsentWithoutASeed(IServiceProvider provider)
     {
-        Verify(provider.GetService(typeof(IGatedByEnvironment)) is null);
+        provider.GetService(typeof(IGatedByEnvironment)).Should().BeNull();
     }
 }
 
@@ -60,7 +63,10 @@ public partial class EnvironmentSeedingPrecedenceTests
     [VerifyTest]
     public void AClassLevelSeedApplies(IServiceProvider provider)
     {
-        Verify(provider.GetService(typeof(IGatedByEnvironment)) is GatedByEnvironment);
+        provider
+            .GetService(typeof(IGatedByEnvironment))
+            .Should()
+            .BeAssignableTo<GatedByEnvironment>();
     }
 
     [VerifyTest]
@@ -70,8 +76,8 @@ public partial class EnvironmentSeedingPrecedenceTests
         IModuleEnvironment environment
     )
     {
-        Verify(provider.GetService(typeof(IGatedByEnvironment)) is null);
-        Verify(environment.EnvironmentName == "inner-environment");
+        provider.GetService(typeof(IGatedByEnvironment)).Should().BeNull();
+        environment.EnvironmentName.Should().Be("inner-environment");
     }
 }
 
@@ -86,13 +92,13 @@ public partial class ModuleEnvironmentSeedingTests
     [SeededEnvironment("seeded-environment")]
     public void AModuleReadingTheEnvironmentSeesTheSeededOne(IEnvironmentDependency dependency)
     {
-        Verify(dependency.EnvironmentName == "seeded-environment");
+        dependency.EnvironmentName.Should().Be("seeded-environment");
     }
 
     [VerifyTest]
     public void WithoutASeedTheProcessDefaultApplies(IEnvironmentDependency dependency)
     {
-        Verify(dependency.EnvironmentName == ModuleEnvironment.CreateDefault().EnvironmentName);
+        dependency.EnvironmentName.Should().Be(ModuleEnvironment.CreateDefault().EnvironmentName);
     }
 }
 
@@ -103,13 +109,13 @@ public partial class ModuleEnvironmentSeedingPrecedenceTests
     [VerifyTest]
     public void AClassLevelSeedApplies(IEnvironmentDependency dependency)
     {
-        Verify(dependency.EnvironmentName == "outer-environment");
+        dependency.EnvironmentName.Should().Be("outer-environment");
     }
 
     [VerifyTest]
     [SeededEnvironment("inner-environment")]
     public void TheMethodsSeedBeatsTheClasses(IEnvironmentDependency dependency)
     {
-        Verify(dependency.EnvironmentName == "inner-environment");
+        dependency.EnvironmentName.Should().Be("inner-environment");
     }
 }
