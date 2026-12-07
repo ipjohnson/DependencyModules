@@ -22,7 +22,7 @@ public partial class GeneratedBehaviourTests
 
         var resolved = generated.ResolveRequired("IThing");
 
-        Verify(resolved.GetType() == generated.Type("Thing"));
+        resolved.GetType().Should().Be(generated.Type("Thing"));
     }
 
     [VerifyTest]
@@ -34,7 +34,9 @@ public partial class GeneratedBehaviourTests
         var provider = generated.BuildProvider();
         var serviceType = generated.Type("IThing");
 
-        Verify(ReferenceEquals(provider.GetService(serviceType), provider.GetService(serviceType)));
+        ReferenceEquals(provider.GetService(serviceType), provider.GetService(serviceType))
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -46,9 +48,9 @@ public partial class GeneratedBehaviourTests
         var provider = generated.BuildProvider();
         var serviceType = generated.Type("IThing");
 
-        Verify(
-            !ReferenceEquals(provider.GetService(serviceType), provider.GetService(serviceType))
-        );
+        ReferenceEquals(provider.GetService(serviceType), provider.GetService(serviceType))
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -67,8 +69,8 @@ public partial class GeneratedBehaviourTests
         var firstB = first.ServiceProvider.GetService(serviceType);
         var secondA = second.ServiceProvider.GetService(serviceType);
 
-        Verify(ReferenceEquals(firstA, firstB));
-        Verify(!ReferenceEquals(firstA, secondA));
+        ReferenceEquals(firstA, firstB).Should().BeTrue();
+        ReferenceEquals(firstA, secondA).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -84,7 +86,7 @@ public partial class GeneratedBehaviourTests
             Module($"[{attribute}] public class Thing : IThing;")
         );
 
-        Verify(generated.Descriptor("IThing").Lifetime == expected);
+        generated.Descriptor("IThing").Lifetime.Should().Be(expected);
     }
 
     [VerifyTest]
@@ -101,8 +103,8 @@ public partial class GeneratedBehaviourTests
 
         var provider = generated.BuildProvider();
 
-        Verify(provider.GetService(generated.Type("IOther")) is not null);
-        Verify(provider.GetService(generated.Type("IThing")) is null);
+        provider.GetService(generated.Type("IOther")).Should().NotBeNull();
+        provider.GetService(generated.Type("IThing")).Should().BeNull();
     }
 
     [VerifyTest]
@@ -115,8 +117,8 @@ public partial class GeneratedBehaviourTests
         var provider = generated.BuildProvider();
         var serviceType = generated.Type("IThing");
 
-        Verify(provider.GetKeyedService(serviceType, "the-key") is not null);
-        Verify(provider.GetService(serviceType) is null);
+        provider.GetKeyedService(serviceType, "the-key").Should().NotBeNull();
+        provider.GetService(serviceType).Should().BeNull();
     }
 
     [VerifyTest]
@@ -134,14 +136,16 @@ public partial class GeneratedBehaviourTests
         var provider = generated.BuildProvider();
         var serviceType = generated.Type("IThing");
 
-        Verify(
-            provider.GetKeyedService(serviceType, "first")!.GetType()
-                == generated.Type("FirstThing")
-        );
-        Verify(
-            provider.GetKeyedService(serviceType, "second")!.GetType()
-                == generated.Type("SecondThing")
-        );
+        provider
+            .GetKeyedService(serviceType, "first")!
+            .GetType()
+            .Should()
+            .Be(generated.Type("FirstThing"));
+        provider
+            .GetKeyedService(serviceType, "second")!
+            .GetType()
+            .Should()
+            .Be(generated.Type("SecondThing"));
     }
 
     /// <summary>
@@ -168,9 +172,9 @@ public partial class GeneratedBehaviourTests
         var asOther = provider.GetService(generated.Type("IOther"));
         var asImplementation = provider.GetService(generated.Type("Thing"));
 
-        Verify(asThing is not null);
-        Verify(ReferenceEquals(asThing, asOther));
-        Verify(ReferenceEquals(asThing, asImplementation));
+        asThing.Should().NotBeNull();
+        ReferenceEquals(asThing, asOther).Should().BeTrue();
+        ReferenceEquals(asThing, asImplementation).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -180,8 +184,8 @@ public partial class GeneratedBehaviourTests
             Module("[SingletonService(Using = RegistrationType.Try)] public class Thing : IThing;")
         );
 
-        Verify(generated.Descriptor("IThing").Lifetime == ServiceLifetime.Singleton);
-        Verify(generated.ResolveRequired("IThing").GetType() == generated.Type("Thing"));
+        generated.Descriptor("IThing").Lifetime.Should().Be(ServiceLifetime.Singleton);
+        generated.ResolveRequired("IThing").GetType().Should().Be(generated.Type("Thing"));
     }
 
     [VerifyTest]
@@ -216,7 +220,7 @@ public partial class GeneratedBehaviourTests
         );
 
         Single(generated.Descriptors("IThing"));
-        Verify(generated.ResolveRequired("IThing").GetType() == generated.Type("AaaThing"));
+        generated.ResolveRequired("IThing").GetType().Should().Be(generated.Type("AaaThing"));
     }
 
     [VerifyTest]
@@ -232,7 +236,7 @@ public partial class GeneratedBehaviourTests
         );
 
         Single(generated.Descriptors("IThing"));
-        Verify(generated.ResolveRequired("IThing").GetType() == generated.Type("ZzzThing"));
+        generated.ResolveRequired("IThing").GetType().Should().Be(generated.Type("ZzzThing"));
     }
 
     [VerifyTest]
@@ -259,8 +263,10 @@ public partial class GeneratedBehaviourTests
 
         var injected = thing.GetType().GetProperty("Injected")!.GetValue(thing);
 
-        Verify(injected is not null);
-        Verify(ReferenceEquals(provider.GetService(generated.Type("IDependency")), injected));
+        injected.Should().NotBeNull();
+        ReferenceEquals(provider.GetService(generated.Type("IDependency")), injected)
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -281,7 +287,7 @@ public partial class GeneratedBehaviourTests
 
         var thing = generated.ResolveRequired("IThing");
 
-        Verify(Equals(thing.GetType().GetProperty("Origin")!.GetValue(thing), "factory"));
+        Equals(thing.GetType().GetProperty("Origin")!.GetValue(thing), "factory").Should().BeTrue();
     }
 
     [VerifyTest]
@@ -307,12 +313,12 @@ public partial class GeneratedBehaviourTests
         var provider = generated.BuildProvider();
         var thing = provider.GetService(generated.Type("IThing"))!;
 
-        Verify(
-            ReferenceEquals(
+        ReferenceEquals(
                 provider.GetService(generated.Type("IDependency")),
                 thing.GetType().GetProperty("Injected")!.GetValue(thing)
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -337,7 +343,7 @@ public partial class GeneratedBehaviourTests
         var provider = generated.BuildProvider();
         var closed = generated.Type("IGeneric`1").MakeGenericType(typeof(string));
 
-        Verify(provider.GetService(closed) is not null);
+        provider.GetService(closed).Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -362,8 +368,8 @@ public partial class GeneratedBehaviourTests
         var provider = generated.BuildProvider();
         var generic = generated.Type("IGeneric`1");
 
-        Verify(provider.GetService(generic.MakeGenericType(typeof(string))) is not null);
-        Verify(provider.GetService(generic.MakeGenericType(typeof(int))) is null);
+        provider.GetService(generic.MakeGenericType(typeof(string))).Should().NotBeNull();
+        provider.GetService(generic.MakeGenericType(typeof(int))).Should().BeNull();
     }
 
     [VerifyTest]
@@ -380,7 +386,7 @@ public partial class GeneratedBehaviourTests
             )
         );
 
-        Verify(generated.ResolveRequired("IThing").GetType().Name == "Inner");
+        generated.ResolveRequired("IThing").GetType().Name.Should().Be("Inner");
     }
 
     [VerifyTest]
@@ -390,7 +396,7 @@ public partial class GeneratedBehaviourTests
             Module("[SingletonService] public record ThingRecord : IThing;")
         );
 
-        Verify(generated.ResolveRequired("IThing").GetType() == generated.Type("ThingRecord"));
+        generated.ResolveRequired("IThing").GetType().Should().Be(generated.Type("ThingRecord"));
     }
 
     [VerifyTest]
@@ -422,8 +428,8 @@ public partial class GeneratedBehaviourTests
 
         var provider = generated.BuildProvider();
 
-        Verify(provider.GetService(generated.Type("IThing")) is not null);
-        Verify(provider.GetService(generated.Type("IManual")) is not null);
+        provider.GetService(generated.Type("IThing")).Should().NotBeNull();
+        provider.GetService(generated.Type("IManual")).Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -452,8 +458,8 @@ public partial class GeneratedBehaviourTests
 
         var provider = generated.BuildProvider();
 
-        Verify(provider.GetService(generated.Type("IInRealm")) is not null);
-        Verify(provider.GetService(generated.Type("IOutsideRealm")) is null);
+        provider.GetService(generated.Type("IInRealm")).Should().NotBeNull();
+        provider.GetService(generated.Type("IOutsideRealm")).Should().BeNull();
     }
 
     [VerifyTest]
@@ -480,7 +486,7 @@ public partial class GeneratedBehaviourTests
             "ComposedModule"
         );
 
-        Verify(generated.BuildProvider().GetService(generated.Type("IFromBase")) is not null);
+        generated.BuildProvider().GetService(generated.Type("IFromBase")).Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -500,7 +506,7 @@ public partial class GeneratedBehaviourTests
             """
         );
 
-        Verify(generated.BuildProvider().GetService(generated.Type("Standalone")) is not null);
+        generated.BuildProvider().GetService(generated.Type("Standalone")).Should().NotBeNull();
     }
 
     private static string Module(string body, string extraUsings = "") =>

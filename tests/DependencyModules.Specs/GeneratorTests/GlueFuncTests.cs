@@ -67,18 +67,15 @@ public partial class GlueFuncTests
         dynamic first = checkout.Create(7);
         dynamic second = checkout.Create(8);
 
-        Verify((int)first.Id.Value == 7);
-        Verify((int)second.Id.Value == 8);
-        Verify(!ReferenceEquals((object)first, (object)second));
-        Verify(
-            ReferenceEquals(
-                provider.GetRequiredService(assembly.Type("IClock")),
-                (object)first.Clock
-            )
-        );
+        ((int)first.Id.Value).Should().Be(7);
+        ((int)second.Id.Value).Should().Be(8);
+        ReferenceEquals((object)first, (object)second).Should().BeFalse();
+        ReferenceEquals(provider.GetRequiredService(assembly.Type("IClock")), (object)first.Clock)
+            .Should()
+            .BeTrue();
 
         // The class that the delegate builds has no registration.
-        Verify(provider.GetService(assembly.Type("OrderProcessor")) is null);
+        provider.GetService(assembly.Type("OrderProcessor")).Should().BeNull();
     }
 
     [VerifyTest]
@@ -105,7 +102,7 @@ public partial class GlueFuncTests
         using var provider = assembly.BuildProvider();
         dynamic printer = provider.GetRequiredService(assembly.Type("Printer"));
 
-        Verify((string)printer.Print() == "sales:3:True");
+        ((string)printer.Print()).Should().Be("sales:3:True");
     }
 
     [VerifyTest]
@@ -142,7 +139,7 @@ public partial class GlueFuncTests
         using var provider = assembly.BuildProvider();
         dynamic printer = provider.GetRequiredService(assembly.Type("Printer"));
 
-        Verify((string)printer.Print() == "sales");
+        ((string)printer.Print()).Should().Be("sales");
     }
 
     [VerifyTest]
@@ -164,12 +161,12 @@ public partial class GlueFuncTests
         using var provider = assembly.BuildProvider();
         dynamic consumer = provider.GetRequiredService(assembly.Type("Consumer"));
 
-        Verify(
-            ReferenceEquals(
+        ReferenceEquals(
                 provider.GetRequiredService(assembly.Type("IClock")),
                 (object)consumer.Clock
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -198,13 +195,10 @@ public partial class GlueFuncTests
 
         dynamic first = consumer.Create();
 
-        Verify(!ReferenceEquals((object)first, (object)consumer.Create()));
-        Verify(
-            ReferenceEquals(
-                provider.GetRequiredService(assembly.Type("IClock")),
-                (object)first.Clock
-            )
-        );
+        ReferenceEquals((object)first, (object)consumer.Create()).Should().BeFalse();
+        ReferenceEquals(provider.GetRequiredService(assembly.Type("IClock")), (object)first.Clock)
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -239,8 +233,8 @@ public partial class GlueFuncTests
         {
             dynamic consumer = provider.GetRequiredService(assembly.Type("Consumer"));
 
-            Verify((string)consumer.WorkerName == "new");
-            Verify((string)consumer.SettingsName == "new");
+            ((string)consumer.WorkerName).Should().Be("new");
+            ((string)consumer.SettingsName).Should().Be("new");
         }
 
         // Added after the modules loaded, as code after AddModule in Program.cs does.
@@ -252,8 +246,8 @@ public partial class GlueFuncTests
         {
             dynamic consumer = provider.GetRequiredService(assembly.Type("Consumer"));
 
-            Verify((string)consumer.WorkerName == "registered");
-            Verify((string)consumer.SettingsName == "registered");
+            ((string)consumer.WorkerName).Should().Be("registered");
+            ((string)consumer.SettingsName).Should().Be("registered");
         }
     }
 
@@ -281,9 +275,9 @@ public partial class GlueFuncTests
 
         var glue = Glue(result);
 
-        Verify(!glue.Contains("new global::TestNamespace.Store"));
-        Verify(glue.Contains("provider.GetRequiredService<global::TestNamespace.Store>()"));
-        Verify(glue.Contains("provider.GetRequiredService<global::TestNamespace.IStore>()"));
+        glue.Should().NotContain("new global::TestNamespace.Store");
+        glue.Should().Contain("provider.GetRequiredService<global::TestNamespace.Store>()");
+        glue.Should().Contain("provider.GetRequiredService<global::TestNamespace.IStore>()");
     }
 
     [VerifyTest]
@@ -307,11 +301,11 @@ public partial class GlueFuncTests
 
         var glue = Glue(result);
 
-        Verify(glue.Contains("provider.GetRequiredService<global::System.Text.StringBuilder>()"));
-        Verify(glue.Contains("provider.GetRequiredService<global::TestNamespace.Rates>()"));
-        Verify(glue.Contains("provider.GetService<global::TestNamespace.IClock>()"));
-        Verify(!glue.Contains("new global::System.Text.StringBuilder"));
-        Verify(!glue.Contains("new global::TestNamespace.Rates"));
+        glue.Should().Contain("provider.GetRequiredService<global::System.Text.StringBuilder>()");
+        glue.Should().Contain("provider.GetRequiredService<global::TestNamespace.Rates>()");
+        glue.Should().Contain("provider.GetService<global::TestNamespace.IClock>()");
+        glue.Should().NotContain("new global::System.Text.StringBuilder");
+        glue.Should().NotContain("new global::TestNamespace.Rates");
     }
 
     [VerifyTest]
@@ -344,13 +338,13 @@ public partial class GlueFuncTests
         dynamic consumer = provider.GetRequiredService(assembly.Type("Consumer"));
         dynamic worker = consumer.Create();
 
-        Verify(
-            ReferenceEquals(
+        ReferenceEquals(
                 provider.GetRequiredKeyedService(assembly.Type("IClock"), "utc"),
                 (object)worker.Clock
             )
-        );
-        Verify((object)worker.Provider is not null);
+            .Should()
+            .BeTrue();
+        ((object)worker.Provider).Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -386,9 +380,9 @@ public partial class GlueFuncTests
         dynamic worker = consumer.Create();
         var registered = provider.GetRequiredService(assembly.Type("Store"));
 
-        Verify(ReferenceEquals(registered, (object)worker.Resolved));
-        Verify(!ReferenceEquals(registered, (object)worker.Built));
-        Verify((object)worker.Built is not null);
+        ReferenceEquals(registered, (object)worker.Resolved).Should().BeTrue();
+        ReferenceEquals(registered, (object)worker.Built).Should().BeFalse();
+        ((object)worker.Built).Should().NotBeNull();
     }
 
     [VerifyTest]
@@ -414,18 +408,17 @@ public partial class GlueFuncTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id is "DM0030" or "DM0031"));
+        result.GeneratorDiagnostics.Any(d => d.Id is "DM0030" or "DM0031").Should().BeFalse();
 
-        Verify(
-            Glue(result)
-                .Contains(
-                    "(arg0) => new global::TestNamespace.Worker("
-                        + "provider.GetRequiredService<global::TestNamespace.Helper>(), "
-                        + "(provider.GetService<global::TestNamespace.Helper>() ?? new global::TestNamespace.Helper()), "
-                        + "provider.GetRequiredService<string>(), "
-                        + "arg0)"
-                )
-        );
+        Glue(result)
+            .Should()
+            .Contain(
+                "(arg0) => new global::TestNamespace.Worker("
+                    + "provider.GetRequiredService<global::TestNamespace.Helper>(), "
+                    + "(provider.GetService<global::TestNamespace.Helper>() ?? new global::TestNamespace.Helper()), "
+                    + "provider.GetRequiredService<string>(), "
+                    + "arg0)"
+            );
     }
 
     [VerifyTest]
@@ -458,7 +451,7 @@ public partial class GlueFuncTests
         using var provider = assembly.BuildProvider();
         dynamic consumer = provider.GetRequiredService(assembly.Type("Consumer"));
 
-        Verify((string)consumer.Name == "registered");
+        ((string)consumer.Name).Should().Be("registered");
     }
 
     [VerifyTest]
@@ -496,14 +489,13 @@ public partial class GlueFuncTests
         // The set item and the Func build the same class. The parameter is reported one time.
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0031");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(
-            diagnostic
-                .GetMessage()
-                .Contains("The parameter 'helper' of 'Worker' has [FromConstructor]")
-        );
-        Verify(diagnostic.GetMessage().Contains(reason));
-        Verify(Glue(result).Contains("provider.GetRequiredService<"));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic
+            .GetMessage()
+            .Should()
+            .Contain("The parameter 'helper' of 'Worker' has [FromConstructor]");
+        diagnostic.GetMessage().Should().Contain(reason);
+        Glue(result).Should().Contain("provider.GetRequiredService<");
     }
 
     [VerifyTest]
@@ -536,7 +528,7 @@ public partial class GlueFuncTests
         using var provider = assembly.BuildProvider();
         dynamic consumer = provider.GetRequiredService(assembly.Type("Consumer"));
 
-        Verify((string)consumer.Name == "manual x");
+        ((string)consumer.Name).Should().Be("manual x");
         Single(
             assembly.Services,
             descriptor =>
@@ -581,13 +573,13 @@ public partial class GlueFuncTests
         using var provider = assembly.BuildProvider();
         dynamic forest = ActivatorUtilities.CreateInstance(provider, assembly.Type("Forest"));
 
-        Verify((int)forest.Tree.Depth == 4);
-        Verify(
-            ReferenceEquals(
+        ((int)forest.Tree.Depth).Should().Be(4);
+        ReferenceEquals(
                 provider.GetRequiredService(assembly.Type("IClock")),
                 (object)forest.Tree.Clock
             )
-        );
+            .Should()
+            .BeTrue();
     }
 
     [VerifyTest]
@@ -620,7 +612,7 @@ public partial class GlueFuncTests
         using var provider = assembly.BuildProvider();
         dynamic consumer = provider.GetRequiredService(assembly.Type("Consumer"));
 
-        Verify((string)consumer.Name == "made");
+        ((string)consumer.Name).Should().Be("made");
     }
 
     [VerifyTest]
@@ -645,8 +637,8 @@ public partial class GlueFuncTests
 
         result.AssertNoErrors();
 
-        Verify(!result.GeneratedSources.Keys.Any(name => name.Contains("Glue")));
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0030"));
+        result.GeneratedSources.Keys.Any(name => name.Contains("Glue")).Should().BeFalse();
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0030").Should().BeFalse();
     }
 
     [VerifyTest]
@@ -677,10 +669,10 @@ public partial class GlueFuncTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0030");
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Warning);
-        Verify(diagnostic.GetMessage().Contains("'Consumer' takes a"));
-        Verify(diagnostic.GetMessage().Contains(reason));
-        Verify(!result.GeneratedSources.Keys.Any(name => name.Contains("Glue")));
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Warning);
+        diagnostic.GetMessage().Should().Contain("'Consumer' takes a");
+        diagnostic.GetMessage().Should().Contain(reason);
+        result.GeneratedSources.Keys.Any(name => name.Contains("Glue")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -705,7 +697,7 @@ public partial class GlueFuncTests
 
         var glueFile = Single(result.GeneratedSources.Keys, name => name.Contains("Glue"));
 
-        Verify(glueFile.Contains("OtherModule"));
+        glueFile.Should().Contain("OtherModule");
     }
 
     [VerifyTest]
@@ -728,7 +720,9 @@ public partial class GlueFuncTests
         result.AssertNoErrors();
 
         // The second use of First comes from the provider, which gives the error for the cycle.
-        Verify(Glue(result).Contains("provider.GetRequiredService<global::TestNamespace.First>()"));
+        Glue(result)
+            .Should()
+            .Contain("provider.GetRequiredService<global::TestNamespace.First>()");
     }
 
     [VerifyTest]
@@ -757,7 +751,7 @@ public partial class GlueFuncTests
         var result = Run(source);
 
         result.AssertNoErrors();
-        Verify(Glue(result) == Glue(Run(source)));
+        Glue(result).Should().Be(Glue(Run(source)));
 
         Snapshot.Match(Glue(result));
     }
