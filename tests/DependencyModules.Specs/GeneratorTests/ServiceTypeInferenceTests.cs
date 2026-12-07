@@ -24,7 +24,7 @@ public partial class ServiceTypeInferenceTests
             """
         );
 
-        Verify(serviceType.Name == "IThing");
+        serviceType.Name.Should().Be("IThing");
     }
 
     [VerifyTest]
@@ -40,7 +40,7 @@ public partial class ServiceTypeInferenceTests
             """
         );
 
-        Verify(serviceType.Name == "IThing");
+        serviceType.Name.Should().Be("IThing");
     }
 
     [VerifyTest]
@@ -54,8 +54,8 @@ public partial class ServiceTypeInferenceTests
             """
         );
 
-        Verify(serviceType.Name == "IGeneric");
-        Verify(serviceType.TypeArguments.All(argument => argument.Name == ""));
+        serviceType.Name.Should().Be("IGeneric");
+        serviceType.TypeArguments.All(argument => argument.Name == "").Should().BeTrue();
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public partial class ServiceTypeInferenceTests
             """
         );
 
-        Verify(serviceType.Name == "Thing");
+        serviceType.Name.Should().Be("Thing");
     }
 
     private static ITypeDefinition Infer(string source)

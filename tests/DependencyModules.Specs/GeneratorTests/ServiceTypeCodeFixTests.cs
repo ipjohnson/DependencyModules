@@ -35,7 +35,7 @@ public partial class ServiceTypeCodeFixTests
     [VerifyTest]
     public void TheRuleIsOffByDefault()
     {
-        Verify(!DependencyModuleDiagnostics.ServiceTypeNotNamed.IsEnabledByDefault);
+        DependencyModuleDiagnostics.ServiceTypeNotNamed.IsEnabledByDefault.Should().BeFalse();
     }
 
     [VerifyTest]
@@ -48,7 +48,7 @@ public partial class ServiceTypeCodeFixTests
 
         var diagnostics = await CodeFixHarness.DiagnosticsAsync(solution.Projects.Single());
 
-        Verify(diagnostics.Length == 0);
+        diagnostics.Length.Should().Be(0);
     }
 
     [VerifyTest]
@@ -61,12 +61,14 @@ public partial class ServiceTypeCodeFixTests
 
         var diagnostic = Single(await CodeFixHarness.DiagnosticsAsync(solution.Projects.Single()));
 
-        Verify(diagnostic.Severity == DiagnosticSeverity.Error);
-        Verify(
-            diagnostic.GetMessage()
-                == "[SingletonService] on 'Thing' does not name its service type with As = typeof(...). "
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic
+            .GetMessage()
+            .Should()
+            .Be(
+                "[SingletonService] on 'Thing' does not name its service type with As = typeof(...). "
                     + "It is registered as 'IThing'."
-        );
+            );
     }
 
     [VerifyTest]
@@ -85,7 +87,7 @@ public partial class ServiceTypeCodeFixTests
 
         var diagnostics = await CodeFixHarness.DiagnosticsAsync(document.Project);
 
-        Verify(diagnostics.Length == 0);
+        diagnostics.Length.Should().Be(0);
     }
 
     [VerifyTest]
@@ -169,7 +171,7 @@ public partial class ServiceTypeCodeFixTests
             CodeFixHarness.CreateDocument(Preamble + before)
         );
 
-        Verify(fixedText == Preamble + after);
+        fixedText.Should().Be(Preamble + after);
     }
 
     [VerifyTest]
@@ -213,7 +215,7 @@ public partial class ServiceTypeCodeFixTests
             CodeFixHarness.CreateDocument(Preamble + before)
         );
 
-        Verify(fixedText == Preamble + after);
+        fixedText.Should().Be(Preamble + after);
     }
 
     [VerifyTest]
@@ -226,7 +228,7 @@ public partial class ServiceTypeCodeFixTests
 
         var action = Single(await CodeFixHarness.ActionsAsync(document, diagnostic));
 
-        Verify(action.Title == "Make service type explicit: IRepo<>");
+        action.Title.Should().Be("Make service type explicit: IRepo<>");
     }
 
     /// <summary>
@@ -248,7 +250,7 @@ public partial class ServiceTypeCodeFixTests
 
         var actions = await CodeFixHarness.ActionsAsync(document, diagnostic);
 
-        Verify(actions.Count == 0);
+        actions.Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -260,12 +262,14 @@ public partial class ServiceTypeCodeFixTests
         );
         var diagnostic = Single(await CodeFixHarness.DiagnosticsAsync(document.Project));
 
-        Verify(
-            diagnostic.GetMessage()
-                == "[SingletonService] on 'Create' does not name its service type with As = typeof(...). "
+        diagnostic
+            .GetMessage()
+            .Should()
+            .Be(
+                "[SingletonService] on 'Create' does not name its service type with As = typeof(...). "
                     + "The generator ignores an As that is not typeof(...), so the service type is inferred. "
                     + "The service type cannot be determined."
-        );
+            );
     }
 
     [VerifyTest]
@@ -309,16 +313,15 @@ public partial class ServiceTypeCodeFixTests
             }
         }
 
-        Verify(left.SequenceEqual([leftInFirst, leftInSecond, leftInOtherProject]));
+        left.Should().Equal([leftInFirst, leftInSecond, leftInOtherProject]);
 
         var firstText = (await fixedSolution.GetDocument(first.Id)!.GetTextAsync()).ToString();
-        Verify(
-            firstText.EndsWith(
+        firstText
+            .Should()
+            .EndWith(
                 "[SingletonService(As = typeof(IThing))] public class A1 : IThing; "
-                    + "[ScopedService(As = typeof(A2))] public class A2;",
-                StringComparison.Ordinal
-            )
-        );
+                    + "[ScopedService(As = typeof(A2))] public class A2;"
+            );
     }
 
     /// <summary>
@@ -368,13 +371,12 @@ public partial class ServiceTypeCodeFixTests
             CodeFixHarness.CreateDocument(after).Project
         );
 
-        Verify(diagnostics.Length == 0);
-        Verify(after.Split("As = typeof(").Length - 1 == 12);
+        diagnostics.Length.Should().Be(0);
+        (after.Split("As = typeof(").Length - 1).Should().Be(12);
 
-        Verify(
-            Registrations(GeneratedAssembly.Create(after))
-                .SequenceEqual(Registrations(GeneratedAssembly.Create(before)))
-        );
+        Registrations(GeneratedAssembly.Create(after))
+            .Should()
+            .Equal(Registrations(GeneratedAssembly.Create(before)));
     }
 
     private static IReadOnlyList<string> Registrations(GeneratedAssembly assembly) =>

@@ -22,16 +22,15 @@ public partial class ServiceOrderTests
     [VerifyTest]
     public void WithNoOrderNamed_TheExistingOrderIsKept()
     {
-        Verify(Resolve("", "", "").SequenceEqual(["Alpha", "Beta", "Gamma"]));
+        Resolve("", "", "").Should().Equal(["Alpha", "Beta", "Gamma"]);
     }
 
     [VerifyTest]
     public void OrderDecidesTheSequence()
     {
-        Verify(
-            Resolve(", Order = 30", ", Order = 20", ", Order = 10")
-                .SequenceEqual(["Gamma", "Beta", "Alpha"])
-        );
+        Resolve(", Order = 30", ", Order = 20", ", Order = 10")
+            .Should()
+            .Equal(["Gamma", "Beta", "Alpha"]);
     }
 
     /// <summary>
@@ -41,7 +40,7 @@ public partial class ServiceOrderTests
     [VerifyTest]
     public void ANegativeOrder_SortsAhead()
     {
-        Verify(Resolve("", "", ", Order = -1").SequenceEqual(["Gamma", "Alpha", "Beta"]));
+        Resolve("", "", ", Order = -1").Should().Equal(["Gamma", "Alpha", "Beta"]);
     }
 
     /// <summary>
@@ -51,10 +50,9 @@ public partial class ServiceOrderTests
     [VerifyTest]
     public void WithinOneOrder_TheSortIsStable()
     {
-        Verify(
-            Resolve(", Order = 5", ", Order = 5", ", Order = 5")
-                .SequenceEqual(["Alpha", "Beta", "Gamma"])
-        );
+        Resolve(", Order = 5", ", Order = 5", ", Order = 5")
+            .Should()
+            .Equal(["Alpha", "Beta", "Gamma"]);
     }
 
     /// <summary>
@@ -68,7 +66,7 @@ public partial class ServiceOrderTests
 
         var resolved = generated.BuildProvider().GetService(generated.Type("IStep"))!;
 
-        Verify(resolved.GetType().Name == "Alpha");
+        resolved.GetType().Name.Should().Be("Alpha");
     }
 
     private static string[] Resolve(string alpha, string beta, string gamma)

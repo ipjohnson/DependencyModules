@@ -17,7 +17,7 @@ public partial class ServiceRegistrationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("AddSingleton"));
+        result.SourceContaining("Dependencies").Should().Contain("AddSingleton");
     }
 
     [VerifyTest]
@@ -28,7 +28,7 @@ public partial class ServiceRegistrationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("AddScoped"));
+        result.SourceContaining("Dependencies").Should().Contain("AddScoped");
     }
 
     [VerifyTest]
@@ -39,7 +39,7 @@ public partial class ServiceRegistrationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("AddTransient"));
+        result.SourceContaining("Dependencies").Should().Contain("AddTransient");
     }
 
     [VerifyTest]
@@ -52,8 +52,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("global::TestNamespace.IThing"));
-        Verify(generated.Contains("global::TestNamespace.Thing"));
+        generated.Should().Contain("global::TestNamespace.IThing");
+        generated.Should().Contain("global::TestNamespace.Thing");
     }
 
     [VerifyTest]
@@ -66,8 +66,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("AddKeyedSingleton"));
-        Verify(generated.Contains("\"the-key\""));
+        generated.Should().Contain("AddKeyedSingleton");
+        generated.Should().Contain("\"the-key\"");
     }
 
     [VerifyTest]
@@ -85,7 +85,7 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("global::TestNamespace.IOther"));
+        generated.Should().Contain("global::TestNamespace.IOther");
     }
 
     [VerifyTest]
@@ -102,7 +102,7 @@ public partial class ServiceRegistrationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains(expectedCall));
+        result.SourceContaining("Dependencies").Should().Contain(expectedCall);
     }
 
     [VerifyTest]
@@ -115,8 +115,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("global::TestNamespace.Thing"));
-        Verify(generated.Contains("global::TestNamespace.IThing"));
+        generated.Should().Contain("global::TestNamespace.Thing");
+        generated.Should().Contain("global::TestNamespace.IThing");
     }
 
     /// <summary>
@@ -148,7 +148,7 @@ public partial class ServiceRegistrationTests
             """
         );
 
-        Verify(generated.ResolveRequired("IThing") is not null);
+        generated.ResolveRequired("IThing").Should().NotBeNull();
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public partial class ServiceRegistrationTests
             """
         );
 
-        Verify(generated.Descriptors("IThing").Count == 0);
+        generated.Descriptors("IThing").Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -202,8 +202,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("IGeneric<>"));
-        Verify(generated.Contains("GenericThing<>"));
+        generated.Should().Contain("IGeneric<>");
+        generated.Should().Contain("GenericThing<>");
     }
 
     [VerifyTest]
@@ -230,8 +230,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("Create"));
-        Verify(generated.Contains("AddSingleton"));
+        generated.Should().Contain("Create");
+        generated.Should().Contain("AddSingleton");
     }
 
     /// <summary>
@@ -262,7 +262,7 @@ public partial class ServiceRegistrationTests
         );
 
         Single(generated.Descriptors("Thing"));
-        Verify(generated.Descriptors("IThing").Count == 0);
+        generated.Descriptors("IThing").Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -280,7 +280,7 @@ public partial class ServiceRegistrationTests
         );
 
         result.AssertNoErrors();
-        Verify(!result.GeneratedSources.Keys.Any(key => key.Contains("Dependencies")));
+        result.GeneratedSources.Keys.Any(key => key.Contains("Dependencies")).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -303,7 +303,7 @@ public partial class ServiceRegistrationTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining("Dependencies").Contains("AddSingleton"));
+        result.SourceContaining("Dependencies").Should().Contain("AddSingleton");
     }
 
     /// <summary>
@@ -327,8 +327,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("global::TestNamespace.IThing"));
-        Verify(!generated.Contains("System.IDisposable"));
+        generated.Should().Contain("global::TestNamespace.IThing");
+        generated.Should().NotContain("System.IDisposable");
     }
 
     [VerifyTest]
@@ -348,8 +348,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("global::TestNamespace.Thing"));
-        Verify(!generated.Contains("System.IDisposable"));
+        generated.Should().Contain("global::TestNamespace.Thing");
+        generated.Should().NotContain("System.IDisposable");
     }
 
     [VerifyTest]
@@ -371,8 +371,8 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("global::TestNamespace.Thing"));
-        Verify(!generated.Contains("System.IDisposable"));
+        generated.Should().Contain("global::TestNamespace.Thing");
+        generated.Should().NotContain("System.IDisposable");
     }
 
     /// <summary>
@@ -398,7 +398,7 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("IEqualityComparer"));
+        generated.Should().Contain("IEqualityComparer");
     }
 
     [VerifyTest]
@@ -418,7 +418,7 @@ public partial class ServiceRegistrationTests
         result.AssertNoErrors();
         var generated = result.SourceContaining("Dependencies");
 
-        Verify(generated.Contains("System.IDisposable"));
+        generated.Should().Contain("System.IDisposable");
     }
 
     private static string Module(string body) =>

@@ -48,8 +48,8 @@ public partial class ReferencedAssemblyModuleAttributeTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0019");
 
-        Verify(diagnostic.GetMessage().Contains("LibraryModule"));
-        Verify(diagnostic.GetMessage().Contains("Program.cs"));
+        diagnostic.GetMessage().Should().Contain("LibraryModule");
+        diagnostic.GetMessage().Should().Contain("Program.cs");
     }
 
     /// <summary>
@@ -62,8 +62,8 @@ public partial class ReferencedAssemblyModuleAttributeTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0019");
 
-        Verify(diagnostic.GetMessage().Contains("LibraryModule"));
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        diagnostic.GetMessage().Should().Contain("LibraryModule");
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0016");
     }
 
     [VerifyTest]
@@ -78,8 +78,8 @@ public partial class ReferencedAssemblyModuleAttributeTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0019");
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0016");
     }
 
     /// <summary>
@@ -94,8 +94,8 @@ public partial class ReferencedAssemblyModuleAttributeTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0016");
 
-        Verify(diagnostic.GetMessage().Contains("LibraryModule"));
-        Verify(diagnostic.GetMessage().Contains("ThePackage.Composition"));
+        diagnostic.GetMessage().Should().Contain("LibraryModule");
+        diagnostic.GetMessage().Should().Contain("ThePackage.Composition");
     }
 
     /// <summary>
@@ -107,7 +107,7 @@ public partial class ReferencedAssemblyModuleAttributeTests
     {
         var result = Run(bootstrap: "[assembly: LibraryModule]");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0019");
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public partial class ReferencedAssemblyModuleAttributeTests
             }
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0016");
         Single(result.GeneratorDiagnostics, d => d.Id == "DM0019");
     }
 
@@ -154,8 +154,8 @@ public partial class ReferencedAssemblyModuleAttributeTests
             additionalReferences: [library.Reference]
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0019");
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0016");
     }
 
     /// <summary>
@@ -167,8 +167,8 @@ public partial class ReferencedAssemblyModuleAttributeTests
     {
         var result = Run(bootstrap: "[assembly: System.CLSCompliant(true)]");
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0016"));
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0019"));
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0016");
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().NotContain("DM0019");
     }
 
     private static GeneratorResult Run(

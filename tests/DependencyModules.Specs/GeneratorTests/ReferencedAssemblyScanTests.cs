@@ -97,8 +97,8 @@ public partial class ReferencedAssemblyScanTests
             .OrderBy(name => name)
             .ToArray();
 
-        Verify(registered.SequenceEqual(["CreateOrderHandler", "RenameOrderHandler"]));
-        Verify(handlerType is not null);
+        registered.Should().Equal(["CreateOrderHandler", "RenameOrderHandler"]);
+        handlerType.Should().NotBeNull();
     }
 
     /// <summary>
@@ -126,11 +126,11 @@ public partial class ReferencedAssemblyScanTests
             .Select(d => d.ImplementationType!.Name)
             .ToArray();
 
-        Verify(!registered.Contains("HiddenHandler"));
-        Verify(!registered.Contains("UnconstructableHandler"));
+        registered.Should().NotContain("HiddenHandler");
+        registered.Should().NotContain("UnconstructableHandler");
 
         // Refused rather than dropped in silence.
-        Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0006"));
+        result.GeneratorDiagnostics.Select(d => d.Id).Should().Contain("DM0006");
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public partial class ReferencedAssemblyScanTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(provider.GetService(descriptor.ServiceType) is not null);
+        provider.GetService(descriptor.ServiceType).Should().NotBeNull();
     }
 
     /// <summary>
@@ -188,7 +188,7 @@ public partial class ReferencedAssemblyScanTests
             .Select(d => d.ImplementationType!.Name)
             .ToArray();
 
-        Verify(!registered.Contains("LocalHandler"));
+        registered.Should().NotContain("LocalHandler");
     }
 
     /// <summary>
@@ -215,7 +215,7 @@ public partial class ReferencedAssemblyScanTests
             .Select(d => d.ImplementationType!.Name)
             .ToArray();
 
-        Verify(registered.SequenceEqual(["LocalHandler"]));
+        registered.Should().Equal(["LocalHandler"]);
     }
 
     /// <summary>
@@ -241,12 +241,12 @@ public partial class ReferencedAssemblyScanTests
 
         var exposures = result.GeneratorDiagnostics.Where(d => d.Id == "DM0010").ToArray();
 
-        Verify(exposures.Length != 0);
+        exposures.Length.Should().NotBe(0);
 
         foreach (var diagnostic in exposures)
         {
-            Verify(!diagnostic.Location.Equals(Location.None));
-            Verify(diagnostic.Location.GetLineSpan().Path.Contains("Test.cs"));
+            diagnostic.Location.Should().NotBe(Location.None);
+            diagnostic.Location.GetLineSpan().Path.Should().Contain("Test.cs");
         }
     }
 
@@ -275,6 +275,6 @@ public partial class ReferencedAssemblyScanTests
             .Select(d => d.ImplementationType!.Name)
             .ToArray();
 
-        Verify(registered.SequenceEqual(["CreateOrderHandler"]));
+        registered.Should().Equal(["CreateOrderHandler"]);
     }
 }

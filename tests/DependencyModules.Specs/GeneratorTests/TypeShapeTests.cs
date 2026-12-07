@@ -108,7 +108,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("IGeneric<>"));
+        generated.Should().Contain("IGeneric<>");
     }
 
     [VerifyTest]
@@ -123,7 +123,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("IPair<,>"));
+        generated.Should().Contain("IPair<,>");
     }
 
     [VerifyTest]
@@ -138,7 +138,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("string"));
+        generated.Should().Contain("string");
     }
 
     /// <summary>
@@ -159,7 +159,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("global::TestNamespace.Outer.Inner"));
+        generated.Should().Contain("global::TestNamespace.Outer.Inner");
     }
 
     [VerifyTest]
@@ -178,7 +178,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("global::TestNamespace.Outer.Middle.Inner"));
+        generated.Should().Contain("global::TestNamespace.Outer.Middle.Inner");
     }
 
     [VerifyTest]
@@ -195,7 +195,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("global::TestNamespace.Outer.Inner<>"));
+        generated.Should().Contain("global::TestNamespace.Outer.Inner<>");
     }
 
     [VerifyTest]
@@ -212,7 +212,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("AddKeyedSingleton"));
+        generated.Should().Contain("AddKeyedSingleton");
     }
 
     [VerifyTest]
@@ -227,7 +227,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("42"));
+        generated.Should().Contain("42");
     }
 
     [VerifyTest]
@@ -246,7 +246,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("AddKeyedSingleton"));
+        generated.Should().Contain("AddKeyedSingleton");
     }
 
     [VerifyTest]
@@ -261,7 +261,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("ThingRecord"));
+        generated.Should().Contain("ThingRecord");
     }
 
     [VerifyTest]
@@ -298,7 +298,7 @@ public partial class TypeShapeTests
             """
         );
 
-        Verify(generated.Contains("Thing"));
+        generated.Should().Contain("Thing");
     }
 
     [VerifyTest]
@@ -318,7 +318,7 @@ public partial class TypeShapeTests
         );
 
         result.AssertNoErrors();
-        Verify(result.SourceContaining(".Module.g.cs").Contains("Optional"));
+        result.SourceContaining(".Module.g.cs").Should().Contain("Optional");
     }
 
     [VerifyTest]
@@ -341,8 +341,8 @@ public partial class TypeShapeTests
         result.AssertNoErrors();
         var generated = result.SourceContaining(".Module.g.cs");
 
-        Verify(generated.Contains("Instance"));
-        Verify(!generated.Contains("Shared"));
+        generated.Should().Contain("Instance");
+        generated.Should().NotContain("Shared");
     }
 
     /// <summary>
@@ -384,7 +384,7 @@ public partial class TypeShapeTests
             }
         );
 
-        Verify(assembly.ResolveRequired("IOuter").GetType() == assembly.Type("Outer"));
+        assembly.ResolveRequired("IOuter").GetType().Should().Be(assembly.Type("Outer"));
     }
 
     /// <summary>
