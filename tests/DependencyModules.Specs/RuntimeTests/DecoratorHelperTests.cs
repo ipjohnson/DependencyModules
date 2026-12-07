@@ -88,7 +88,7 @@ public partial class DecoratorHelperTests
             (_, inner) => new Wrapper((IThing)inner)
         );
 
-        Verify(Resolve(services).Describe() == "wrapped(thing)");
+        Resolve(services).Describe().Should().Be("wrapped(thing)");
     }
 
     [VerifyTest]
@@ -103,7 +103,7 @@ public partial class DecoratorHelperTests
             (_, inner) => new Wrapper((IThing)inner)
         );
 
-        Verify(Resolve(services).Describe() == "wrapped(thing)");
+        Resolve(services).Describe().Should().Be("wrapped(thing)");
     }
 
     [VerifyTest]
@@ -118,7 +118,7 @@ public partial class DecoratorHelperTests
             (_, inner) => new Wrapper((IThing)inner)
         );
 
-        Verify(Resolve(services).Describe() == "wrapped(thing)");
+        Resolve(services).Describe().Should().Be("wrapped(thing)");
     }
 
     /// <summary>
@@ -137,7 +137,7 @@ public partial class DecoratorHelperTests
             (_, inner) => new Wrapper(inner)
         );
 
-        Verify(Resolve(services).Describe() == "wrapped(thing)");
+        Resolve(services).Describe().Should().Be("wrapped(thing)");
     }
 
     [VerifyTest]
@@ -155,8 +155,8 @@ public partial class DecoratorHelperTests
 
         var all = services.BuildServiceProvider().GetServices<IThing>().ToArray();
 
-        Verify(all.All(thing => thing.GetType() == typeof(Wrapper)));
-        Verify(all.Select(t => t.Describe()).SequenceEqual(["wrapped(thing)", "wrapped(other)"]));
+        all.All(thing => thing.GetType() == typeof(Wrapper)).Should().BeTrue();
+        all.Select(t => t.Describe()).Should().Equal(["wrapped(thing)", "wrapped(other)"]);
     }
 
     [VerifyTest]
@@ -176,7 +176,7 @@ public partial class DecoratorHelperTests
             (_, inner) => new SecondWrapper(inner)
         );
 
-        Verify(Resolve(services).Describe() == "second(wrapped(thing))");
+        Resolve(services).Describe().Should().Be("second(wrapped(thing))");
     }
 
     /// <summary>
@@ -203,8 +203,8 @@ public partial class DecoratorHelperTests
 
         var provider = services.BuildServiceProvider();
 
-        Verify(provider.GetRequiredService<IRepo<string>>().Describe() == "wrapped(repo)");
-        Verify(provider.GetRequiredService<IRepo<int>>().Describe() == "wrapped(repo)");
+        provider.GetRequiredService<IRepo<string>>().Describe().Should().Be("wrapped(repo)");
+        provider.GetRequiredService<IRepo<int>>().Describe().Should().Be("wrapped(repo)");
     }
 
     /// <summary>
@@ -231,6 +231,6 @@ public partial class DecoratorHelperTests
             wrapper = (DisposableWrapper)scope.ServiceProvider.GetRequiredService<IThing>();
         }
 
-        Verify(((DisposableThing)wrapper.Inner).Disposals == 1);
+        ((DisposableThing)wrapper.Inner).Disposals.Should().Be(1);
     }
 }

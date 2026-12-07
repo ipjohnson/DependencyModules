@@ -25,7 +25,7 @@ public partial class FeatureApplicatorTests
         applicator.Apply(new ServiceCollection(), [featured, plain]);
 
         var received = Single(handler.Received!);
-        Verify(ReferenceEquals(received, featured));
+        received.Should().BeSameAs(featured);
     }
 
     [VerifyTest]
@@ -36,7 +36,7 @@ public partial class FeatureApplicatorTests
 
         applicator.Apply(new ServiceCollection(), [new PlainModule()]);
 
-        Verify(!handler.Received!.Any());
+        handler.Received!.Should().BeEmpty();
     }
 
     [VerifyTest]
@@ -48,7 +48,7 @@ public partial class FeatureApplicatorTests
 
         applicator.Apply(collection, [new FeatureModule()]);
 
-        Verify(ReferenceEquals(handler.ReceivedCollection, collection));
+        handler.ReceivedCollection.Should().BeSameAs(collection);
     }
 
     [VerifyTest]
@@ -58,13 +58,13 @@ public partial class FeatureApplicatorTests
             new RecordingHandler { HandlerOrder = 42 }
         );
 
-        Verify(applicator.Order == 42);
+        applicator.Order.Should().Be(42);
     }
 
     [VerifyTest]
     public void Order_DefaultsToZero()
     {
-        Verify(new FeatureApplicator<ISomeFeature>(new DefaultOrderHandler()).Order == 0);
+        new FeatureApplicator<ISomeFeature>(new DefaultOrderHandler()).Order.Should().Be(0);
     }
 
     private class RecordingHandler : IDependencyModuleFeature<ISomeFeature>

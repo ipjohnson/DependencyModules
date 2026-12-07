@@ -15,10 +15,10 @@ public partial class ModuleEnvironmentTests
             new Dictionary<string, string?> { ["A"] = "1", ["Empty"] = "" }
         );
 
-        Verify(environment.EnvironmentName == "Development");
-        Verify(environment.Value("A") == "1");
-        Verify(environment.Value("Empty") == "");
-        Verify(environment.Value("Missing") is null);
+        environment.EnvironmentName.Should().Be("Development");
+        environment.Value("A").Should().Be("1");
+        environment.Value("Empty").Should().Be("");
+        environment.Value("Missing").Should().BeNull();
     }
 
     [VerifyTest]
@@ -26,7 +26,7 @@ public partial class ModuleEnvironmentTests
     {
         var environment = new ModuleEnvironment("Production");
 
-        Verify(environment.Value("Anything") is null);
+        environment.Value("Anything").Should().BeNull();
     }
 
     [VerifyTest]
@@ -34,9 +34,9 @@ public partial class ModuleEnvironmentTests
     {
         var environment = new ModuleEnvironment("Development") { { "A", "1" }, { "Null", null } };
 
-        Verify(environment.Value("A") == "1");
-        Verify(environment.Value("Null") is null);
-        Verify(environment.Value("Missing") is null);
+        environment.Value("A").Should().Be("1");
+        environment.Value("Null").Should().BeNull();
+        environment.Value("Missing").Should().BeNull();
     }
 
     /// <summary>
@@ -53,8 +53,8 @@ public partial class ModuleEnvironmentTests
             { "Seed", "replaced" },
         };
 
-        Verify(environment.Value("Seed") == "replaced");
-        Verify(environment.Value("Kept") == "kept");
+        environment.Value("Seed").Should().Be("replaced");
+        environment.Value("Kept").Should().Be("kept");
     }
 
     /// <summary>
@@ -66,8 +66,8 @@ public partial class ModuleEnvironmentTests
         var values = new Dictionary<string, string?> { ["A"] = "1" };
         var environment = new ModuleEnvironment("Development", values) { { "B", "2" } };
 
-        Verify(environment.Value("B") == "2");
-        Verify(!values.Keys.Contains("B"));
+        environment.Value("B").Should().Be("2");
+        values.Should().NotContainKey("B");
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public partial class ModuleEnvironmentTests
 
         var environment = new ModuleEnvironment("Development", values);
 
-        Verify(environment.Value("KEY") == "value");
+        environment.Value("KEY").Should().Be("value");
     }
 
     [VerifyTest]
@@ -94,9 +94,9 @@ public partial class ModuleEnvironmentTests
 
         var actual = environment.ToDictionary(pair => pair.Key, pair => pair.Value);
 
-        Verify(actual.Count == 2);
-        Verify(actual["A"] == "1");
-        Verify(actual["B"] == "2");
+        actual.Count.Should().Be(2);
+        actual["A"].Should().Be("1");
+        actual["B"].Should().Be("2");
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public partial class ModuleEnvironmentTests
     [VerifyTest]
     public void NoneCannotBeGivenValues()
     {
-        Verify(ModuleEnvironment.None.GetType() != typeof(ModuleEnvironment));
+        ModuleEnvironment.None.GetType().Should().NotBe(typeof(ModuleEnvironment));
     }
 
     /// <summary>
@@ -127,9 +127,9 @@ public partial class ModuleEnvironmentTests
 
             var environment = new ModuleEnvironment("Development") { { "Supplied", "value" } };
 
-            Verify(environment.Value(key) == "from-process");
-            Verify(environment.Value("Supplied") == "value");
-            Verify(environment.Value(UniqueKey()) is null);
+            environment.Value(key).Should().Be("from-process");
+            environment.Value("Supplied").Should().Be("value");
+            environment.Value(UniqueKey()).Should().BeNull();
         }
         finally
         {
@@ -148,7 +148,7 @@ public partial class ModuleEnvironmentTests
 
             var environment = new ModuleEnvironment("Development") { { key, "supplied" } };
 
-            Verify(environment.Value(key) == "supplied");
+            environment.Value(key).Should().Be("supplied");
         }
         finally
         {
@@ -170,8 +170,8 @@ public partial class ModuleEnvironmentTests
 
             var environment = new ModuleEnvironment("Development") { { key, null } };
 
-            Verify(environment.Value(key) is null);
-            Verify(!EnvironmentConditions.HasValue(environment, key));
+            environment.Value(key).Should().BeNull();
+            EnvironmentConditions.HasValue(environment, key).Should().BeFalse();
         }
         finally
         {
@@ -193,8 +193,8 @@ public partial class ModuleEnvironmentTests
                 { "Supplied", "value" },
             };
 
-            Verify(environment.Value(key) is null);
-            Verify(environment.Value("Supplied") == "value");
+            environment.Value(key).Should().BeNull();
+            environment.Value("Supplied").Should().Be("value");
         }
         finally
         {
@@ -215,8 +215,8 @@ public partial class ModuleEnvironmentTests
             new Dictionary<string, string?> { ["A"] = "1" }
         );
 
-        Verify(environment.EnvironmentName == "Development");
-        Verify(environment.Value("A") == "1");
+        environment.EnvironmentName.Should().Be("Development");
+        environment.Value("A").Should().Be("1");
     }
 
     /// <summary>
@@ -231,7 +231,7 @@ public partial class ModuleEnvironmentTests
         {
             Environment.SetEnvironmentVariable(key, "from-process");
 
-            Verify(ModuleEnvironment.None.Value(key) is null);
+            ModuleEnvironment.None.Value(key).Should().BeNull();
         }
         finally
         {
@@ -242,8 +242,8 @@ public partial class ModuleEnvironmentTests
     [VerifyTest]
     public void NoneHasNoNameAndNoValues()
     {
-        Verify(ModuleEnvironment.None.EnvironmentName == "");
-        Verify(ModuleEnvironment.None.Value("Anything") is null);
+        ModuleEnvironment.None.EnvironmentName.Should().Be("");
+        ModuleEnvironment.None.Value("Anything").Should().BeNull();
     }
 
     /// <summary>
@@ -255,13 +255,13 @@ public partial class ModuleEnvironmentTests
         // Uniquely named so nothing else in the suite can be looking at it.
         var key = "DM_TEST_" + Guid.NewGuid().ToString("N");
 
-        Verify(ModuleEnvironment.CreateDefault().Value(key) is null);
+        ModuleEnvironment.CreateDefault().Value(key).Should().BeNull();
 
         try
         {
             Environment.SetEnvironmentVariable(key, "set-after-startup");
 
-            Verify(ModuleEnvironment.CreateDefault().Value(key) == "set-after-startup");
+            ModuleEnvironment.CreateDefault().Value(key).Should().Be("set-after-startup");
         }
         finally
         {
@@ -285,17 +285,17 @@ public partial class ModuleEnvironmentTests
 
         var held = ModuleEnvironment.CreateDefault();
 
-        Verify(held.Value(key) is null);
+        held.Value(key).Should().BeNull();
 
         try
         {
             Environment.SetEnvironmentVariable(key, "set-after-the-read");
 
             // The miss was cached, so this instance keeps answering with what it saw.
-            Verify(held.Value(key) is null);
+            held.Value(key).Should().BeNull();
 
             // Asking for a new one is how a current view is obtained.
-            Verify(ModuleEnvironment.CreateDefault().Value(key) == "set-after-the-read");
+            ModuleEnvironment.CreateDefault().Value(key).Should().Be("set-after-the-read");
         }
         finally
         {
@@ -317,12 +317,12 @@ public partial class ModuleEnvironmentTests
 
             var environment = new ModuleEnvironment("Development");
 
-            Verify(environment.Value(key) == "first");
+            environment.Value(key).Should().Be("first");
 
             Environment.SetEnvironmentVariable(key, "second");
 
-            Verify(environment.Value(key) == "first");
-            Verify(new ModuleEnvironment("Development").Value(key) == "second");
+            environment.Value(key).Should().Be("first");
+            new ModuleEnvironment("Development").Value(key).Should().Be("second");
         }
         finally
         {
@@ -344,12 +344,12 @@ public partial class ModuleEnvironmentTests
 
             var environment = new ModuleEnvironment("Development") { { "Supplied", "yes" } };
 
-            Verify(environment.Value(key) == "from-process");
+            environment.Value(key).Should().Be("from-process");
 
             var actual = environment.ToDictionary(pair => pair.Key, pair => pair.Value);
 
-            Verify(actual.Count == 1);
-            Verify(actual["Supplied"] == "yes");
+            actual.Count.Should().Be(1);
+            actual["Supplied"].Should().Be("yes");
         }
         finally
         {
@@ -393,7 +393,7 @@ public partial class ModuleEnvironmentDefaultNameTests
             Environment.SetEnvironmentVariable(AspNetCore, aspNetCore);
             Environment.SetEnvironmentVariable(DotNet, dotNet);
 
-            Verify(ModuleEnvironment.CreateDefault().EnvironmentName == expected);
+            ModuleEnvironment.CreateDefault().EnvironmentName.Should().Be(expected);
         }
         finally
         {
@@ -442,7 +442,7 @@ public partial class EnvironmentDiscoveryTests
         collection.AddSingleton<IModuleEnvironment>(environment);
         collection.AddModules(module);
 
-        Verify(ReferenceEquals(module.Seen, environment));
+        module.Seen.Should().BeSameAs(environment);
         Single(collection, d => d.ServiceType == typeof(IModuleEnvironment));
     }
 
@@ -457,11 +457,11 @@ public partial class EnvironmentDiscoveryTests
         collection.AddSingleton<IModuleEnvironment>(registered);
         collection.AddModules(passed, module);
 
-        Verify(ReferenceEquals(module.Seen, passed));
+        module.Seen.Should().BeSameAs(passed);
 
         // Replaced rather than joined, so what resolves is what decided the registrations.
         var descriptor = Single(collection, d => d.ServiceType == typeof(IModuleEnvironment));
-        Verify(ReferenceEquals(descriptor.ImplementationInstance, passed));
+        descriptor.ImplementationInstance.Should().BeSameAs(passed);
     }
 
     /// <summary>
@@ -478,7 +478,7 @@ public partial class EnvironmentDiscoveryTests
             collection.AddModules(new ProbeModule())
         );
 
-        Verify(exception.Message.Contains("singleton instance"));
+        exception.Message.Should().Contain("singleton instance");
     }
 
     [VerifyTest]
@@ -515,33 +515,36 @@ public partial class EnvironmentConditionsTests
     [Row("DEVELOPMENT", true)]
     [Row("Production", false)]
     public void NameIsIgnoresCase(string environmentName, bool expected) =>
-        Verify(EnvironmentConditions.NameIs(Env(environmentName), "Development") == expected);
+        EnvironmentConditions.NameIs(Env(environmentName), "Development").Should().Be(expected);
 
     [VerifyTest]
     public void NameIsAcceptsAnyOfSeveral()
     {
-        Verify(EnvironmentConditions.NameIs(Env("Staging"), "Development", "Staging"));
-        Verify(!EnvironmentConditions.NameIs(Env("Production"), "Development", "Staging"));
+        EnvironmentConditions.NameIs(Env("Staging"), "Development", "Staging").Should().BeTrue();
+        EnvironmentConditions
+            .NameIs(Env("Production"), "Development", "Staging")
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
     public void NameIsWithNoNamesMatchesNothing() =>
-        Verify(!EnvironmentConditions.NameIs(Env("Development")));
+        EnvironmentConditions.NameIs(Env("Development")).Should().BeFalse();
 
     [VerifyTest]
     public void HasValueIsPresenceNotTruthiness()
     {
-        Verify(EnvironmentConditions.HasValue(Env("Any", ("K", "v")), "K"));
-        Verify(EnvironmentConditions.HasValue(Env("Any", ("K", "")), "K"));
-        Verify(!EnvironmentConditions.HasValue(Env("Any"), "K"));
+        EnvironmentConditions.HasValue(Env("Any", ("K", "v")), "K").Should().BeTrue();
+        EnvironmentConditions.HasValue(Env("Any", ("K", "")), "K").Should().BeTrue();
+        EnvironmentConditions.HasValue(Env("Any"), "K").Should().BeFalse();
     }
 
     [VerifyTest]
     public void ValueIsComparesOrdinally()
     {
-        Verify(EnvironmentConditions.ValueIs(Env("Any", ("K", "on")), "K", "on"));
-        Verify(!EnvironmentConditions.ValueIs(Env("Any", ("K", "On")), "K", "on"));
-        Verify(!EnvironmentConditions.ValueIs(Env("Any"), "K", "on"));
+        EnvironmentConditions.ValueIs(Env("Any", ("K", "on")), "K", "on").Should().BeTrue();
+        EnvironmentConditions.ValueIs(Env("Any", ("K", "On")), "K", "on").Should().BeFalse();
+        EnvironmentConditions.ValueIs(Env("Any"), "K", "on").Should().BeFalse();
     }
 
     /// <summary>
@@ -551,8 +554,8 @@ public partial class EnvironmentConditionsTests
     [VerifyTest]
     public void ANullEnvironmentMatchesNothing()
     {
-        Verify(!EnvironmentConditions.NameIs(null!, "Development"));
-        Verify(!EnvironmentConditions.HasValue(null!, "K"));
-        Verify(!EnvironmentConditions.ValueIs(null!, "K", "v"));
+        EnvironmentConditions.NameIs(null!, "Development").Should().BeFalse();
+        EnvironmentConditions.HasValue(null!, "K").Should().BeFalse();
+        EnvironmentConditions.ValueIs(null!, "K", "v").Should().BeFalse();
     }
 }
