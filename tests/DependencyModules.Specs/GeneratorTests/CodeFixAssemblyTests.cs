@@ -29,9 +29,9 @@ public partial class CodeFixAssemblyTests
                 .ToArray();
 
             var provider = Single(providers);
-            Verify(provider.FixableDiagnosticIds.SequenceEqual(new[] { "DM0026" }));
-            Verify(provider.GetFixAllProvider() is not null);
-            Verify(context.Refused.Count == 0);
+            provider.FixableDiagnosticIds.AsEnumerable().Should().Equal(["DM0026"]);
+            provider.GetFixAllProvider().Should().NotBeNull();
+            context.Refused.Count.Should().Be(0);
         }
         finally
         {

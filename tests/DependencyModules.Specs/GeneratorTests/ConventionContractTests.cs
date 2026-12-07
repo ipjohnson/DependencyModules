@@ -26,13 +26,13 @@ public partial class ConventionContractTests
     [VerifyTest]
     public void TheGeneratorLooksForTheNamespaceTheContractsAreDeclaredIn()
     {
-        Verify(typeof(IConventionModule).Namespace == GeneratorNames.Namespace);
+        typeof(IConventionModule).Namespace.Should().Be(GeneratorNames.Namespace);
     }
 
     [VerifyTest]
     public void TheGeneratorLooksForTheInterfaceTheContractsDeclare()
     {
-        Verify(typeof(IConventionModule).Name == GeneratorNames.ConventionModule);
+        typeof(IConventionModule).Name.Should().Be(GeneratorNames.ConventionModule);
     }
 
     [VerifyTest]
@@ -40,7 +40,7 @@ public partial class ConventionContractTests
     {
         var method = Single(typeof(IConventionModule).GetMethods());
 
-        Verify(method.Name == GeneratorNames.ConventionMethod);
+        method.Name.Should().Be(GeneratorNames.ConventionMethod);
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public partial class ConventionContractTests
             .Select(method => method.Name)
             .ToArray();
 
-        Verify(breaks.Length == 0);
+        breaks.Length.Should().Be(0);
     }
 
     /// <summary>
@@ -75,7 +75,7 @@ public partial class ConventionContractTests
             .Select(method => method.Name)
             .ToArray();
 
-        Verify(breaks.Length == 0);
+        breaks.Length.Should().Be(0);
     }
 
     private const string Preamble = """
@@ -120,7 +120,7 @@ public partial class ConventionContractTests
 
         string greeting = ((dynamic)provider.GetRequiredService(assembly.Type("IGreeter"))).Greet();
 
-        Verify(greeting == "hello");
+        greeting.Should().Be("hello");
     }
 
     /// <summary>
@@ -145,6 +145,6 @@ public partial class ConventionContractTests
 
         string greeting = ((dynamic)provider.GetRequiredService(assembly.Type("IGreeter"))).Greet();
 
-        Verify(greeting == "hello");
+        greeting.Should().Be("hello");
     }
 }

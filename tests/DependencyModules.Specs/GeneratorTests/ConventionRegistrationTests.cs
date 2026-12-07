@@ -65,7 +65,7 @@ public partial class ConventionRegistrationTests
             environment: new ModuleEnvironment(environmentName)
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == expected);
+        assembly.Descriptors("IFoo").Count.Should().Be(expected);
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public partial class ConventionRegistrationTests
             environment: new ModuleEnvironment(environmentName)
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == expected);
+        assembly.Descriptors("IFoo").Count.Should().Be(expected);
     }
 
     /// <summary>
@@ -138,7 +138,7 @@ public partial class ConventionRegistrationTests
             environment: new ModuleEnvironment(false, environmentName) { { "REGION", region } }
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == expected);
+        assembly.Descriptors("IFoo").Count.Should().Be(expected);
     }
 
     [VerifyTest]
@@ -164,7 +164,7 @@ public partial class ConventionRegistrationTests
             environment: new ModuleEnvironment(false, "Development") { { "FLAG", flag } }
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == expected);
+        assembly.Descriptors("IFoo").Count.Should().Be(expected);
     }
 
     [VerifyTest]
@@ -190,7 +190,7 @@ public partial class ConventionRegistrationTests
             environment: new ModuleEnvironment(environmentName)
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == expected);
+        assembly.Descriptors("IFoo").Count.Should().Be(expected);
     }
 
     /// <summary>
@@ -230,8 +230,8 @@ public partial class ConventionRegistrationTests
             environment: new ModuleEnvironment(environmentName)
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == expectedFoo);
-        Verify(assembly.Descriptors("IBar").Count == expectedBar);
+        assembly.Descriptors("IFoo").Count.Should().Be(expectedFoo);
+        assembly.Descriptors("IBar").Count.Should().Be(expectedBar);
     }
 
     /// <summary>
@@ -262,11 +262,11 @@ public partial class ConventionRegistrationTests
             }
             """;
 
-        Verify(!Run(source).GeneratorDiagnostics.Any(d => d.Id == "DM0004"));
+        Run(source).GeneratorDiagnostics.Any(d => d.Id == "DM0004").Should().BeFalse();
 
         var assembly = Compile(source);
 
-        Verify(assembly.Descriptor("IFoo").ImplementationType == assembly.Type("Foo"));
+        assembly.Descriptor("IFoo").ImplementationType.Should().Be(assembly.Type("Foo"));
     }
 
     /// <summary>
@@ -290,7 +290,7 @@ public partial class ConventionRegistrationTests
             }
             """;
 
-        Verify(!Run(source).GeneratorDiagnostics.Any(d => d.Id == "DM0004"));
+        Run(source).GeneratorDiagnostics.Any(d => d.Id == "DM0004").Should().BeFalse();
 
         Single(Compile(source).Descriptors("IFoo"));
     }
@@ -359,7 +359,7 @@ public partial class ConventionRegistrationTests
 
         var assembly = Compile(source);
 
-        Verify(assembly.ResolveRequired("IFoo").GetType() == assembly.Type("Foo"));
+        assembly.ResolveRequired("IFoo").GetType().Should().Be(assembly.Type("Foo"));
     }
 
     /// <summary>
@@ -385,12 +385,12 @@ public partial class ConventionRegistrationTests
             }
             """;
 
-        Verify(!Run(source).GeneratorDiagnostics.Any(d => d.Id == "DM0004"));
+        Run(source).GeneratorDiagnostics.Any(d => d.Id == "DM0004").Should().BeFalse();
 
         var assembly = Compile(source);
 
-        Verify(assembly.Descriptor("IFoo").ImplementationType == assembly.Type("Thing"));
-        Verify(assembly.Descriptor("IBar").ImplementationType == assembly.Type("Thing"));
+        assembly.Descriptor("IFoo").ImplementationType.Should().Be(assembly.Type("Thing"));
+        assembly.Descriptor("IBar").ImplementationType.Should().Be(assembly.Type("Thing"));
     }
 
     /// <summary>
@@ -418,17 +418,15 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.Descriptor("IFoo").Lifetime == ServiceLifetime.Singleton);
-        Verify(assembly.Descriptor("IBar").Lifetime == ServiceLifetime.Scoped);
+        assembly.Descriptor("IFoo").Lifetime.Should().Be(ServiceLifetime.Singleton);
+        assembly.Descriptor("IBar").Lifetime.Should().Be(ServiceLifetime.Scoped);
 
         var provider = assembly.BuildProvider();
 
-        Verify(
-            !ReferenceEquals(
-                provider.GetService(assembly.Type("IFoo")),
-                provider.GetService(assembly.Type("IBar"))
-            )
-        );
+        provider
+            .GetService(assembly.Type("IFoo"))
+            .Should()
+            .NotBeSameAs(provider.GetService(assembly.Type("IBar")));
     }
 
     /// <summary>
@@ -466,8 +464,8 @@ public partial class ConventionRegistrationTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(provider.GetService(placed)?.GetType() == assembly.Type("OrderEvents"));
-        Verify(provider.GetService(shipped)?.GetType() == assembly.Type("OrderEvents"));
+        (provider.GetService(placed)?.GetType()).Should().Be(assembly.Type("OrderEvents"));
+        (provider.GetService(shipped)?.GetType()).Should().Be(assembly.Type("OrderEvents"));
     }
 
     /// <summary>
@@ -499,7 +497,7 @@ public partial class ConventionRegistrationTests
             .Services.Where(d => d.ImplementationType == assembly.Type("Both"))
             .ToArray();
 
-        Verify(registered.Length == 2);
+        registered.Length.Should().Be(2);
     }
 
     private const string Marker = """
@@ -539,10 +537,10 @@ public partial class ConventionRegistrationTests
             .Select(d => d.ImplementationType)
             .ToArray();
 
-        Verify(implementations.Length == 2);
-        Verify(implementations.Contains(assembly.Type("Marked")));
-        Verify(implementations.Contains(assembly.Type("MarkedLegacy")));
-        Verify(!implementations.Contains(assembly.Type("Unmarked")));
+        implementations.Length.Should().Be(2);
+        implementations.Should().Contain(assembly.Type("Marked"));
+        implementations.Should().Contain(assembly.Type("MarkedLegacy"));
+        implementations.Should().NotContain(assembly.Type("Unmarked"));
     }
 
     [VerifyTest]
@@ -566,8 +564,8 @@ public partial class ConventionRegistrationTests
             .Select(d => d.ImplementationType)
             .ToArray();
 
-        Verify(implementations.Length == 2);
-        Verify(!implementations.Contains(assembly.Type("MarkedLegacy")));
+        implementations.Length.Should().Be(2);
+        implementations.Should().NotContain(assembly.Type("MarkedLegacy"));
     }
 
     [VerifyTest]
@@ -589,7 +587,7 @@ public partial class ConventionRegistrationTests
                 """
         );
 
-        Verify(assembly.Descriptor("IFoo").ImplementationType == assembly.Type("Marked"));
+        assembly.Descriptor("IFoo").ImplementationType.Should().Be(assembly.Type("Marked"));
     }
 
     /// <summary>
@@ -613,7 +611,7 @@ public partial class ConventionRegistrationTests
                 """
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == 2);
+        assembly.Descriptors("IFoo").Count.Should().Be(2);
     }
 
     [VerifyTest]
@@ -642,7 +640,7 @@ public partial class ConventionRegistrationTests
         // A pattern matching nothing is DM0005 rather than silence.
         if (expected == 0)
         {
-            Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0005"));
+            result.GeneratorDiagnostics.Any(d => d.Id == "DM0005").Should().BeTrue();
 
             return;
         }
@@ -663,10 +661,10 @@ public partial class ConventionRegistrationTests
                 """
         );
 
-        Verify(
-            assembly.Services.Count(d => d.ImplementationType?.Namespace == "TestNamespace")
-                == expected
-        );
+        assembly
+            .Services.Count(d => d.ImplementationType?.Namespace == "TestNamespace")
+            .Should()
+            .Be(expected);
     }
 
     [VerifyTest]
@@ -688,8 +686,8 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == 0);
-        Verify(assembly.Descriptor("IMarker").ImplementationType == assembly.Type("Foo"));
+        assembly.Descriptors("IFoo").Count.Should().Be(0);
+        assembly.Descriptor("IMarker").ImplementationType.Should().Be(assembly.Type("Foo"));
     }
 
     [VerifyTest]
@@ -713,9 +711,9 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.Descriptor("IFoo").ImplementationType == assembly.Type("Foo"));
-        Verify(assembly.Descriptor("IBar").ImplementationType == assembly.Type("Bar"));
-        Verify(assembly.Descriptors("IMarker").Count == 0);
+        assembly.Descriptor("IFoo").ImplementationType.Should().Be(assembly.Type("Foo"));
+        assembly.Descriptor("IBar").ImplementationType.Should().Be(assembly.Type("Bar"));
+        assembly.Descriptors("IMarker").Count.Should().Be(0);
     }
 
     /// <summary>
@@ -749,7 +747,7 @@ public partial class ConventionRegistrationTests
 
         Single(assembly.Descriptors("IMarker"));
 
-        Verify(!assembly.Services.Any(d => d.ServiceType == typeof(IDisposable)));
+        assembly.Services.Any(d => d.ServiceType == typeof(IDisposable)).Should().BeFalse();
     }
 
     [VerifyTest]
@@ -781,7 +779,10 @@ public partial class ConventionRegistrationTests
         // The validator interface survives; the enumerable ones do not.
         Single(assembly.Services, d => d.ServiceType.Name == "IValidator`1");
 
-        Verify(!assembly.Services.Any(d => d.ServiceType.Namespace?.StartsWith("System") == true));
+        assembly
+            .Services.Any(d => d.ServiceType.Namespace?.StartsWith("System") == true)
+            .Should()
+            .BeFalse();
     }
 
     /// <summary>
@@ -834,7 +835,7 @@ public partial class ConventionRegistrationTests
 
         // Nothing to assert beyond the module compiling and registering something; the shape that
         // matters is covered by AsSelfWithInterfacesSkipsSystemInterfaces.
-        Verify(assembly.Services.Any());
+        assembly.Services.Any().Should().BeTrue();
     }
 
     private const string Validators = """
@@ -871,8 +872,11 @@ public partial class ConventionRegistrationTests
                 """
         );
 
-        Verify(assembly.Services.Any(d => d.ServiceType.Name == "IValidator`1"));
-        Verify(assembly.Services.Any(d => d.ServiceType == assembly.Type("FooValidator")));
+        assembly.Services.Any(d => d.ServiceType.Name == "IValidator`1").Should().BeTrue();
+        assembly
+            .Services.Any(d => d.ServiceType == assembly.Type("FooValidator"))
+            .Should()
+            .BeTrue();
     }
 
     /// <summary>
@@ -902,12 +906,10 @@ public partial class ConventionRegistrationTests
             .Services.First(d => d.ServiceType.Name == "IValidator`1")
             .ServiceType;
 
-        Verify(
-            ReferenceEquals(
-                scope.ServiceProvider.GetService(validatorInterface),
-                scope.ServiceProvider.GetService(assembly.Type("FooValidator"))
-            )
-        );
+        scope
+            .ServiceProvider.GetService(validatorInterface)
+            .Should()
+            .BeSameAs(scope.ServiceProvider.GetService(assembly.Type("FooValidator")));
     }
 
     /// <summary>
@@ -930,8 +932,14 @@ public partial class ConventionRegistrationTests
         );
 
         // IValidator and the enumerable interfaces are reachable but were not matched.
-        Verify(!assembly.Services.Any(d => d.ServiceType == assembly.Type("IValidator")));
-        Verify(!assembly.Services.Any(d => d.ServiceType.Namespace?.StartsWith("System") == true));
+        assembly
+            .Services.Any(d => d.ServiceType == assembly.Type("IValidator"))
+            .Should()
+            .BeFalse();
+        assembly
+            .Services.Any(d => d.ServiceType.Namespace?.StartsWith("System") == true)
+            .Should()
+            .BeFalse();
     }
 
     [VerifyTest]
@@ -979,7 +987,7 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(!result.GeneratorDiagnostics.Any(d => d.Id == "DM0004"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0004").Should().BeFalse();
 
         var assembly = Compile(
             """
@@ -1000,7 +1008,7 @@ public partial class ConventionRegistrationTests
         );
 
         Single(assembly.Services, d => d.ServiceType == assembly.Type("Both"));
-        Verify(assembly.Services.Count(d => d.ServiceType.Name == "IHandler`1") == 2);
+        assembly.Services.Count(d => d.ServiceType.Name == "IHandler`1").Should().Be(2);
     }
 
     [VerifyTest]
@@ -1044,15 +1052,15 @@ public partial class ConventionRegistrationTests
 
         var descriptor = assembly.Descriptor("IFoo");
 
-        Verify(descriptor.IsKeyedService);
-        Verify(Equals(descriptor.ServiceKey, "primary"));
+        descriptor.IsKeyedService.Should().BeTrue();
+        descriptor.ServiceKey.Should().Be("primary");
 
-        Verify(
-            assembly
-                .BuildProvider()
-                .GetRequiredKeyedService(assembly.Type("IFoo"), "primary")
-                .GetType() == assembly.Type("Foo")
-        );
+        assembly
+            .BuildProvider()
+            .GetRequiredKeyedService(assembly.Type("IFoo"), "primary")
+            .GetType()
+            .Should()
+            .Be(assembly.Type("Foo"));
     }
 
     /// <summary>
@@ -1081,8 +1089,8 @@ public partial class ConventionRegistrationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0004");
 
-        Verify(diagnostic.GetMessage().Contains("different lifetimes"));
-        Verify(diagnostic.GetMessage().Contains("IFoo"));
+        diagnostic.GetMessage().Should().Contain("different lifetimes");
+        diagnostic.GetMessage().Should().Contain("IFoo");
     }
 
     /// <summary>
@@ -1110,7 +1118,7 @@ public partial class ConventionRegistrationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0004");
 
-        Verify(diagnostic.GetMessage().Contains("duplicated"));
+        diagnostic.GetMessage().Should().Contain("duplicated");
     }
 
     [VerifyTest]
@@ -1130,7 +1138,7 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == 0);
+        assembly.Descriptors("IFoo").Count.Should().Be(0);
         Single(assembly.Descriptors("Foo"));
     }
 
@@ -1162,9 +1170,9 @@ public partial class ConventionRegistrationTests
         var asIFoo = provider.GetService(assembly.Type("IFoo"));
         var asIBar = provider.GetService(assembly.Type("IBar"));
 
-        Verify(asFoo is not null);
-        Verify(ReferenceEquals(asFoo, asIFoo));
-        Verify(ReferenceEquals(asFoo, asIBar));
+        asFoo.Should().NotBeNull();
+        asFoo.Should().BeSameAs(asIFoo);
+        asFoo.Should().BeSameAs(asIBar);
     }
 
     /// <summary>
@@ -1209,7 +1217,7 @@ public partial class ConventionRegistrationTests
         );
 
         // Filtered out entirely, which is DM0005 rather than silence.
-        Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0005"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0005").Should().BeTrue();
     }
 
     [VerifyTest]
@@ -1229,7 +1237,7 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.Descriptors("IFoo").Count == 0);
+        assembly.Descriptors("IFoo").Count.Should().Be(0);
     }
 
     [VerifyTest]
@@ -1250,7 +1258,7 @@ public partial class ConventionRegistrationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0009");
 
-        Verify(diagnostic.GetMessage().Contains("AsSelf"));
+        diagnostic.GetMessage().Should().Contain("AsSelf");
     }
 
     /// <summary>
@@ -1274,7 +1282,7 @@ public partial class ConventionRegistrationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0009");
 
-        Verify(diagnostic.GetMessage().Contains("every class"));
+        diagnostic.GetMessage().Should().Contain("every class");
     }
 
     [VerifyTest]
@@ -1299,13 +1307,13 @@ public partial class ConventionRegistrationTests
 
         var descriptors = assembly.Descriptors("IFoo");
 
-        Verify(descriptors.Count == 2);
+        descriptors.Count.Should().Be(2);
         foreach (var d in descriptors)
         {
-            Verify(d.Lifetime == ServiceLifetime.Singleton);
+            d.Lifetime.Should().Be(ServiceLifetime.Singleton);
         }
-        Verify(descriptors.Any(d => d.ImplementationType == assembly.Type("FooOne")));
-        Verify(descriptors.Any(d => d.ImplementationType == assembly.Type("FooTwo")));
+        descriptors.Any(d => d.ImplementationType == assembly.Type("FooOne")).Should().BeTrue();
+        descriptors.Any(d => d.ImplementationType == assembly.Type("FooTwo")).Should().BeTrue();
     }
 
     [VerifyTest]
@@ -1325,8 +1333,8 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.ResolveRequired("IFoo").GetType() == assembly.Type("Foo"));
-        Verify(assembly.Descriptor("IFoo").Lifetime == ServiceLifetime.Scoped);
+        assembly.ResolveRequired("IFoo").GetType().Should().Be(assembly.Type("Foo"));
+        assembly.Descriptor("IFoo").Lifetime.Should().Be(ServiceLifetime.Scoped);
     }
 
     /// <summary>
@@ -1352,7 +1360,7 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.Descriptor("IFoo").ImplementationType == assembly.Type("Thing"));
+        assembly.Descriptor("IFoo").ImplementationType.Should().Be(assembly.Type("Thing"));
     }
 
     /// <summary>
@@ -1379,7 +1387,7 @@ public partial class ConventionRegistrationTests
         );
 
         // Nothing matched, which is DM0005 rather than silence.
-        Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0005"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0005").Should().BeTrue();
     }
 
     [VerifyTest]
@@ -1400,7 +1408,7 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(assembly.Descriptor("IFoo").ImplementationType == assembly.Type("Thing"));
+        assembly.Descriptor("IFoo").ImplementationType.Should().Be(assembly.Type("Thing"));
     }
 
     /// <summary>
@@ -1440,8 +1448,10 @@ public partial class ConventionRegistrationTests
 
         var provider = assembly.BuildProvider();
 
-        Verify(provider.GetService(createOrder)?.GetType() == assembly.Type("CreateOrderHandler"));
-        Verify(provider.GetService(rename)?.GetType() == assembly.Type("RenameHandler"));
+        (provider.GetService(createOrder)?.GetType())
+            .Should()
+            .Be(assembly.Type("CreateOrderHandler"));
+        (provider.GetService(rename)?.GetType()).Should().Be(assembly.Type("RenameHandler"));
     }
 
     /// <summary>
@@ -1469,12 +1479,11 @@ public partial class ConventionRegistrationTests
         var repo = assembly.Type("IRepo`1");
         var provider = assembly.BuildProvider();
 
-        Verify(
-            provider.GetService(repo.MakeGenericType(typeof(int)))?.GetType()
-                == assembly.Type("IntRepo")
-        );
+        (provider.GetService(repo.MakeGenericType(typeof(int)))?.GetType())
+            .Should()
+            .Be(assembly.Type("IntRepo"));
 
-        Verify(provider.GetService(repo.MakeGenericType(typeof(string))) is null);
+        provider.GetService(repo.MakeGenericType(typeof(string))).Should().BeNull();
     }
 
     [VerifyTest]
@@ -1507,14 +1516,14 @@ public partial class ConventionRegistrationTests
             .ToArray();
 
         Single(attributed);
-        Verify(attributed[0].Lifetime == ServiceLifetime.Singleton);
+        attributed[0].Lifetime.Should().Be(ServiceLifetime.Singleton);
 
         var byConvention = descriptors
             .Where(d => d.ImplementationType == assembly.Type("ByConvention"))
             .ToArray();
 
         Single(byConvention);
-        Verify(byConvention[0].Lifetime == ServiceLifetime.Transient);
+        byConvention[0].Lifetime.Should().Be(ServiceLifetime.Transient);
     }
 
     [VerifyTest]
@@ -1536,7 +1545,7 @@ public partial class ConventionRegistrationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0009");
 
-        Verify(diagnostic.GetMessage().Contains("lifetime"));
+        diagnostic.GetMessage().Should().Contain("lifetime");
     }
 
     /// <summary>
@@ -1568,7 +1577,7 @@ public partial class ConventionRegistrationTests
             """
         );
 
-        Verify(result.GeneratorDiagnostics.Any(d => d.Id == "DM0009"));
+        result.GeneratorDiagnostics.Any(d => d.Id == "DM0009").Should().BeTrue();
     }
 
     // TwoConventionsMatchingOneTypeIsAmbiguous lived here. It asserted DM0004 for a type matched
@@ -1599,7 +1608,7 @@ public partial class ConventionRegistrationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0006");
 
-        Verify(diagnostic.GetMessage().Contains("Hidden"));
+        diagnostic.GetMessage().Should().Contain("Hidden");
     }
 
     /// <summary>
@@ -1628,17 +1637,18 @@ public partial class ConventionRegistrationTests
 
         var exposures = result.GeneratorDiagnostics.Where(d => d.Id == "DM0010").ToArray();
 
-        Verify(exposures.Length == 2);
+        exposures.Length.Should().Be(2);
         foreach (var d in exposures)
         {
-            Verify(d.Severity == DiagnosticSeverity.Info);
+            d.Severity.Should().Be(DiagnosticSeverity.Info);
         }
 
         // The indirect match names the hop, which is what keeps it from reading as luck.
-        Verify(exposures.Any(d => d.GetMessage() == "Exposed as IFoo in TestModule"));
-        Verify(
-            exposures.Any(d => d.GetMessage() == "Exposed as IFoo in TestModule (via IFooPrime)")
-        );
+        exposures.Any(d => d.GetMessage() == "Exposed as IFoo in TestModule").Should().BeTrue();
+        exposures
+            .Any(d => d.GetMessage() == "Exposed as IFoo in TestModule (via IFooPrime)")
+            .Should()
+            .BeTrue();
     }
 
     /// <summary>
@@ -1667,11 +1677,11 @@ public partial class ConventionRegistrationTests
         var exposure = Single(result.GeneratorDiagnostics.Where(d => d.Id == "DM0010"));
         var span = exposure.Location.GetLineSpan();
 
-        Verify(span.Path.EndsWith("Test.cs"));
+        span.Path.Should().EndWith("Test.cs");
 
         var lines = (Preamble + body).Replace("\r\n", "\n").Split('\n');
 
-        Verify(lines[span.StartLinePosition.Line].Contains("class Foo"));
+        lines[span.StartLinePosition.Line].Should().Contain("class Foo");
     }
 
     /// <summary>
@@ -1699,7 +1709,7 @@ public partial class ConventionRegistrationTests
 
         var diagnostic = Single(result.GeneratorDiagnostics, d => d.Id == "DM0009");
 
-        Verify(diagnostic.GetMessage().Contains("NotAModule"));
+        diagnostic.GetMessage().Should().Contain("NotAModule");
     }
 
     [VerifyTest]
@@ -1730,14 +1740,16 @@ public partial class ConventionRegistrationTests
             new Dictionary<string, string> { ["Test.cs"] = template.Replace("VALUE", "2") }
         );
 
-        Verify(result.SecondRun.Count == result.FirstRun.Count);
+        result.SecondRun.Count.Should().Be(result.FirstRun.Count);
         foreach (var (hintName, source) in result.FirstRun)
         {
-            Verify(result.SecondRun.TryGetValue(hintName, out var second) && second == source);
+            result.SecondRun.TryGetValue(hintName, out var second).Should().BeTrue();
+            second.Should().Be(source);
         }
-        Verify(
-            result.AllOutputsCached,
-            "editing a method body cannot change any registration, so every output should be cached"
-        );
+        result
+            .AllOutputsCached.Should()
+            .BeTrue(
+                "editing a method body cannot change any registration, so every output should be cached"
+            );
     }
 }
