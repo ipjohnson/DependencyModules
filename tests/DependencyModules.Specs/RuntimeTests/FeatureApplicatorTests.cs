@@ -48,7 +48,7 @@ public partial class FeatureApplicatorTests
 
         applicator.Apply(collection, [new FeatureModule()]);
 
-        handler.ReceivedCollection.Should().BeSameAs(collection);
+        ((object?)handler.ReceivedCollection).Should().BeSameAs(collection);
     }
 
     [VerifyTest]

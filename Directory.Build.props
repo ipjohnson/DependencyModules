@@ -65,7 +65,7 @@
         integ-tests/ run on. It targets net8.0 and net10.0. No shipping package references it.
     -->
     <PropertyGroup>
-        <VerificationGlueVersion>0.9.0-preview.1</VerificationGlueVersion>
+        <VerificationGlueVersion>1.0.0-preview.1</VerificationGlueVersion>
     </PropertyGroup>
 
     <PropertyGroup>

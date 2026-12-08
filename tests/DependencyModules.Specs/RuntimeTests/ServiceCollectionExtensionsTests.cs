@@ -30,7 +30,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModule<RegisteringModule>();
 
-        returned.Should().BeSameAs(collection);
+        ((object)returned).Should().BeSameAs(collection);
     }
 
     [VerifyTest]
@@ -51,7 +51,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModule(module);
 
-        returned.Should().BeSameAs(collection);
+        ((object)returned).Should().BeSameAs(collection);
     }
 
     [VerifyTest]
@@ -74,7 +74,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModules(new RegisteringModule());
 
-        returned.Should().BeSameAs(collection);
+        ((object)returned).Should().BeSameAs(collection);
     }
 
     [VerifyTest]
@@ -94,7 +94,7 @@ public partial class ServiceCollectionExtensionsTests
 
         var returned = collection.AddModules(new StubEnvironment(), new RegisteringModule());
 
-        returned.Should().BeSameAs(collection);
+        ((object)returned).Should().BeSameAs(collection);
     }
 
     [VerifyTest]

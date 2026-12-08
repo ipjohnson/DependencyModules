@@ -8,7 +8,7 @@ namespace DependencyModules.Tests.Infrastructure;
 /// </summary>
 public static class Require
 {
-    public static void That([DoesNotReturnIf(false)] bool condition, string message)
+    public static void Check([DoesNotReturnIf(false)] bool condition, string message)
     {
         if (!condition)
         {

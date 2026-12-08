@@ -15,7 +15,7 @@ Reference `VerificationGlue.Tests`, `DependencyModules.Runtime`, and `Dependency
 
 <ItemGroup>
   <ProjectReference Include="../Shop/Shop.csproj" />
-  <PackageReference Include="VerificationGlue.Tests" Version="0.9.0-preview.1" />
+  <PackageReference Include="VerificationGlue.Tests" Version="1.0.0-preview.1" />
   <PackageReference Include="DependencyModules.Runtime" Version="1.8.0" />
   <PackageReference Include="DependencyModules.SourceGenerator" Version="1.8.0" PrivateAssets="all" />
   <PackageReference Include="DependencyModules.Testing" Version="1.8.0" />
@@ -27,9 +27,9 @@ Reference `VerificationGlue.Tests`, `DependencyModules.Runtime`, and `Dependency
 </ItemGroup>
 ```
 
-`VerificationGlue.Tests` 0.9.0-preview.1 targets `net8.0` and `net10.0`. The VerificationGlue test projects of this repository target `net10.0`. Do not add `xunit.v3`, `DependencyModules.xUnit`, or a mock package to the same project. A `VerificationGlue.Tests` project is a Microsoft.Testing.Platform application. `dotnet test` needs `"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`. This repository keeps the VSTest runner for its other test projects, so `scripts/test-verificationglue.sh` runs the built application with `dotnet exec`.
+`VerificationGlue.Tests` 1.0.0-preview.1 targets `net8.0` and `net10.0`. The VerificationGlue test projects of this repository target `net10.0`. Do not add `xunit.v3`, `DependencyModules.xUnit`, or a mock package to the same project. A `VerificationGlue.Tests` project is a Microsoft.Testing.Platform application. `dotnet test` needs `"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`. This repository keeps the VSTest runner for its other test projects, so `scripts/test-verificationglue.sh` runs the built application with `dotnet exec`.
 
-VerificationGlue.Tests 0.9.0-preview.1 uses a preview of Microsoft.Testing.Platform 3. This repository restores that preview from the `test-tools` feed in `NuGet.config`.
+VerificationGlue.Tests 1.0.0-preview.1 uses Microsoft.Testing.Platform 2.5.3 from nuget.org.
 
 ## Give a test the services of a module
 

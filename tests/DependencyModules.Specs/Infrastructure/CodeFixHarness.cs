@@ -163,7 +163,7 @@ public static class CodeFixHarness
 
         var fix = await provider.GetFixAllProvider()!.GetFixAsync(context);
 
-        Require.That(fix != null, "The fix-all provider returned no code action.");
+        Require.Check(fix != null, "The fix-all provider returned no code action.");
 
         return await ApplyAsync(fix);
     }
