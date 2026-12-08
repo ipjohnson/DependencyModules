@@ -54,7 +54,7 @@ public static class Snapshot
 
         var snapshotPath = Path.Combine(OutputSnapshotDirectory, fileName);
 
-        Require.That(
+        Require.Check(
             File.Exists(snapshotPath),
             $"Missing snapshot '{fileName}'. Re-run with {UpdateVariable}=1 to create it."
                 + Environment.NewLine
@@ -92,13 +92,13 @@ public static class Snapshot
     /// </summary>
     private static void Update(string fileName, string content)
     {
-        Require.That(
+        Require.Check(
             !string.IsNullOrEmpty(SourceSnapshotDirectory),
             $"Cannot update snapshots: the assembly has no SnapshotDirectory metadata. "
                 + $"Rebuild the test project, then re-run with {UpdateVariable}=1."
         );
 
-        Require.That(
+        Require.Check(
             Directory.Exists(Path.GetDirectoryName(SourceSnapshotDirectory!)),
             $"Cannot update snapshots: '{SourceSnapshotDirectory}' is not reachable from this machine. "
                 + "Snapshots can only be updated from a checkout of the source tree."

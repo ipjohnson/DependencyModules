@@ -287,7 +287,7 @@ public static class GeneratorTestHarness
 
         var result = compilation.Emit(stream);
 
-        Require.That(
+        Require.Check(
             result.Success,
             "The test library did not compile: "
                 + string.Join(
@@ -312,7 +312,7 @@ public static class GeneratorTestHarness
             // what every earlier reference binds to at run time - and the tests that break are
             // whichever ones happened to run second, which is a failure that appears and disappears
             // with the filter you ran.
-            Require.That(
+            Require.Check(
                 !LibrarySources.ContainsKey(assemblyName),
                 $"'{assemblyName}' was compiled more than once from different source. The runtime "
                     + "resolver is keyed by assembly name, so one of them would silently stand in for the "
@@ -474,11 +474,11 @@ public class GeneratorResult(
             .Where(pair => pair.Key.Contains(fragment, StringComparison.OrdinalIgnoreCase))
             .ToArray();
 
-        Require.That(
+        Require.Check(
             matches.Length > 0,
             $"No generated file matched '{fragment}'. Generated: {string.Join(", ", GeneratedSources.Keys)}"
         );
-        Require.That(
+        Require.Check(
             matches.Length == 1,
             $"'{fragment}' matched more than one generated file: {string.Join(", ", matches.Select(m => m.Key))}"
         );
@@ -491,7 +491,7 @@ public class GeneratorResult(
     /// </summary>
     public GeneratorResult AssertNoErrors()
     {
-        Require.That(
+        Require.Check(
             GeneratorExceptions.Count == 0,
             "The generator threw:"
                 + Environment.NewLine
@@ -500,7 +500,7 @@ public class GeneratorResult(
 
         var errors = Errors.ToArray();
 
-        Require.That(
+        Require.Check(
             errors.Length == 0,
             "Expected no errors, got:"
                 + Environment.NewLine

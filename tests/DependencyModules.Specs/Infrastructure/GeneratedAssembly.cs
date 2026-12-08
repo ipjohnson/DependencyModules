@@ -97,7 +97,7 @@ public class GeneratedAssembly
 
         EmitResult emitResult = result.Compilation.Emit(stream);
 
-        Require.That(
+        Require.Check(
             emitResult.Success,
             $"The generated code did not emit. Errors:{Environment.NewLine}"
                 + string.Join(
@@ -138,7 +138,7 @@ public class GeneratedAssembly
         var provider = BuildProvider();
         var service = provider.GetService(Type(typeName));
 
-        Require.That(
+        Require.Check(
             service != null,
             $"'{typeName}' did not resolve. Registered service types: "
                 + string.Join(", ", Services.Select(descriptor => descriptor.ServiceType.Name))
@@ -155,7 +155,7 @@ public class GeneratedAssembly
         var serviceType = Type(serviceTypeName);
         var matches = Services.Where(descriptor => descriptor.ServiceType == serviceType).ToArray();
 
-        Require.That(
+        Require.Check(
             matches.Length == 1,
             $"Expected exactly one registration for '{serviceTypeName}', found {matches.Length}."
         );
