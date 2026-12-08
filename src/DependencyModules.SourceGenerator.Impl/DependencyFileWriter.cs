@@ -786,11 +786,15 @@ public class DependencyFileWriter
             method = CodeOutputComponent.Get(glueFactory.Name);
         }
 
+        if (registrationModel.Key != null)
+        {
+            method = new WrapStatement(method, "(provider, _) => ", "(provider)");
+        }
+
         // Typed to the class the method returns, so an interceptor of that class recognises the
-        // registration. A keyed delegate also takes the key, which the method does not.
+        // registration.
         parameters.Add(
-            registrationModel.Key == null
-            && serviceModel.Features.HasFlag(RegistrationFeature.FactoryReturnsClass)
+            serviceModel.Features.HasFlag(RegistrationFeature.FactoryReturnsClass)
                 ? TypedFactory(serviceModel.ImplementationType, registrationModel, method)
                 : method
         );

@@ -358,9 +358,9 @@ public partial class ServiceTypeCodeFixTests
 
             public static class Factories
             {
-                [SingletonService] public static Made Create() => new();
+                [SingletonService(Key = "concrete-factory")] public static Made Create(IServiceProvider _) => new();
 
-                [TransientService] public static IThing CreateThing() => new Made();
+                [TransientService(Key = "interface-factory")] public static IThing CreateThing() => new Made();
             }
             """;
 
@@ -374,9 +374,29 @@ public partial class ServiceTypeCodeFixTests
         diagnostics.Length.Should().Be(0);
         (after.Split("As = typeof(").Length - 1).Should().Be(12);
 
-        Registrations(GeneratedAssembly.Create(after))
+        var generated = GeneratedAssembly.Create(after);
+        Registrations(generated).Should().Equal(Registrations(GeneratedAssembly.Create(before)));
+
+        using var provider = generated.BuildProvider();
+        var concreteFactory = generated.Services.Single(s =>
+            Equals(s.ServiceKey, "concrete-factory")
+        );
+        var interfaceFactory = generated.Services.Single(s =>
+            Equals(s.ServiceKey, "interface-factory")
+        );
+        concreteFactory
+            .KeyedImplementationFactory!.Method.ReturnType.Should()
+            .Be(concreteFactory.ServiceType);
+        provider
+            .GetRequiredKeyedService(concreteFactory.ServiceType, concreteFactory.ServiceKey)
+            .GetType()
             .Should()
-            .Equal(Registrations(GeneratedAssembly.Create(before)));
+            .Be(concreteFactory.ServiceType);
+        provider
+            .GetRequiredKeyedService(interfaceFactory.ServiceType, interfaceFactory.ServiceKey)
+            .GetType()
+            .Should()
+            .Be(concreteFactory.ServiceType);
     }
 
     private static IReadOnlyList<string> Registrations(GeneratedAssembly assembly) =>
