@@ -5,13 +5,11 @@ using NUnit.Framework.Interfaces;
 using NUnit.Framework.Internal;
 using NUnit.Framework.Internal.Builders;
 using NUnit.Framework.Internal.Commands;
-using Xunit;
-using TestResult = NUnit.Framework.Internal.TestResult;
 
-namespace DependencyModules.Tests.NUnitTests;
+namespace DependencyModules.Specs.NUnitTests;
 
 /// <summary>
-/// Drives the NUnit integration's test-case building directly, from xUnit.
+/// Drives the NUnit integration's test-case building directly, from VerificationGlue.Tests.
 /// </summary>
 /// <remarks>
 /// A row that supplies more arguments than the method takes is reported as a non-runnable test,
@@ -22,7 +20,7 @@ namespace DependencyModules.Tests.NUnitTests;
 /// services, and the row kept aside so execution knows which leading arguments are real. Building a
 /// container here instead would construct every mock in an assembly during discovery.
 /// </remarks>
-public class ModuleTestAttributeTests
+public partial class ModuleTestAttributeTests
 {
     private interface IService;
 
@@ -74,63 +72,70 @@ public class ModuleTestAttributeTests
             ];
     }
 
-    [Fact]
+    [VerifyTest]
     public void BuildsOneCaseWhenThereAreNoRows()
     {
-        var testMethod = Assert.Single(Build(nameof(Samples.OneServiceParameter)));
+        var testMethod = Build(nameof(Samples.OneServiceParameter)).Should().ContainSingle().Which;
 
-        Assert.Equal(nameof(Samples.OneServiceParameter), testMethod.Name);
-        Assert.Equal(RunState.Runnable, testMethod.RunState);
+        testMethod.Name.Should().Be(nameof(Samples.OneServiceParameter));
+        testMethod.RunState.Should().Be(RunState.Runnable);
     }
 
     /// <summary>
     /// The placeholder stands in for a service that does not exist yet. It has to be there, because
     /// NUnit checks the argument count against the method's parameters when the case is built.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void APlaceholderIsSuppliedForEveryParameter()
     {
-        var testMethod = Assert.Single(Build(nameof(Samples.NumberThenService)));
+        var testMethod = Build(nameof(Samples.NumberThenService)).Should().ContainSingle().Which;
 
-        Assert.Equal(2, testMethod.Arguments.Length);
-        Assert.All(testMethod.Arguments, Assert.Null);
+        testMethod.Arguments.Should().HaveCount(2);
+        testMethod.Arguments.Should().OnlyContain(argument => argument == null);
     }
 
-    [Fact]
+    [VerifyTest]
     public void AMethodWithNoParametersBuildsWithNoArguments()
     {
-        Assert.Empty(Assert.Single(Build(nameof(Samples.NoParameters))).Arguments);
+        var testMethod = Build(nameof(Samples.NoParameters)).Should().ContainSingle().Which;
+
+        testMethod.Arguments.Should().BeEmpty();
     }
 
-    [Fact]
+    [VerifyTest]
     public void BuildsOneCasePerRow()
     {
         var built = Build(nameof(Samples.TwoRows));
 
-        Assert.Equal(2, built.Length);
-        Assert.Equal(1, built[0].Arguments[0]);
-        Assert.Equal(2, built[1].Arguments[0]);
+        built.Should().HaveCount(2);
+        built[0].Arguments[0].Should().Be(1);
+        built[1].Arguments[0].Should().Be(2);
     }
 
     /// <summary>
     /// A row covers the leading parameters only; the rest stay null until the container fills them.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ARowLeavesTheRemainingParametersToTheContainer()
     {
-        var testMethod = Assert.Single(Build(nameof(Samples.OneRowCoveringOneOfTwoParameters)));
+        var testMethod = Build(nameof(Samples.OneRowCoveringOneOfTwoParameters))
+            .Should()
+            .ContainSingle()
+            .Which;
 
-        Assert.Equal(7, testMethod.Arguments[0]);
-        Assert.Null(testMethod.Arguments[1]);
+        testMethod.Arguments[0].Should().Be(7);
+        testMethod.Arguments[1].Should().BeNull();
     }
 
-    [Fact]
+    [VerifyTest]
     public void RowsAreNamedAfterTheirOwnArguments()
     {
-        Assert.Equal(
-            "OneRowCoveringOneOfTwoParameters(7)",
-            Assert.Single(Build(nameof(Samples.OneRowCoveringOneOfTwoParameters))).Name
-        );
+        var testMethod = Build(nameof(Samples.OneRowCoveringOneOfTwoParameters))
+            .Should()
+            .ContainSingle()
+            .Which;
+
+        testMethod.Name.Should().Be("OneRowCoveringOneOfTwoParameters(7)");
     }
 
     /// <summary>
@@ -138,83 +143,91 @@ public class ModuleTestAttributeTests
     /// "OneRowCoveringOneOfTwoParameters(7, null)", where the null is a service that will exist by
     /// the time the test runs.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ARowsNameOmitsTheParametersTheContainerSupplies()
     {
-        Assert.DoesNotContain(
-            "null",
-            Assert.Single(Build(nameof(Samples.OneRowCoveringOneOfTwoParameters))).Name
-        );
+        var testMethod = Build(nameof(Samples.OneRowCoveringOneOfTwoParameters))
+            .Should()
+            .ContainSingle()
+            .Which;
+
+        testMethod.Name.Should().NotContain("null");
     }
 
-    [Fact]
+    [VerifyTest]
     public void StringsAreQuotedAndNullsSpelledOutInARowsName()
     {
         var built = Build(nameof(Samples.RowsNeedingQuoting));
 
-        Assert.Equal("RowsNeedingQuoting(1, \"text\")", built[0].Name);
-        Assert.Equal("RowsNeedingQuoting(2, null)", built[1].Name);
+        built[0].Name.Should().Be("RowsNeedingQuoting(1, \"text\")");
+        built[1].Name.Should().Be("RowsNeedingQuoting(2, null)");
     }
 
-    [Fact]
+    [VerifyTest]
     public void ARowCanNameItself()
     {
-        Assert.Equal("the first one", Assert.Single(Build(nameof(Samples.NamedRow))).Name);
+        var testMethod = Build(nameof(Samples.NamedRow)).Should().ContainSingle().Which;
+
+        testMethod.Name.Should().Be("the first one");
     }
 
     /// <summary>
     /// The case a live fixture cannot cover, because a non-runnable test is a failing one.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ARowWithTooManyArgumentsIsReportedRatherThanThrown()
     {
-        var testMethod = Assert.Single(Build(nameof(Samples.TooManyArguments)));
+        var testMethod = Build(nameof(Samples.TooManyArguments)).Should().ContainSingle().Which;
 
-        Assert.Equal(RunState.NotRunnable, testMethod.RunState);
+        testMethod.RunState.Should().Be(RunState.NotRunnable);
 
-        var reason = Assert.IsType<string>(testMethod.Properties.Get(PropertyNames.SkipReason));
+        var reason = testMethod
+            .Properties.Get(PropertyNames.SkipReason)
+            .Should()
+            .BeOfType<string>()
+            .Which;
 
-        Assert.Contains("supplied 3 arguments to a method taking 2", reason);
+        reason.Should().Contain("supplied 3 arguments to a method taking 2");
     }
 
     /// <summary>
     /// One bad row must not take the rest of the fixture with it, which is what throwing during
     /// discovery would do.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void AGoodRowStillBuildsAlongsideABadOne()
     {
         var built = Build(nameof(Samples.OneGoodRowAndOneBad));
 
-        Assert.Equal(2, built.Length);
-        Assert.Equal(RunState.Runnable, built[0].RunState);
-        Assert.Equal(RunState.NotRunnable, built[1].RunState);
+        built.Should().HaveCount(2);
+        built[0].RunState.Should().Be(RunState.Runnable);
+        built[1].RunState.Should().Be(RunState.NotRunnable);
     }
 
     /// <summary>
     /// A name goes to the row of its own <c>[ModuleTestCase]</c>. It must not go to the row at the
     /// same position in the rows of all the data attributes.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void ANameStaysWithTheRowOfItsOwnAttribute()
     {
         var names = Build(nameof(Samples.NamedRowAfterAnotherRowSource))
             .ToDictionary(test => (int)test.Arguments[0]!, test => test.Name);
 
-        Assert.Equal("NinetyNine", names[99]);
-        Assert.Equal("NamedRowAfterAnotherRowSource(10)", names[10]);
-        Assert.Equal("NamedRowAfterAnotherRowSource(20)", names[20]);
+        names[99].Should().Be("NinetyNine");
+        names[10].Should().Be("NamedRowAfterAnotherRowSource(10)");
+        names[20].Should().Be("NamedRowAfterAnotherRowSource(20)");
     }
 
     /// <summary>
     /// NUnit builds tests of its own from these attributes, and <c>[ModuleTest]</c> wraps them as it
     /// wraps its own. It cannot give their values to the method, so each one fails and says why.
     /// </summary>
-    [Theory]
-    [InlineData(nameof(NUnitDataSamples.WithTestCase), "[TestCase]")]
-    [InlineData(nameof(NUnitDataSamples.WithTestCaseSource), "[TestCaseSource]")]
-    [InlineData(nameof(NUnitDataSamples.WithValues), "[Values]")]
-    [InlineData(nameof(NUnitDataSamples.WithRange), "[Range]")]
+    [VerifyTest]
+    [Row(nameof(NUnitDataSamples.WithTestCase), "[TestCase]")]
+    [Row(nameof(NUnitDataSamples.WithTestCaseSource), "[TestCaseSource]")]
+    [Row(nameof(NUnitDataSamples.WithValues), "[Values]")]
+    [Row(nameof(NUnitDataSamples.WithRange), "[Range]")]
     public void ATestThatNUnitBuildsFromItsOwnDataAttribute_FailsAndNamesTheAttribute(
         string methodName,
         string attributeName
@@ -222,42 +235,47 @@ public class ModuleTestAttributeTests
     {
         var tests = BuildAsNUnitDoes(methodName);
 
-        var ownRow = Assert.Single(tests, test => Equals(test.Arguments[0], 1));
-        Assert.Equal(RunState.Runnable, ownRow.RunState);
+        var ownRow = tests
+            .Where(test => Equals(test.Arguments[0], 1))
+            .ToArray()
+            .Should()
+            .ContainSingle()
+            .Which;
+
+        ownRow.RunState.Should().Be(RunState.Runnable);
 
         var nunitTests = tests.Where(test => !Equals(test.Arguments[0], 1)).ToArray();
-        Assert.NotEmpty(nunitTests);
 
-        Assert.All(
-            nunitTests,
-            test =>
-            {
-                var result = Execute(test);
+        nunitTests.Should().NotBeEmpty();
 
-                Assert.Equal(TestStatus.Failed, result.ResultState.Status);
-                Assert.Contains(attributeName, result.Message);
-                Assert.Contains("[ModuleTestCase]", result.Message);
-            }
-        );
+        foreach (var test in nunitTests)
+        {
+            var result = Execute(test);
+
+            result.ResultState.Status.Should().Be(TestStatus.Failed);
+            result.Message.Should().Contain(attributeName);
+            result.Message.Should().Contain("[ModuleTestCase]");
+        }
     }
 
     /// <summary>
     /// Without a row of its own, <c>[ModuleTest]</c> builds one test that takes every parameter from
     /// the container. A parameter meant for <c>[TestCase]</c> is not in the container.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public void WithoutRows_TheTestOfModuleTestNamesTheDataAttributeToo()
     {
-        var own = Assert.Single(
-            Build(nameof(NUnitDataSamples.OnlyTestCase), typeof(NUnitDataSamples))
-        );
+        var own = Build(nameof(NUnitDataSamples.OnlyTestCase), typeof(NUnitDataSamples))
+            .Should()
+            .ContainSingle()
+            .Which;
 
-        Assert.Equal(RunState.NotRunnable, own.RunState);
+        own.RunState.Should().Be(RunState.NotRunnable);
 
-        var reason = Assert.IsType<string>(own.Properties.Get(PropertyNames.SkipReason));
+        var reason = own.Properties.Get(PropertyNames.SkipReason).Should().BeOfType<string>().Which;
 
-        Assert.Contains("[TestCase]", reason);
-        Assert.Contains("[ModuleTestCase]", reason);
+        reason.Should().Contain("[TestCase]");
+        reason.Should().Contain("[ModuleTestCase]");
     }
 
     private static TestMethod[] BuildAsNUnitDoes(string methodName)

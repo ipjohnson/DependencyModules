@@ -7,9 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Xunit;
 
-namespace DependencyModules.Tests.TestingTests;
+namespace SutProject.Tests.NSubstitute;
 
-[DependencyModule]
+[DependencyModule(OnlyRealm = true)]
 public partial class ContainerSourceModule { }
 
 public interface IAudit

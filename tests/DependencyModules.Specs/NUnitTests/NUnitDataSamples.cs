@@ -1,14 +1,16 @@
 using DependencyModules.NUnit.Attributes;
 using NUnit.Framework;
+using ValuesAttribute = NUnit.Framework.ValuesAttribute;
 
-namespace DependencyModules.Tests.NUnitTests;
+namespace DependencyModules.Specs.NUnitTests;
 
 /// <summary>
 /// <c>[ModuleTest]</c> methods that also carry a data attribute of NUnit.
 /// </summary>
 /// <remarks>
-/// In a file of their own, because <c>NUnit.Framework</c> and <c>Xunit</c> both declare
-/// <c>[Theory]</c> and <c>TestResult</c>. The xUnit project has no NUnit adapter, so nothing runs
+/// In a file of their own, so that only this file imports <c>NUnit.Framework</c>. Its
+/// <c>[Values]</c> has the name of an attribute of VerificationGlue.Tests. This project has no
+/// NUnit adapter, and VerificationGlue.Tests runs only <c>[VerifyTest]</c> methods, so nothing runs
 /// these as tests.
 /// </remarks>
 public class NUnitDataSamples

@@ -4,8 +4,9 @@ using DependencyModules.xUnit.Impl;
 using Xunit;
 using Xunit.Sdk;
 using Xunit.v3;
+using TraitAttribute = Xunit.TraitAttribute;
 
-namespace DependencyModules.Tests.xUnitTests;
+namespace DependencyModules.Specs.xUnitTests;
 
 /// <summary>
 /// Drives <see cref="ModuleTestCase.CreateTests"/> directly, for the data-driven shapes.
@@ -16,7 +17,7 @@ namespace DependencyModules.Tests.xUnitTests;
 /// count of tests produced is the only way that becomes visible, because every integration test
 /// runs through [ModuleTest] and a case that is never created is a suite that is quietly smaller.
 /// </summary>
-public class ModuleTestCaseDataTests
+public partial class ModuleTestCaseDataTests
 {
     /// <summary>
     /// Regression test. [MemberData] resolves its member off <c>ITypeAwareDataAttribute.MemberType</c>,
@@ -25,59 +26,59 @@ public class ModuleTestCaseDataTests
     /// Left null, <c>MemberDataAttributeBase.GetData</c> returns an empty collection rather than
     /// throwing, so the rows vanished without a diagnostic.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task MemberData_WithoutExplicitMemberType_ProducesOneTestPerRow()
     {
         var tests = await CreateTests(nameof(DataSample.FromTheoryData));
 
-        Assert.Equal(2, tests.Count);
+        tests.Should().HaveCount(2);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task MemberData_ReturningObjectArrays_ProducesOneTestPerRow()
     {
         var tests = await CreateTests(nameof(DataSample.FromObjectArrays));
 
-        Assert.Equal(2, tests.Count);
+        tests.Should().HaveCount(2);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task MemberData_ReturningTheoryDataRows_ProducesOneTestPerRow()
     {
         var tests = await CreateTests(nameof(DataSample.FromTheoryDataRows));
 
-        Assert.Equal(2, tests.Count);
+        tests.Should().HaveCount(2);
     }
 
     /// <summary>
     /// The control that made the bug invisible: an explicit MemberType needs no back-fill, so this
     /// shape worked throughout.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task MemberData_WithExplicitMemberType_ProducesOneTestPerRow()
     {
         var tests = await CreateTests(nameof(DataSample.FromExplicitMemberType));
 
-        Assert.Equal(2, tests.Count);
+        tests.Should().HaveCount(2);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task ClassData_ProducesOneTestPerRow()
     {
         var tests = await CreateTests(nameof(DataSample.FromClassData));
 
-        Assert.Equal(2, tests.Count);
+        tests.Should().HaveCount(2);
     }
 
     /// <summary>
     /// The other control. [InlineData] carries its own literals and never needed the back-fill.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task InlineData_ProducesOneTestPerRow()
     {
         var tests = await CreateTests(nameof(DataSample.FromInlineData));
 
-        Assert.Equal(2, tests.Count);
+        tests.Should().HaveCount(2);
     }
 
     /// <summary>
@@ -87,19 +88,19 @@ public class ModuleTestCaseDataTests
     /// original report attributed the whole thing to the trailing parameter, which is not where it
     /// was.
     /// </summary>
-    [Theory]
-    [InlineData(nameof(DataSample.TheoryDataWithContainerParameter))]
-    [InlineData(nameof(DataSample.ObjectArraysWithContainerParameter))]
-    [InlineData(nameof(DataSample.TheoryDataRowsWithContainerParameter))]
-    [InlineData(nameof(DataSample.ClassDataWithContainerParameter))]
-    [InlineData(nameof(DataSample.InlineDataWithContainerParameter))]
+    [VerifyTest]
+    [Row(nameof(DataSample.TheoryDataWithContainerParameter))]
+    [Row(nameof(DataSample.ObjectArraysWithContainerParameter))]
+    [Row(nameof(DataSample.TheoryDataRowsWithContainerParameter))]
+    [Row(nameof(DataSample.ClassDataWithContainerParameter))]
+    [Row(nameof(DataSample.InlineDataWithContainerParameter))]
     public async Task RowSupplyingFewerArgumentsThanTheMethodTakes_ProducesOneTestPerRow(
         string methodName
     )
     {
         var tests = await CreateTests(methodName);
 
-        Assert.Equal(2, tests.Count);
+        tests.Should().HaveCount(2);
     }
 
     /// <summary>
@@ -107,26 +108,26 @@ public class ModuleTestCaseDataTests
     /// own default for a theory without data. Returning zero tests silently is what turned the bug
     /// above into a green suite instead of a red one.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task DataAttributeYieldingNoRows_Fails()
     {
-        var exception = await Assert.ThrowsAnyAsync<Exception>(async () =>
-            await CreateTests(nameof(DataSample.FromEmptySource))
-        );
+        Func<Task> create = async () => await CreateTests(nameof(DataSample.FromEmptySource));
 
-        Assert.Contains(nameof(DataSample.FromEmptySource), exception.Message);
+        var thrown = await create.Should().ThrowAsync<Exception>();
+
+        thrown.Which.Message.Should().Contain(nameof(DataSample.FromEmptySource));
     }
 
     /// <summary>
     /// A method with no data attribute at all is the ordinary case and still produces exactly one
     /// test — the guard above must not catch it.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task NoDataAttribute_ProducesOneTest()
     {
         var tests = await CreateTests(nameof(DataSample.NoRows));
 
-        Assert.Single(tests);
+        tests.Should().ContainSingle();
     }
 
     /// <summary>
@@ -134,33 +135,35 @@ public class ModuleTestCaseDataTests
     /// [Theory]. A trait filter reads the test case, so it still selected these rows while the
     /// test of each row had no traits.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task ARowTest_HasTheTraitsOfTheClassTheMethodAndTheRow()
     {
         var tests = await CreateTests(typeof(TraitSample), nameof(TraitSample.Rows));
 
-        Assert.Collection(
-            tests.OrderBy(test => test.TestDisplayName, StringComparer.Ordinal),
-            first =>
-            {
-                Assert.Equal(["Area", "Category"], first.Traits.Keys.Order());
-                Assert.Equal(["Checkout"], first.Traits["Area"]);
-                Assert.Equal(["Fast"], first.Traits["Category"]);
-            },
-            second =>
-            {
-                Assert.Equal(["Area", "Category", "Row"], second.Traits.Keys.Order());
-                Assert.Equal(["Second"], second.Traits["Row"]);
-            }
-        );
+        var ordered = tests.OrderBy(test => test.TestDisplayName, StringComparer.Ordinal).ToArray();
+
+        ordered.Should().HaveCount(2);
+
+        var first = ordered[0];
+
+        first.Traits.Keys.Order().ToArray().Should().Equal(["Area", "Category"]);
+        first.Traits["Area"].Should().Equal(["Checkout"]);
+        first.Traits["Category"].Should().Equal(["Fast"]);
+
+        var second = ordered[1];
+
+        second.Traits.Keys.Order().ToArray().Should().Equal(["Area", "Category", "Row"]);
+        second.Traits["Row"].Should().Equal(["Second"]);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task ATestWithoutRows_HasTheTraitsOfTheClassAndTheMethod()
     {
         var tests = await CreateTests(typeof(TraitSample), nameof(TraitSample.NoRows));
 
-        Assert.Equal(["Area", "Category"], Assert.Single(tests).Traits.Keys.Order());
+        var test = tests.Should().ContainSingle().Which;
+
+        test.Traits.Keys.Order().ToArray().Should().Equal(["Area", "Category"]);
     }
 
 #if XUNIT_V4
@@ -169,7 +172,7 @@ public class ModuleTestCaseDataTests
     /// under [Theory]. The obsolete constructor sets neither, so a row marked
     /// DisableParallelization would run in parallel with the others.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task ARowTest_HasTheLabelAndTheParallelizationOfItsRow()
     {
         var tests = await CreateTests(
@@ -177,19 +180,19 @@ public class ModuleTestCaseDataTests
             nameof(ParallelizationSample.Rows)
         );
 
-        Assert.Collection(
-            tests.OrderBy(test => test.TestDisplayName, StringComparer.Ordinal),
-            labelled =>
-            {
-                Assert.Equal("serial", labelled.TestLabel);
-                Assert.True(labelled.DisableParallelization);
-            },
-            plain =>
-            {
-                Assert.Null(plain.TestLabel);
-                Assert.False(plain.DisableParallelization);
-            }
-        );
+        var ordered = tests.OrderBy(test => test.TestDisplayName, StringComparer.Ordinal).ToArray();
+
+        ordered.Should().HaveCount(2);
+
+        var labelled = ordered[0];
+
+        labelled.TestLabel.Should().Be("serial");
+        labelled.DisableParallelization.Should().BeTrue();
+
+        var plain = ordered[1];
+
+        plain.TestLabel.Should().BeNull();
+        plain.DisableParallelization.Should().BeFalse();
     }
 #endif
 
@@ -209,7 +212,7 @@ public class ModuleTestCaseDataTests
             new ModuleTestAttribute()
         );
 
-        var testCase = Assert.Single(testCases);
+        var testCase = testCases.Should().ContainSingle().Which;
 
         return await testCase.CreateTests();
     }
@@ -245,18 +248,13 @@ public class ModuleTestCaseDataTests
     }
 
     /// <summary>
-    /// Nested and un-attributed on purpose: annotating it with [ModuleTest] would make the xUnit
-    /// analyzer treat it as a test class. The discoverer is handed the attribute directly instead.
+    /// Nested and un-attributed on purpose. The methods are reflection fixtures that the
+    /// discoverer is pointed at by hand, and the discoverer is handed the attribute directly.
     /// </summary>
-    // xUnit1008 wants a [Theory] beside every data attribute. These methods are deliberately not
-    // test methods — they are reflection fixtures the discoverer is pointed at by hand — and adding
-    // [Theory] would make the outer suite run them.
-    //
-    // xUnit1037 fires on every trailing-container-parameter method below, because to xUnit a row
-    // supplying fewer arguments than the method takes is a mistake. Under [ModuleTest] it is the
-    // documented feature — the container supplies the rest — so the rule cannot hold here. Worth
-    // noting that the guide teaches this shape without mentioning that it trips an analyzer error.
-#pragma warning disable xUnit1008, xUnit1037
+    /// <remarks>
+    /// A row that supplies fewer arguments than the method takes is a mistake to xUnit. Under
+    /// [ModuleTest] it is the documented feature: the container supplies the rest.
+    /// </remarks>
     private class DataSample
     {
         public static TheoryData<string> Rows => new("first", "second");
@@ -344,7 +342,6 @@ public class ModuleTestCaseDataTests
         public void Rows(string value) { }
     }
 #endif
-#pragma warning restore xUnit1008, xUnit1037
 
     private class SampleClassData : TheoryData<string>
     {

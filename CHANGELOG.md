@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page of the testing guide and `CONTRIBUTING.md` show 1.0.0-preview.1 and the fluent checks.
 - VerificationGlue.Tests 1.0.0-preview.1 uses Microsoft.Testing.Platform 2.5.3 from nuget.org, so
   `NuGet.config` no longer has the `test-tools` feed.
+- `tests/DependencyModules.xUnit.Tests` is removed. Its tests of the test discovery and test-case
+  building of DependencyModules.xUnit, DependencyModules.xUnit4 and DependencyModules.NUnit are
+  `[VerifyTest]` tests in `tests/DependencyModules.Specs` and run on `net10.0` only. Its tests of a
+  DependencyModules.NSubstitute mock in `ITestContainerSource` are in `integ-tests/SutProject.Tests`.
 
 ## [1.9.0] - 2026-11-29
 
