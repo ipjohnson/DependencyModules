@@ -11,7 +11,7 @@ namespace SutProject.VerificationGlueTests.TestFramework;
 /// <remarks>
 /// Everything is rebuilt and pinned services are not. Both halves are asserted against real
 /// containers rather than against the collector's answer. The cases with a mock of
-/// DependencyModules.NSubstitute stay in tests/DependencyModules.xUnit.Tests, because
+/// DependencyModules.NSubstitute are in integ-tests/SutProject.Tests/NSubstitute, on xUnit, because
 /// VerificationGlue gives a [Mock] parameter its own mock.
 /// </remarks>
 [DependencyModule(OnlyRealm = true)]

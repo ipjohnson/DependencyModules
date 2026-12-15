@@ -1,99 +1,99 @@
 using System.Reflection;
 using DependencyModules.xUnit.Attributes;
 using DependencyModules.xUnit.Impl;
-using Xunit;
 using Xunit.Sdk;
 using Xunit.v3;
+using TraitAttribute = Xunit.TraitAttribute;
 
-namespace DependencyModules.Tests.xUnitTests;
+namespace DependencyModules.Specs.xUnitTests;
 
 /// <summary>
-/// Drives ModuleTestDiscoverer directly, from plain [Fact] tests.
+/// Drives ModuleTestDiscoverer directly, from [VerifyTest] tests.
 ///
 /// This matters more than it looks. Every integration test runs *through* [ModuleTest], so a
 /// discoverer that drops test cases makes that suite quietly smaller rather than red — which is
 /// exactly how a unique ID collision shipped undetected. Testing the discoverer from outside the
 /// framework it provides is the only way those failures become visible.
 /// </summary>
-public class ModuleTestDiscovererTests
+public partial class ModuleTestDiscovererTests
 {
     /// <summary>
     /// Regression test. Unique IDs used to be the bare method name, so two test classes each
     /// declaring a same-named test produced colliding IDs and xUnit silently discarded one.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task SameMethodNameInDifferentClasses_ProducesDifferentUniqueIDs()
     {
         var first = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
         var second = await DiscoverSingle(typeof(SecondSample), nameof(SecondSample.SharedName));
 
-        Assert.NotEqual(first.UniqueID, second.UniqueID);
+        first.UniqueID.Should().NotBe(second.UniqueID);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task SameMethodNameInDifferentClasses_ProducesDifferentDisplayNames()
     {
         var first = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
         var second = await DiscoverSingle(typeof(SecondSample), nameof(SecondSample.SharedName));
 
-        Assert.NotEqual(first.TestCaseDisplayName, second.TestCaseDisplayName);
+        first.TestCaseDisplayName.Should().NotBe(second.TestCaseDisplayName);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task UniqueID_IsNotJustTheMethodName()
     {
         var testCase = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
 
-        Assert.NotEqual(nameof(FirstSample.SharedName), testCase.UniqueID);
+        testCase.UniqueID.Should().NotBe(nameof(FirstSample.SharedName));
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task UniqueID_IsStableAcrossRepeatedDiscovery()
     {
         var first = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
         var second = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
 
-        Assert.Equal(first.UniqueID, second.UniqueID);
+        second.UniqueID.Should().Be(first.UniqueID);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task DifferentMethodsInOneClass_ProduceDifferentUniqueIDs()
     {
         var first = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
         var second = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.AnotherName));
 
-        Assert.NotEqual(first.UniqueID, second.UniqueID);
+        first.UniqueID.Should().NotBe(second.UniqueID);
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task DisplayName_IsQualifiedByItsDeclaringClass()
     {
         var testCase = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
 
-        Assert.Contains(nameof(FirstSample), testCase.TestCaseDisplayName);
+        testCase.TestCaseDisplayName.Should().Contain(nameof(FirstSample));
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task Discovery_ProducesExactlyOneTestCasePerMethod()
     {
         var cases = await Discover(typeof(FirstSample), nameof(FirstSample.SharedName));
 
-        Assert.Single(cases);
+        cases.Should().ContainSingle();
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task Discovery_ProducesAModuleTestCase()
     {
         var testCase = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
 
-        Assert.IsType<ModuleTestCase>(testCase);
+        testCase.Should().BeOfType<ModuleTestCase>();
     }
 
     /// <summary>
     /// The whole point of the unique ID is that xUnit uses it to deduplicate. Collecting IDs for
     /// every sample method asserts the set is distinct, which is the property that was violated.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task EveryDiscoveredTestCase_HasADistinctUniqueID()
     {
         var ids = new List<string>();
@@ -111,7 +111,7 @@ public class ModuleTestDiscovererTests
             ids.Add((await DiscoverSingle(type, method)).UniqueID);
         }
 
-        Assert.Equal(ids.Count, ids.Distinct().Count());
+        ids.Distinct().Count().Should().Be(ids.Count);
     }
 
     /// <summary>
@@ -121,12 +121,12 @@ public class ModuleTestDiscovererTests
     /// leave every test green while trait filtering silently stopped working for anyone using
     /// <c>[ModuleTest]</c>.
     /// </summary>
-    [Fact]
+    [VerifyTest]
     public async Task Traits_OnTheTestMethod_ReachTheTestCase()
     {
         var testCase = await DiscoverSingle(typeof(TraitSample), nameof(TraitSample.Categorised));
 
-        Assert.Contains("Fast", testCase.Traits["Category"]);
+        testCase.Traits["Category"].Should().Contain("Fast");
     }
 
     /// <summary>
@@ -139,21 +139,29 @@ public class ModuleTestDiscovererTests
     /// normalising would break <c>--filter</c> for every <c>[ModuleTest]</c> — but it is not what
     /// guards the conversion. Traits_KeepEveryValueOfARepeatedKey and
     /// Traits_SurviveOntoTheCreatedTests do that.
+    ///
+    /// The lookup goes through the dictionary's own <c>ContainsKey</c>, because the comparer it
+    /// uses is what this test is about.
     /// </remarks>
-    [Fact]
+    [VerifyTest]
     public async Task Traits_AreKeyedCaseInsensitively()
     {
         var testCase = await DiscoverSingle(typeof(TraitSample), nameof(TraitSample.Categorised));
 
-        Assert.True(testCase.Traits.ContainsKey("cAtEgOrY"));
+        testCase.Traits.ContainsKey("cAtEgOrY").Should().BeTrue();
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task Traits_KeepEveryValueOfARepeatedKey()
     {
         var testCase = await DiscoverSingle(typeof(TraitSample), nameof(TraitSample.MultiValued));
 
-        Assert.Equal(["one", "two"], testCase.Traits["Category"].OrderBy(value => value));
+        testCase
+            .Traits["Category"]
+            .OrderBy(value => value)
+            .ToArray()
+            .Should()
+            .Equal(["one", "two"]);
     }
 
     /// <summary>
@@ -168,18 +176,18 @@ public class ModuleTestDiscovererTests
     /// case-insensitive lookup on the created test and was simply wrong — that has never been true,
     /// under the <c>Xunit.Internal</c> helpers or their replacement.
     /// </remarks>
-    [Fact]
+    [VerifyTest]
     public async Task Traits_SurviveOntoTheCreatedTests()
     {
         var testCase = (ModuleTestCase)
             await DiscoverSingle(typeof(TraitSample), nameof(TraitSample.Categorised));
 
-        var test = Assert.Single(await testCase.CreateTests());
+        var test = (await testCase.CreateTests()).Should().ContainSingle().Which;
 
-        Assert.Contains("Fast", test.Traits["Category"]);
+        test.Traits["Category"].Should().Contain("Fast");
     }
 
-    [Fact]
+    [VerifyTest]
     public async Task Traits_AreNotSharedBetweenTestCases()
     {
         var categorised = await DiscoverSingle(
@@ -188,8 +196,8 @@ public class ModuleTestDiscovererTests
         );
         var untraited = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
 
-        Assert.False(untraited.Traits.ContainsKey("Category"));
-        Assert.True(categorised.Traits.ContainsKey("Category"));
+        untraited.Traits.ContainsKey("Category").Should().BeFalse();
+        categorised.Traits.ContainsKey("Category").Should().BeTrue();
     }
 
     /// <summary>
@@ -205,13 +213,13 @@ public class ModuleTestDiscovererTests
     /// The attribute is constructed by the helper below rather than sitting on the sample method, so
     /// the location captured is this file. That is the point: it is a real usage site.
     /// </remarks>
-    [Fact]
+    [VerifyTest]
     public async Task TestCase_CarriesTheSourceLocationOfItsAttribute()
     {
         var testCase = await DiscoverSingle(typeof(FirstSample), nameof(FirstSample.SharedName));
 
-        Assert.EndsWith("ModuleTestDiscovererTests.cs", testCase.SourceFilePath);
-        Assert.True(testCase.SourceLineNumber > 0);
+        testCase.SourceFilePath.Should().EndWith("ModuleTestDiscovererTests.cs");
+        testCase.SourceLineNumber.Should().BeGreaterThan(0);
     }
 
     /// <summary>
@@ -224,13 +232,13 @@ public class ModuleTestDiscovererTests
     /// form to an expanded one. If that preference ever failed to apply, this case would silently
     /// lose its source location.
     /// </remarks>
-    [Fact]
+    [VerifyTest]
     public void NamingOneModule_StillCapturesTheSourceLocation()
     {
         var attribute = new ModuleTestAttribute(typeof(FirstSample));
 
-        Assert.Single(attribute.ModuleTypes);
-        Assert.EndsWith("ModuleTestDiscovererTests.cs", attribute.SourceFilePath);
+        attribute.ModuleTypes.Should().ContainSingle();
+        attribute.SourceFilePath.Should().EndWith("ModuleTestDiscovererTests.cs");
     }
 
     /// <summary>
@@ -242,17 +250,17 @@ public class ModuleTestDiscovererTests
     /// gap stays visible and deliberate: if a later C# or xUnit makes it fixable, this test fails and
     /// says so.
     /// </remarks>
-    [Fact]
+    [VerifyTest]
     public void NamingSeveralModules_FallsBackToTheOverloadWithoutASourceLocation()
     {
         var attribute = new ModuleTestAttribute(typeof(FirstSample), typeof(SecondSample));
 
-        Assert.Equal(2, attribute.ModuleTypes.Length);
-        Assert.Null(attribute.SourceFilePath);
+        attribute.ModuleTypes.Should().HaveCount(2);
+        attribute.SourceFilePath.Should().BeNull();
     }
 
     private static async Task<IXunitTestCase> DiscoverSingle(Type testClass, string methodName) =>
-        Assert.Single(await Discover(testClass, methodName));
+        (await Discover(testClass, methodName)).Should().ContainSingle().Which;
 
     private static async Task<IReadOnlyCollection<IXunitTestCase>> Discover(
         Type testClass,
@@ -261,8 +269,8 @@ public class ModuleTestDiscovererTests
     {
         var testMethod = BuildTestMethod(testClass, methodName);
 
-        // Supplied directly rather than read off the sample methods: annotating private nested
-        // classes with [ModuleTest] makes the xUnit analyzer treat them as test classes.
+        // Supplied directly rather than read off the sample methods, so the samples stay plain
+        // methods that no test framework picks up.
         return await new ModuleTestDiscoverer().Discover(
             new DiscoveryOptions(),
             testMethod,
