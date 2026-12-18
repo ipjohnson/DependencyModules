@@ -17,6 +17,20 @@
     </ItemGroup>
 
     <!--
+        Strong naming is assembly identity, not security, so the key is checked in and anyone can
+        build the same identity. Never replace the key: its public key token is part of every
+        reference compiled against these assemblies. A project that ships inside another package
+        sets SignAssembly itself.
+    -->
+    <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+        <SignAssembly>true</SignAssembly>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(SignAssembly)' == 'true'">
+        <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)DependencyModules.snk</AssemblyOriginatorKeyFile>
+    </PropertyGroup>
+
+    <!--
         Symbol packages only make sense for projects that actually ship a lib/ assembly.
         The analyzer and source-only packages set IncludeBuildOutput=false and would emit an empty .snupkg.
     -->
