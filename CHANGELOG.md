@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The assemblies of every package are strong-named with `DependencyModules.snk`, which is checked in
+  at the repository root. Their identity gains a public key token, so a strong-named consumer no
+  longer gets warning CS8002.
 - The integration tests of DependencyModules features run on VerificationGlue.Tests in
   `integ-tests/SutProject.VerificationGlueTests`. The tests that stay on xUnit or NUnit test
   DependencyModules.xUnit, DependencyModules.xUnit4, DependencyModules.NUnit,
